@@ -1,4 +1,5 @@
 # Helpers que generan XML WordprocessingML replicando el formato de la plantilla del manual GR03.
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 RPR_BODY = '<w:rFonts w:eastAsia="Calibri"/><w:b w:val="0"/><w:bCs w:val="0"/><w:sz w:val="22"/><w:szCs w:val="22"/>'
@@ -90,6 +91,43 @@ class Doc:
                  f'<w:spacing w:before="240" w:after="360" w:line="259" w:lineRule="auto"/><w:ind w:left="567" w:right="567"/><w:jc w:val="center"/>'
                  f'<w:rPr>{rpr}</w:rPr></w:pPr>'
                  f'<w:r><w:rPr>{rpr}</w:rPr><w:br/>{t("[Insertar captura: " + captura + "]")}<w:br/></w:r></w:p>')
+
+    def imagen_(self, titulo, ruta, alto_max_cm=21):
+        """Leyenda 'Figura N' + la imagen incrustada, ajustada al ancho de la página.
+        build.py copia el archivo a word/media y registra la relación (self.imagenes)."""
+        from PIL import Image
+        if not hasattr(self, 'imagenes'):
+            self.imagenes = []
+        self.figura += 1
+        self.add(f'<w:p><w:pPr><w:pStyle w:val="Ttulo4"/><w:keepNext/><w:rPr>{RPR_CAP}</w:rPr></w:pPr>'
+                 f'<w:r><w:rPr>{RPR_CAP}</w:rPr>{t(f"Figura {self.figura}")}</w:r>'
+                 f'<w:r><w:rPr>{RPR_CAP}</w:rPr><w:br/>{t(titulo)}</w:r></w:p>')
+        rid = f'rIdImg{len(self.imagenes) + 1}'
+        self.imagenes.append((rid, str(ruta)))
+        with Image.open(ruta) as im:
+            ancho_px, alto_px = im.size
+        emu_max_w, emu_max_h = ANCHO * 635, int(alto_max_cm * 360000)
+        cx = emu_max_w
+        cy = round(cx * alto_px / ancho_px)
+        if cy > emu_max_h:
+            cy = emu_max_h
+            cx = round(cy * ancho_px / alto_px)
+        n = 1000 + len(self.imagenes)
+        A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+        PIC = 'http://schemas.openxmlformats.org/drawingml/2006/picture'
+        WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
+        RR = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+        self.add(f'<w:p><w:pPr><w:spacing w:before="120" w:after="240" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>'
+                 f'<w:r><w:drawing><wp:inline xmlns:wp="{WP}" distT="0" distB="0" distL="0" distR="0">'
+                 f'<wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{n}" name="Imagen {n}"/>'
+                 f'<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="{A}" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+                 f'<a:graphic xmlns:a="{A}"><a:graphicData uri="{PIC}"><pic:pic xmlns:pic="{PIC}">'
+                 f'<pic:nvPicPr><pic:cNvPr id="{n}" name="{escape(Path(ruta).name)}"/><pic:cNvPicPr/></pic:nvPicPr>'
+                 f'<pic:blipFill><a:blip xmlns:r="{RR}" r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+                 f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+                 f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+                 f'<a:ln w="6350"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></pic:spPr>'
+                 f'</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
 
     def leyenda_tabla(self, titulo):
         self.tabla += 1

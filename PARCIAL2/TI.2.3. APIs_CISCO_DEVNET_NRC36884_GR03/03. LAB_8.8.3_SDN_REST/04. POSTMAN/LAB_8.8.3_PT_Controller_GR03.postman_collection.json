@@ -1,0 +1,113 @@
+{
+	"info": {
+		"name": "LAB 8.8.3 - PT-Controller0 REST API (GR03)",
+		"description": "API REST del controlador SDN de Packet Tracer. Requiere la actividad abierta y Access Enabled en PT-Controller0 > Config > Controller (puerto 58000). Ejecutar primero '1. addTicket': guarda el serviceTicket en la variable {{ticket}}.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "0. Host sin ticket (debe fallar)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/host",
+					"host": ["{{base_url}}"],
+					"path": ["host"]
+				},
+				"description": "Equivale a la Parte 2: sin X-Auth-Token el controlador responde 'Ticket-based authorization: empty ticket.'"
+			},
+			"response": []
+		},
+		{
+			"name": "1. addTicket",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Ticket creado (201)', () => pm.response.to.have.status(201));",
+							"const ticket = pm.response.json().response.serviceTicket;",
+							"pm.collectionVariables.set('ticket', ticket);",
+							"console.log('serviceTicket guardado en {{ticket}}:', ticket);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\": \"cisco\",\n    \"password\": \"cisco123!\"\n}",
+					"options": { "raw": { "language": "json" } }
+				},
+				"url": {
+					"raw": "{{base_url}}/ticket",
+					"host": ["{{base_url}}"],
+					"path": ["ticket"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. getNetworkDevices",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"pm.test('9 dispositivos de red', () => pm.expect(pm.response.json().response.length).to.eql(9));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "X-Auth-Token", "value": "{{ticket}}", "type": "text" }
+				],
+				"url": {
+					"raw": "{{base_url}}/network-device",
+					"host": ["{{base_url}}"],
+					"path": ["network-device"]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. getHosts",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status 200', () => pm.response.to.have.status(200));",
+							"pm.test('6 hosts', () => pm.expect(pm.response.json().response.length).to.eql(6));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "X-Auth-Token", "value": "{{ticket}}", "type": "text" }
+				],
+				"url": {
+					"raw": "{{base_url}}/host",
+					"host": ["{{base_url}}"],
+					"path": ["host"]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{ "key": "base_url", "value": "http://localhost:58000/api/v1" },
+		{ "key": "ticket", "value": "" }
+	]
+}

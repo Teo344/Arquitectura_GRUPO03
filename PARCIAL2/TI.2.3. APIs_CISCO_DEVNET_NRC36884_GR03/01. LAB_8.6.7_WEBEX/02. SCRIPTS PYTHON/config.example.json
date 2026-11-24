@@ -1,0 +1,7 @@
+{
+    "access_token": "<pegue_aqui_su_token_de_acceso_personal>",
+    "person_email": "<correo_webex_de_un_companero>",
+    "room_title": "DevNet Associate Training GR03",
+    "room_id": "<se_llena_solo_al_ejecutar_create-rooms.py>",
+    "message": "Hola **DevNet Associates** desde el **Grupo 03**!!"
+}

@@ -92,7 +92,24 @@ for rel in list(rels.getroot()):
         if tipo == 'image':
             os.remove(os.path.join(TRABAJO, 'word', rel.get('Target')))
         rels.getroot().remove(rel)
+# Capturas incrustadas con Doc.imagen_: copiar a word/media y registrar su relación
+PKG = 'http://schemas.openxmlformats.org/package/2006/relationships'
+TIPO_IMG = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'
+extensiones = set()
+for rid, origen in getattr(doc, 'imagenes', []):
+    ext = os.path.splitext(origen)[1].lower().lstrip('.')
+    extensiones.add(ext)
+    destino = f'media/captura_{rid}.{ext}'
+    shutil.copyfile(origen, os.path.join(TRABAJO, 'word', destino))
+    etree.SubElement(rels.getroot(), f'{{{PKG}}}Relationship', Id=rid, Type=TIPO_IMG, Target=destino)
 rels.write(ruta_rels, xml_declaration=True, encoding='UTF-8', standalone=True)
+ruta_ct = os.path.join(TRABAJO, '[Content_Types].xml')
+ct = open(ruta_ct, encoding='utf-8').read()
+for ext in extensiones:
+    mime = {'jpg': 'image/jpeg', 'jpeg': 'image/jpeg'}.get(ext, f'image/{ext}')
+    if f'Extension="{ext}"' not in ct:
+        ct = ct.replace('</Types>', f'<Default Extension="{ext}" ContentType="{mime}"/></Types>')
+open(ruta_ct, 'w', encoding='utf-8').write(ct)
 
 # Entradas de los índices de ilustraciones y tablas sin la sangría de los niveles 4 y 5
 ruta_estilos = os.path.join(TRABAJO, 'word', 'styles.xml')
