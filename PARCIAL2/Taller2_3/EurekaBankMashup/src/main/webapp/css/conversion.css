@@ -1,0 +1,33 @@
+/* Conversión de monedas (Persona B). Usa las variables de :root de estilos.css. */
+
+.conversion-cuerpo { margin-top: var(--m); }
+
+.conversion-monedas {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: var(--s);
+}
+.conversion-flecha {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 48px; color: var(--azul-accion);
+}
+.conversion-codigo { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+
+.conversion-importe { margin-top: var(--xxs); color: var(--azul-oscuro); overflow-wrap: anywhere; }
+
+/* Advertencia (tasa antigua o API sin respuesta): icono + texto, nunca solo color */
+.alerta-advertencia {
+    background: var(--advertencia-fondo);
+    border-color: var(--advertencia-relleno);
+    color: var(--advertencia-texto);
+}
+.alerta-advertencia .icono { color: var(--advertencia-relleno); flex: none; }
+
+.saldos-convertidos { padding-top: var(--xs); padding-bottom: var(--xs); }
+.saldos-convertidos .movimiento-importe { text-align: right; }
+
+@media (max-width: 560px) {
+    .saldos-convertidos .movimiento { flex-wrap: wrap; }
+    .saldos-convertidos .movimiento-importe { width: 100%; align-items: flex-start; padding-left: 56px; }
+}

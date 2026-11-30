@@ -1,0 +1,76 @@
+/* Localizador de agencias (Persona B). Usa las variables de :root de estilos.css. */
+
+.agencias-cuerpo {
+    display: grid;
+    grid-template-columns: 58fr 42fr;
+    gap: var(--l);
+    align-items: start;
+    margin-top: var(--m);
+}
+.agencias-mapa-caja { padding: 0; overflow: hidden; position: sticky; top: var(--m); }
+.agencias-mapa { height: 560px; width: 100%; }
+.agencias-panel { display: flex; flex-direction: column; gap: var(--m); min-width: 0; }
+.agencias-panel .boton-primario { gap: var(--xs); }
+.espacio-s { margin-top: var(--s); }
+
+/* Avisos creados por mapa.js: icono + texto */
+.agencias-avisos { display: flex; flex-direction: column; gap: var(--xs); }
+.agencias-avisos:not(:empty) { margin-bottom: var(--xs); }
+.alerta-advertencia {
+    background: var(--advertencia-fondo);
+    border-color: var(--advertencia-relleno);
+    color: var(--advertencia-texto);
+}
+.alerta-advertencia .icono { color: var(--advertencia-relleno); flex: none; }
+.alerta .alerta-cerrar {
+    margin-left: auto; flex: none; background: transparent; border: 0; cursor: pointer;
+    color: inherit; font-size: 18px; line-height: 1; padding: 0 var(--xxs);
+}
+
+.agencias-boton-buscar { min-height: 40px; margin-right: var(--xxs); padding: 0 var(--s); }
+
+/* Lista de agencias y de rutas: botones de ancho completo */
+.agencias-lista, .agencias-rutas { list-style: none; display: flex; flex-direction: column; gap: var(--xs); margin-top: var(--s); }
+.agencias-opcion {
+    display: flex; align-items: center; gap: var(--s); width: 100%;
+    padding: var(--s); text-align: left; cursor: pointer;
+    background: var(--superficie); border: 1px solid var(--divisor); border-radius: var(--radio-campo);
+    font: inherit; color: var(--texto);
+}
+.agencias-opcion:hover { border-color: var(--azul-foco); }
+.agencias-opcion:focus-visible { outline: 2px solid var(--azul-foco); outline-offset: 2px; }
+.agencias-opcion[aria-pressed="true"] { background: var(--azul-suave); border-color: var(--azul-accion); }
+.agencias-opcion-textos { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.agencias-opcion-textos .leyenda { color: var(--texto-secundario); }
+.agencias-opcion .marca {
+    display: inline-flex; flex: none; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--azul-suave); color: var(--azul-accion); font-weight: 700; font-size: 13px;
+}
+.agencias-opcion[aria-pressed="true"] .marca { background: var(--azul-accion); color: var(--blanco); }
+.agencias-opcion .etiqueta {
+    flex: none; font-size: 12px; font-weight: 600; padding: 2px var(--xs);
+    border-radius: var(--radio-chip); background: var(--cian-suave); color: var(--cian-texto-oscuro);
+}
+
+.agencias-detalle { margin-top: var(--m); padding-top: var(--s); border-top: 1px solid var(--divisor); }
+
+.agencias-instrucciones { margin-top: var(--m); padding-top: var(--s); border-top: 1px solid var(--divisor); }
+.agencias-instrucciones ol { margin: var(--xs) 0 0 var(--l); max-height: 320px; overflow-y: auto; padding-right: var(--xs); }
+.agencias-instrucciones li { font-size: 14px; padding: 6px 0; }
+.agencias-instrucciones li + li { border-top: 1px solid var(--divisor); }
+.agencias-instrucciones .distancia { color: var(--texto-secundario); font-size: 12px; }
+
+/* Popups de Leaflet con la tipografía del sitio */
+.leaflet-container { font-family: inherit; }
+.agencias-popup strong { display: block; font-size: 14px; color: var(--azul-oscuro); }
+.agencias-popup span { display: block; font-size: 12px; color: var(--texto-secundario); margin-top: 2px; }
+
+@media (max-width: 900px) {
+    .agencias-cuerpo { grid-template-columns: 1fr; }
+    .agencias-mapa-caja { position: static; }
+    .agencias-mapa { height: 420px; }
+}
+@media (max-width: 560px) {
+    .agencias-mapa { height: 340px; }
+}
