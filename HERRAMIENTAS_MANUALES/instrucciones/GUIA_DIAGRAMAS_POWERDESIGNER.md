@@ -340,6 +340,12 @@ bash gen_ea_tg.sh "$T" $W EX11 Arquitectura_BanQuito_Comercializadora_REST_Java
   `05_ARQUITECTURA` de TI.1.1. `crear_prj.py` hace esto para OOM.
 - **Espacio de trabajo `.sws`:** una línea `<Model ID="{GUID del .prj}" Name="<proyecto>"
   Type="{FF4B6538-9856-42CF-B9B9-304ED370CEAA}" URL="01. UML/03 DIAGRAMAS/<proyecto>/<proyecto>.prj"/>` por proyecto.
+- **Espacio de trabajo por carpetas (TG.2.x en adelante):** ya no se usan `.prj`. El `.sws` tiene un
+  `<Folder Name="01. CASOS DE USO">` … `<Folder Name="06. MER">` y dentro un `<Model ID Name Type URL Loaded="No"/>` por
+  cada `.oom/.eam/.cdm/.ldm/.pdm`, con `ID`, `Name` y `Type` copiados de la cabecera `<?PowerDesigner ...?>` del modelo
+  y la URL relativa al `.sws`. `armar_sws.py <carpeta_TG> <NOMBRE_WS>` lo regenera completo leyendo los archivos;
+  ejecutarlo cada vez que se agregue o renombre un modelo. Probado con PD 16.1: carga por COM y se conserva al guardar
+  (con rutas absolutas PD descarta los modelos al guardar; usar siempre rutas relativas).
 - **Verificación:** abrir el `.prj` con `app.OpenModel` y revisar `p.ModelsAndFiles.Count`; cargar el `.sws` con
   `app.ActiveWorkspace.Load ruta` (`verificar_prj.vbs`). Revisar visualmente cada PNG.
 - En bash, usar siempre `rm -f "${VAR:?}/..."` (la verificación de seguridad bloquea `rm` con variables sin protección).

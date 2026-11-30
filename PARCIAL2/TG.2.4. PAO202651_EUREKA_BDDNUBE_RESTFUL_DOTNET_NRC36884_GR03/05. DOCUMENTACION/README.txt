@@ -1,0 +1,3 @@
+Manual técnico y presentación de TG.2.4.
+  MANUAL_EUREKA_RESTFUL_DOTNET_BDDNUBE_GR03.docx
+  PRESENTACION TG.2.4. EUREKABANK RESTFUL con BDD en la NUBE en DOTNET GR03.pptx

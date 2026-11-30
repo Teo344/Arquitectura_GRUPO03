@@ -1,0 +1,3 @@
+Manual técnico y presentación de TG.2.2.
+  MANUAL_EUREKA_SOAP_DOTNET_BDDNUBE_GR03.docx
+  PRESENTACION TG.2.2. EUREKABANK SOAP con BDD en la NUBE en DOTNET GR03.pptx
