@@ -1,4 +1,4 @@
-<%-- Login de clientes. Dueña: Persona A (el POST a /login lo implementa A con BCrypt). --%>
+<%-- Login de clientes (RF01). Dueña: Persona A. El POST a /login valida contra usuario_cliente con BCrypt. --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -29,10 +29,12 @@
                 <h2 class="titular-pequeno espacio-xs">Iniciar sesión</h2>
                 <p class="cuerpo secundario">Ingresa con tu usuario de cliente EurekaBank.</p>
                 <div class="espacio-l">
-                    <t:campo nombre="usuario" etiqueta="Usuario" autocompletar="username" enfocar="${true}"/>
+                    <t:campo nombre="usuario" etiqueta="Usuario" marcador="Ej. alan" valor="${usuarioEscrito}"
+                             autocompletar="username" enfocar="${empty usuarioEscrito}"/>
                 </div>
                 <div class="espacio-m">
-                    <t:campo nombre="clave" etiqueta="Contraseña" clave="${true}" autocompletar="current-password"/>
+                    <t:campo nombre="clave" etiqueta="Contraseña" clave="${true}" autocompletar="current-password"
+                             enfocar="${not empty usuarioEscrito}"/>
                 </div>
                 <button type="submit" class="boton boton-primario espacio-l" data-cargando>
                     <span class="boton-texto-contenido">Ingresar</span>

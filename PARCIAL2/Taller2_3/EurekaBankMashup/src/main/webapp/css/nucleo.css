@@ -1,0 +1,20 @@
+/* Núcleo bancario (Persona A): complementos del tema "Azul" para cuentas, movimientos y transacciones.
+   Solo usa las variables de :root de estilos.css. */
+
+/* Selector de cuenta con el mismo aspecto que los campos de texto */
+.campo-caja select {
+    flex: 1; min-width: 0; height: 44px; padding: 0 14px;
+    border: 0; background: transparent; outline: none;
+    font: inherit; font-size: 16px; color: var(--texto);
+    cursor: pointer;
+}
+
+/* Tarjetas compactas (listas de cuentas): sin la altura mínima del menú */
+.pila > .tarjeta-accion { min-height: 0; }
+.pila > .tarjeta-accion + .tarjeta-accion { margin-top: var(--s); }
+
+/* Cuenta elegida en la lista: borde de acción además del icono relleno */
+.tarjeta-accion[aria-current="page"] { border: 2px solid var(--azul-accion); }
+
+/* La lista de movimientos dentro de una tarjeta no repite el margen superior */
+.tarjeta.movimientos { margin-top: var(--m); }
