@@ -79,8 +79,8 @@ Abrir <http://localhost:8080/EurekaBankMashup/estado>. Debe decir `Conexión: OK
 | Mis cuentas | `/cuentas` | Lista de cuentas y ficha de la elegida: titular, moneda, sucursal, fecha de creación, estado y movimientos |
 | Movimientos | `/movimientos` | Historial de la cuenta elegida, del más reciente al más antiguo |
 | Depósito / Retiro | `/deposito`, `/retiro` | <ol><li>Elegir una cuenta propia activa y el importe.</li><li>Continuar.</li><li>Confirmar en el diálogo.</li><li>Leer el comprobante con el nuevo saldo.</li></ol> |
-| Conversión | `/conversion` | *Módulo de la Persona B* |
-| Agencias | `/agencias` | *Módulo de la Persona B* |
+| Conversión | `/conversion` | <ol><li>Escribir el importe y las monedas de origen y destino (código ISO, por ejemplo USD, PEN o EUR).</li><li>Convertir: se ven el resultado, la tasa, su fecha y el proveedor.</li><li>Abajo, "Mis saldos" muestra cada cuenta convertida a la moneda de destino.</li><li>Si aparece un aviso amarillo, la tasa es antigua o el servicio no respondió.</li></ol> |
+| Agencias | `/agencias` | <ol><li>Paso 1: "Usar mi ubicación" (aceptar el permiso del navegador), escribir una dirección o `lat, lon`, o tocar el mapa.</li><li>Paso 2: elegir una agencia en la lista o en el mapa; se ven su dirección, teléfono, horario y servicios.</li><li>Paso 3: elegir "Más rápida" o "Más corta"; se dibuja la ruta y se listan las alternativas y las instrucciones.</li><li>La ubicación solo funciona en `http://localhost` o por `https://`. No se guarda en EurekaBank.</li></ol> |
 | Pago QR | `/pago-qr` y `/pagos/historial` | *Módulo de la Persona C* |
 | Códigos QR | `/admin/qr` | Solo ADMIN. *Módulo de la Persona C* |
 | Salir | botón **Salir** | Cierra la sesión |
