@@ -15,6 +15,7 @@ Está hecha con Jakarta EE 11 (Servlets y JSP), Hibernate 7 como proveedor JPA, 
 | `EurekaBankMashup/` | Proyecto Maven (WAR) de la aplicación |
 | `bdd/mysql/` | Scripts **nuevos** (10, 11 y 12). Se corren después de los de TG.2.1 |
 | `docs/GUIA_PERSONAS_B_Y_C.md` | Contexto completo y tareas de las Personas B y C, para ellas y para sus agentes de IA |
+| `docs/arquitectura.md`, `mer.md`, `requisitos.md`, `manual.md`, `preguntas.md` | Documentación del taller. A escribió la base; B y C completan sus secciones |
 
 ## Estado
 

@@ -25,6 +25,16 @@ public class CuentaRepository {
                 .getResultList();
     }
 
+    /** La cuenta con moneda, sucursal y cliente cargados (para mostrar su ficha). */
+    public Optional<Cuenta> buscarConDetalle(EntityManager em, String codigoCuenta) {
+        return em.createQuery("""
+                select c from Cuenta c join fetch c.moneda join fetch c.sucursal join fetch c.cliente
+                where c.codigo = :cuenta""", Cuenta.class)
+                .setParameter("cuenta", codigoCuenta)
+                .getResultStream()
+                .findFirst();
+    }
+
     public Optional<Cuenta> buscar(EntityManager em, String codigoCuenta) {
         return Optional.ofNullable(em.find(Cuenta.class, codigoCuenta));
     }

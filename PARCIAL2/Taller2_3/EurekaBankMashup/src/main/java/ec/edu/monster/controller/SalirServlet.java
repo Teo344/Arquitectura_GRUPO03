@@ -6,8 +6,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
-/** Cierra la sesión (POST con token CSRF, para que un enlace externo no pueda cerrarla). */
-@WebServlet("/salir")
+/** Cierra la sesión (POST con token CSRF, para que un enlace externo no pueda cerrarla). /logout es el nombre del taller. */
+@WebServlet({"/salir", "/logout"})
 public class SalirServlet extends ControladorBase {
 
     @Override

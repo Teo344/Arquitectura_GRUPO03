@@ -82,8 +82,16 @@ public final class JpaUtil {
                 .property("hibernate.hbm2ddl.auto", "validate")
                 .property("hibernate.show_sql", Configuracion.valor("app.mostrarSql", "false"))
                 .property("hibernate.format_sql", "true")
-                // Pool pequeño: la RDS del grupo es una instancia mínima
-                .property("hibernate.connection.pool_size", "5");
+                // Pool HikariCP: si las conexiones están ocupadas, la petición ESPERA (hasta 20 s) en
+                // vez de fallar. 10 conexiones alcanzan para la RDS mínima del grupo.
+                .property("hibernate.connection.provider_class",
+                        "org.hibernate.hikaricp.internal.HikariCPConnectionProvider")
+                .property("hibernate.hikari.maximumPoolSize", Configuracion.valor("db.pool.maximo", "10"))
+                .property("hibernate.hikari.minimumIdle", "1")
+                .property("hibernate.hikari.connectionTimeout", "20000")
+                .property("hibernate.hikari.idleTimeout", "300000")
+                .property("hibernate.hikari.maxLifetime", "1200000")
+                .property("hibernate.hikari.poolName", "EurekaBankMashup");
         for (Class<?> entidad : buscarEntidades()) {
             unidad.managedClass(entidad);
         }

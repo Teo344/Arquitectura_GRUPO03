@@ -38,4 +38,18 @@
         <function-class>ec.edu.monster.vista.Formato</function-class>
         <function-signature>java.lang.String valorO(java.lang.String)</function-signature>
     </function>
+
+    <!-- Persona A: filas del resumen y del comprobante de depósitos y retiros (vista/Fichas) -->
+    <function>
+        <description>Filas del resumen de confirmación de un depósito o retiro</description>
+        <name>resumen</name>
+        <function-class>ec.edu.monster.vista.Fichas</function-class>
+        <function-signature>java.util.List resumen(ec.edu.monster.service.SolicitudTransaccion)</function-signature>
+    </function>
+    <function>
+        <description>Filas del comprobante de un depósito o retiro registrado</description>
+        <name>comprobante</name>
+        <function-class>ec.edu.monster.vista.Fichas</function-class>
+        <function-signature>java.util.List comprobante(ec.edu.monster.service.ResultadoTransaccion)</function-signature>
+    </function>
 </taglib>
