@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Funciones EL de la vista (ec.edu.monster.vista.Formato). Uso: <%@ taglib prefix="e" uri="http://monster.edu.ec/eureka" %> -->
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <tlib-version>1.0</tlib-version>
+    <short-name>e</short-name>
+    <uri>http://monster.edu.ec/eureka</uri>
+
+    <function>
+        <description>Importe con separador de miles y dos decimales: 6,900.00</description>
+        <name>importe</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String importe(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <description>Tasa de cambio con 4 decimales: 3.7125</description>
+        <name>tasa</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String tasa(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <description>Fecha dd/MM/yyyy</description>
+        <name>fecha</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String fecha(java.time.LocalDate)</function-signature>
+    </function>
+    <function>
+        <description>Fecha y hora dd/MM/yyyy HH:mm</description>
+        <name>fechaHora</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String fechaHora(java.time.LocalDateTime)</function-signature>
+    </function>
+    <function>
+        <description>El valor, o "-" si no hay</description>
+        <name>valorO</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String valorO(java.lang.String)</function-signature>
+    </function>
+</taglib>

@@ -1,0 +1,36 @@
+# =====================================================================================
+# Conexión del Mashup a MySQL.
+#
+#   1. Copiar este archivo como db.properties en la MISMA carpeta (src/main/resources).
+#   2. Dejar activa UNA de las dos opciones de abajo y completar la clave.
+#   3. Recompilar y desplegar. Comprobar en http://localhost:8080/EurekaBankMashup/estado
+#
+# db.properties NO se sube al repo (.gitignore: **/db.properties). Nunca poner claves aquí,
+# en el código ni en el README. Lo lee ec.edu.monster.config.Configuracion; cualquier valor
+# se puede cambiar al arrancar Payara con -Ddb.url=... (tiene prioridad sobre este archivo).
+# =====================================================================================
+
+# --- Opción 1: MySQL local (para DESARROLLAR; no gasta horas de AWS) ---------------------
+# Cargar en el MySQL local, en este orden:
+#   PARCIAL2/TG.2.1.../03. BDD/01. SCRIPTS/01_crea_bd.sql, 02_carga_datos.sql, 03_usuario_app.sql
+#   PARCIAL2/Taller2_3/bdd/mysql/10_usuarios_cliente.sql, 11_pagos_qr.sql, 12_agencias.sql
+db.url=jdbc:mysql://127.0.0.1:3306/eurekabank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil
+db.usuario=eureka
+db.clave=CLAVE_DEL_USUARIO_EUREKA
+
+# --- Opción 2: AWS RDS del grupo (grupo03-mysql) por el túnel SSM (INTEGRACIÓN y EVIDENCIAS) --
+# Antes, desde PARCIAL2/BDD_NUBE_AWS (guía: PARCIAL2/BDD_NUBE_AWS/GUIA.md):
+#   .\aws-bdd.ps1 encender mysql      (si la instancia está apagada)
+#   .\aws-bdd.ps1 tunel mysql         (dejar esa ventana abierta: expone RDS en 127.0.0.1:3307)
+#   .\aws-bdd.ps1 apagar mysql        (al terminar, para no gastar créditos)
+# Los scripts 10, 11 y 12 se corren UNA vez en RDS (por el túnel) cuando se integra.
+#db.url=jdbc:mysql://127.0.0.1:3307/eurekabank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil
+#db.usuario=eureka
+#db.clave=CLAVE_DEL_USUARIO_EUREKA
+
+# Solo para desarrollar: habilita /dev/login?cliente=00005 (entra sin clave como ese cliente).
+# Debe quedar en false en la entrega y en las evidencias.
+app.modoDesarrollo=true
+
+# true imprime en el log de Payara el SQL que genera Hibernate (útil para depurar).
+app.mostrarSql=false
