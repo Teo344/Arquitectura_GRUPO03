@@ -48,6 +48,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Pool de conexiones HikariCP: el pool interno de Hibernate falla de inmediato cuando
+             se agota (más peticiones simultáneas que conexiones); Hikari espera una libre. -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-hikaricp</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>

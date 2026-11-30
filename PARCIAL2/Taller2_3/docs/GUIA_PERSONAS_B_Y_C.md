@@ -20,7 +20,7 @@ Esta guía tiene todo lo necesario para trabajar sin preguntarle nada a la Perso
 - **Proyecto:** `PARCIAL2/Taller2_3/EurekaBankMashup/`. Es un WAR Maven, con context root `/EurekaBankMashup`.
 - **Stack:**
   - Jakarta EE 11 (Servlets 6.1, JSP y JSTL) sobre **Payara 7**;
-  - **Hibernate 7.4** como proveedor JPA, en modo RESOURCE_LOCAL;
+  - **Hibernate 7.4** como proveedor JPA, en modo RESOURCE_LOCAL, con el pool de conexiones **HikariCP** (10 conexiones; si están ocupadas, la petición espera);
   - MySQL 8.x;
   - JDK 21 o superior (compila con `--release 21`).
 - **Base de datos:** el esquema clásico de EurekaBank (`cliente`, `cuenta`, `movimiento`, …), el mismo de TG.2.1 y TG.2.3.
@@ -384,6 +384,7 @@ Ya le pasaron al grupo en proyectos anteriores:
 
 - Las JSP compilan con **`-source 8`**: en scriptlets no hay `switch ->`, `var` ni records. Mejor no usar scriptlets.
 - **No funcionan las llamadas estáticas en EL** (`${T(...)}` o `${Clase.metodo()}`). Se usan las funciones `e:` del TLD.
+- **El EL no lee los componentes de un `record`.** `${resultado.tasa}` falla con `PropertyNotFoundException` si `resultado` es un record. Si un record llega a una JSP, hay que agregarle getters de JavaBean (`public BigDecimal getTasa() { return tasa; }`). Ejemplo: `service/ResultadoTransaccion`.
 - `trimDirectiveWhitespaces` **borra el espacio entre dos expresiones**: `<c:out value="${a}"/> <c:out value="${b}"/>` se ve como `ab`. Hay que escribirlo como `<c:out value="${a} ${b}"/>`.
 - Usar siempre `<c:out>` o EL dentro de atributos de tags: nunca imprimir datos del usuario sin escapar (XSS).
 - Después de cambiar una entidad o un script, hay que **redesplegar** y mirar `/estado`.
@@ -490,7 +491,7 @@ GET https://api.frankfurter.dev/v2/currencies    → lista de monedas admitidas
 
 ### 7.3 Pruebas de B (`pruebas/PruebaConversion`, `pruebas/PruebaAgencias`)
 
-Son clases con `main()`, sin framework, que imprimen `[OK]` o `[FALLA]` y al final `PRUEBA APROBADA`, como `PruebaConexion`.
+Son clases con `main()`, sin framework, que imprimen `[OK]` o `[FALLA]` y al final `PRUEBA APROBADA`. Cuando la rama de A (`taller2_3-nucleo`) esté en `main`, usar `pruebas/Comprobador`: `comprobar(texto, condición)`, `esperarRechazo(...)`, `terminar()` y `cuentasDescuadradas()` para la consulta de cuadre. Como modelo, ver `PruebaNucleoBancario`.
 
 | Caso | Cómo se prueba | Resultado esperado |
 |------|----------------|--------------------|
@@ -507,7 +508,7 @@ Son clases con `main()`, sin framework, que imprimen `[OK]` o `[FALLA]` y al fin
 
 ### 7.4 Documentación de B
 
-Va en `PARCIAL2/Taller2_3/docs/`:
+Va en `PARCIAL2/Taller2_3/docs/`. A ya creó `arquitectura.md`, `mer.md`, `requisitos.md`, `manual.md` y `preguntas.md`: B **completa sus secciones** (las marcadas como *Persona B*) en `requisitos.md`, `preguntas.md` y `manual.md`, sin reescribir las demás.
 
 - RF08–RF09, conversión y agencias, con sus criterios de aceptación;
 - descripción del módulo de agencias: secuencia navegador → `/api/agencias` → MySQL, más OSRM y OSM;
@@ -598,6 +599,7 @@ Las consultas de comprobación del PDF (`SELECT id_pago, referencia, importe, mo
 
 ### 8.4 Documentación de C
 
+- Va en los mismos archivos de `docs/` que creó A. C **completa sus secciones** (las marcadas como *Persona C*) en `requisitos.md`, `preguntas.md` y `manual.md`.
 - RF11–RF21, del pago QR, con sus criterios de aceptación;
 - sección **ACID y seguridad**: atomicidad (rollback de QR14), aislamiento (`PESSIMISTIC_WRITE` en orden), idempotencia, CSRF, control de acceso al comprobante y token opaco en el QR;
 - respuestas a las **preguntas 3, 4 y 5**;
