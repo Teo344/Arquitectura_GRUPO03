@@ -1,0 +1,66 @@
+/*
+ * Pagos con código QR (Persona C). Complementa estilos.css con sus mismas variables
+ * del tema "Azul"; no redefine las clases compartidas.
+ */
+
+.seccion-primera { margin-top: var(--m); }
+
+/* ---- Selector de cuenta con el aspecto de CampoTexto ---- */
+.campo-caja select {
+    flex: 1; min-width: 0; height: 44px; padding: 0 14px;
+    border: 0; background: transparent; outline: none;
+    font: inherit; font-size: 16px; color: var(--texto);
+}
+
+/* ---- Administración: códigos de cada establecimiento ---- */
+.pagos-accion { margin-top: var(--m); max-width: 240px; }
+.qr-lista {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--m); margin-top: var(--m);
+}
+.qr-item {
+    padding: var(--m); border: 1px solid var(--divisor); border-radius: var(--radio-tarjeta);
+    background: var(--superficie);
+}
+.qr-item .fila-chips { margin-top: var(--s); }
+.qr-imagen {
+    display: block; width: 180px; height: 180px; margin: 0 auto;
+    background: var(--blanco); border-radius: var(--radio-campo);
+}
+.qr-imagen-inactiva {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--deshabilitado-texto); border: 1px dashed var(--borde-campo);
+}
+.qr-token {
+    display: block; margin-top: var(--xxs); font-size: 12px; overflow-wrap: anywhere;
+    color: var(--texto); font-family: Consolas, "Courier New", monospace;
+}
+
+/* ---- Escáner (html5-qrcode dibuja sus propios controles dentro de #lector) ---- */
+.lector-qr { border: 0 !important; border-radius: var(--radio-campo); overflow: hidden; }
+.lector-qr button, .lector-qr select {
+    font: inherit; font-size: 14px; min-height: 40px; margin: var(--xxs);
+    padding: 0 var(--s); border-radius: var(--radio-campo);
+    border: 1.5px solid var(--borde-campo); background: var(--blanco); color: var(--azul-hover);
+}
+.lector-qr button:hover { background: var(--azul-suave); }
+.lector-qr img[alt="Info icon"] { display: none; }
+
+/* ---- Comprobante ---- */
+.comprobante { max-width: var(--ancho-formulario); margin-left: auto; margin-right: auto; }
+.comprobante-cabecera { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.comprobante-cabecera .fila-chips { justify-content: center; }
+.comprobante .ficha { margin-top: var(--l); border-top: 1px solid var(--divisor); padding-top: var(--xs); }
+.comprobante-acciones { display: flex; flex-direction: column; gap: var(--xs); margin-top: var(--l); }
+
+/* ---- Historial: cada pago enlaza a su comprobante ---- */
+.pago-enlace { border-radius: var(--radio-campo); }
+.pago-enlace:hover { background: var(--azul-suave); }
+.pago-enlace:focus-visible { outline: 2px solid var(--azul-foco); outline-offset: 2px; }
+.movimientos li + li { border-top: 1px solid var(--divisor); }
+
+@media print {
+    .barra, .no-imprimir, .alerta { display: none !important; }
+    body { background: var(--blanco); }
+    .comprobante { box-shadow: none; border: 1px solid var(--divisor); }
+}
