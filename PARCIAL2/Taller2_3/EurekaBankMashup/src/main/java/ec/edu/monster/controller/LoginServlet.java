@@ -38,6 +38,7 @@ public class LoginServlet extends ControladorNucleo {
         try {
             SesionUsuario sesion = autenticacion.autenticar(usuario, req.getParameter("clave"));
             SesionUsuario.iniciar(req, sesion);
+            PerfilSesion.completar(req, sesion.getCodigoCliente());
             redirigir("/dashboard", req, resp);
         } catch (RuntimeException e) {
             avisar(req, mensajeDeError(e), true);

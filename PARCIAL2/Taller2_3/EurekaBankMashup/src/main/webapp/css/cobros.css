@@ -1,0 +1,64 @@
+/* Cobros recibidos por QR: filtros, indicadores y tablas. Solo usa las variables de :root de estilos.css. */
+
+/* ---- Filtros ---- */
+.filtros-cobros {
+    display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: var(--m); align-items: end;
+}
+.campo-caja select {
+    flex: 1; min-width: 0; height: 44px; padding: 0 14px;
+    border: 0; background: transparent; outline: none;
+    font: inherit; font-size: 16px; color: var(--texto); cursor: pointer;
+}
+.filtros-acciones { display: flex; gap: var(--xs); }
+.filtros-acciones .boton-primario { width: auto; }
+
+/* ---- Indicadores ---- */
+.indicadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--m); }
+.indicador { padding: var(--m) var(--l); }
+.indicador .titular-pequeno { margin-top: var(--xs); }
+
+/* ---- Tarjeta de establecimiento (enlace que filtra) ---- */
+.tarjeta-establecimiento { transition: border-color 0.12s ease; }
+.tarjeta-establecimiento:hover { border-color: var(--azul-foco); }
+.tarjeta-establecimiento.elegido { border: 2px solid var(--azul-accion); }
+.tarjeta-establecimiento:focus-visible { outline: 2px solid var(--azul-foco); outline-offset: 2px; }
+
+/* ---- Tablas ---- */
+.tabla-contenedor { padding: 0; overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla th {
+    text-align: left; padding: var(--s) var(--m);
+    background: var(--fondo-seccion); color: var(--texto-secundario);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    white-space: nowrap;
+}
+.tabla th:first-child { border-top-left-radius: var(--radio-tarjeta); }
+.tabla th:last-child { border-top-right-radius: var(--radio-tarjeta); }
+.tabla td { padding: var(--s) var(--m); border-top: 1px solid var(--divisor); vertical-align: middle; }
+.tabla tbody tr:hover { background: var(--azul-suave); }
+.tabla .numero { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.token { font-family: Consolas, "Courier New", monospace; font-size: 13px; white-space: nowrap; }
+.tabla td:first-child { white-space: nowrap; }
+.celda-doble { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 700px) { .celda-doble { align-items: flex-end; } }
+
+@media (max-width: 1100px) {
+    .indicadores { grid-template-columns: repeat(2, 1fr); }
+    .filtros-cobros { grid-template-columns: 1fr 1fr; }
+    .filtros-cobros .campo:first-child { grid-column: 1 / -1; }
+}
+
+/* Móvil: cada fila de la tabla se vuelve una tarjeta con etiqueta y valor */
+@media (max-width: 700px) {
+    .filtros-cobros { grid-template-columns: 1fr; }
+    .tabla thead { display: none; }
+    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
+    .tabla tr { padding: var(--xs) var(--m); border-top: 1px solid var(--divisor); }
+    .tabla tr:first-child { border-top: 0; }
+    .tabla td { display: flex; justify-content: space-between; gap: var(--m); border: 0; padding: var(--xxs) 0; text-align: right; }
+    .tabla td::before { content: attr(data-etiqueta); color: var(--texto-secundario); font-weight: 600; text-align: left; }
+    .tabla .numero { text-align: right; }
+}
+@media (max-width: 480px) {
+    .indicadores { grid-template-columns: 1fr; }
+}

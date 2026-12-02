@@ -59,4 +59,15 @@ INSERT IGNORE INTO agencias (codigo, nombre, direccion, ciudad, provincia, telef
      '022345684', 'recreo@eurekabank.com',   -0.2532000, -78.5223000, 'Cerrada por remodelación',
      'Sin servicio', 'INACTIVA');
 
+-- Dos agencias ACTIVAS con coordenadas inválidas, para ver el caso MAP12 también en la página:
+-- AgenciaService las excluye del mapa y de /api/agencias y deja un aviso en el log de Payara.
+INSERT IGNORE INTO agencias (codigo, nombre, direccion, ciudad, provincia, telefono, correo,
+                             latitud, longitud, horario, servicios, estado) VALUES
+    ('AGE008', 'Agencia EurekaBank Tumbaco (latitud inválida)', 'Av. Interoceánica, Tumbaco', 'Quito', 'Pichincha',
+     '022345685', 'tumbaco@eurekabank.com',  999.0000000, -78.4000000, 'Lunes a viernes 09:00-17:00',
+     'Cajeros', 'ACTIVA'),
+    ('AGE009', 'Agencia EurekaBank Carapungo (sin coordenadas)', 'Av. Simón Bolívar, Carapungo', 'Quito', 'Pichincha',
+     '022345686', 'carapungo@eurekabank.com',  0.0000000,   0.0000000, 'Lunes a viernes 09:00-17:00',
+     'Cajeros', 'ACTIVA');
+
 SELECT codigo, nombre, latitud, longitud, estado FROM agencias ORDER BY codigo;

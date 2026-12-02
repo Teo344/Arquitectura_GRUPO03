@@ -1,6 +1,6 @@
 -- =====================================================================================
--- Taller 2.3 - EurekaBank Mashup | Script 10: usuarios de la banca en línea
--- Dueña: PERSONA A (login con BCrypt). Propuesta inicial: A puede ajustarla.
+-- Taller 2.3 - EurekaBank Mashup | Script 10: usuarios de la banca en línea y datos del núcleo
+-- Dueña: PERSONA A.
 --
 -- Columnas como la tabla "usuarios" del taller, pero enlazada al cliente EXISTENTE
 -- (cliente.chr_cliecodigo CHAR(5)). Se llama usuario_cliente para no confundirla con la
@@ -9,6 +9,19 @@
 -- Se corre DESPUÉS de los scripts 01, 02 y 03 de TG.2.1 (03. BDD/01. SCRIPTS).
 -- Idempotente (IF NOT EXISTS / INSERT IGNORE), sin DROP ni DELETE. El usuario eureka ya
 -- tiene SELECT, INSERT, UPDATE sobre eurekabank.* (script 03): no hace falta otro GRANT.
+--
+-- CLAVE DE TODOS LOS USUARIOS DE PRUEBA: MONSTER9 (hash BCrypt de costo 10).
+--
+-- Qué caso prueba cada usuario (los de comercios están en el script 11):
+--   alan   00005  PEN 00100001 + USD 00100002   cliente principal de las pruebas automáticas
+--   eric   00001  PEN 00200002                  "otro cliente" (QR16, cuentas ajenas)
+--   edgar  00007  USD 00200003                  dueño de la cuenta ajena 00200003 (CP, QR08)
+--   juan   00023  USD 00400001 (2 500.00)       ejemplos del PDF: CP01-CP03 (2 500 -> 2 700),
+--                 USD 00400002 (  500.00)       prueba integral del pago QR (500 -> 454.50),
+--                 PEN 00400003 (1 200.00)       QR12 (moneda distinta) y saldos en otra moneda,
+--                 USD 00400004 CANCELADA        CP08 (operar una cuenta inactiva)
+--   pedro  00002  sin cuentas, usuario INACTIVO AUTH-002
+--   admin  00008  PEN 00200001, rol ADMIN       /admin/qr y /admin/cobros
 -- =====================================================================================
 USE eurekabank;
 
@@ -28,17 +41,47 @@ CREATE TABLE IF NOT EXISTS usuario_cliente (
         REFERENCES cliente (chr_cliecodigo) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE = InnoDB;
 
--- Usuarios de prueba. Clave de TODOS: Eureka123 (hash BCrypt de costo 10).
---   alan  -> cliente 00005 (cuenta en soles 00100001 y en dólares 00100002)
---   eric  -> cliente 00001 (cuenta en soles 00200002)
---   edgar -> cliente 00007 (cuenta en dólares 00200003)
---   admin -> cliente 00008, rol ADMIN (genera los códigos QR)
-INSERT IGNORE INTO usuario_cliente (codigo_cliente, username, password_hash, rol) VALUES
-    ('00005', 'alan',  '$2a$10$jSn5GprUBTEBaXR8P81FOunSkqg9NArnvf8zq6QMeKUQfyq53YlEi', 'CLIENTE'),
-    ('00001', 'eric',  '$2a$10$jSn5GprUBTEBaXR8P81FOunSkqg9NArnvf8zq6QMeKUQfyq53YlEi', 'CLIENTE'),
-    ('00007', 'edgar', '$2a$10$jSn5GprUBTEBaXR8P81FOunSkqg9NArnvf8zq6QMeKUQfyq53YlEi', 'CLIENTE'),
-    ('00008', 'admin', '$2a$10$jSn5GprUBTEBaXR8P81FOunSkqg9NArnvf8zq6QMeKUQfyq53YlEi', 'ADMIN');
+-- ---- Cliente de los ejemplos del PDF: JUAN PEREZ (00023) -----------------------------------
+-- Cuentas en la sucursal 004 (Pardo, que no tenía cuentas). Cada cuenta nace con su movimiento
+-- de apertura (001) para que la consulta de cuadre (consulta 5 de 04_consultas.sql) dé OK.
+INSERT IGNORE INTO cliente (chr_cliecodigo, vch_cliepaterno, vch_cliematerno, vch_clienombre, chr_cliedni,
+                            vch_clieciudad, vch_cliedireccion, vch_clietelefono, vch_clieemail) VALUES
+    ('00023', 'PEREZ', 'GOMEZ', 'JUAN', '17123456', 'Quito', 'Av. 10 de Agosto N25-14', '0991234567',
+     'juan.perez@correo.ec');
 
-SELECT u.username, u.rol, u.codigo_cliente,
+INSERT IGNORE INTO cuenta (chr_cuencodigo, chr_monecodigo, chr_sucucodigo, chr_emplcreacuenta, chr_cliecodigo,
+                           dec_cuensaldo, dtt_cuenfechacreacion, vch_cuenestado, int_cuencontmov, chr_cuenclave) VALUES
+    ('00400001', '02', '004', '9999', '00023', 2500.00, '2026-11-02', 'ACTIVO',    1, '123456'),
+    ('00400002', '02', '004', '9999', '00023',  500.00, '2026-11-02', 'ACTIVO',    1, '123456'),
+    ('00400003', '01', '004', '9999', '00023', 1200.00, '2026-11-02', 'ACTIVO',    1, '123456'),
+    ('00400004', '02', '004', '9999', '00023',    0.00, '2026-11-02', 'CANCELADO', 2, '123456');
+
+INSERT IGNORE INTO movimiento (chr_cuencodigo, int_movinumero, dtt_movifecha, chr_emplcodigo, chr_tipocodigo,
+                               dec_moviimporte, chr_cuenreferencia) VALUES
+    ('00400001', 1, '2026-11-02', '9999', '001', 2500.00, NULL),
+    ('00400002', 1, '2026-11-02', '9999', '001',  500.00, NULL),
+    ('00400003', 1, '2026-11-02', '9999', '001', 1200.00, NULL),
+    ('00400004', 1, '2026-11-02', '9999', '001',  100.00, NULL),
+    ('00400004', 2, '2026-11-10', '9999', '002',  100.00, NULL);   -- cancelación: saldo 0
+
+UPDATE sucursal SET int_sucucontcuenta = GREATEST(int_sucucontcuenta, 4) WHERE chr_sucucodigo = '004';
+
+-- ---- Usuarios -------------------------------------------------------------------------------
+INSERT IGNORE INTO usuario_cliente (codigo_cliente, username, password_hash, rol, activo) VALUES
+    ('00005', 'alan',  '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W', 'CLIENTE', TRUE),
+    ('00001', 'eric',  '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W', 'CLIENTE', TRUE),
+    ('00007', 'edgar', '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W', 'CLIENTE', TRUE),
+    ('00023', 'juan',  '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W', 'CLIENTE', TRUE),
+    ('00002', 'pedro', '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W', 'CLIENTE', FALSE),
+    ('00008', 'admin', '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W', 'ADMIN',   TRUE);
+
+-- Si la base ya tenía los usuarios con otra clave (versión anterior del script), se igualan a
+-- MONSTER9 y se deja a pedro inactivo. Volver a correrlo no cambia nada.
+UPDATE usuario_cliente SET password_hash = '$2a$10$aI1g6fhE0HH9KtNThKnry.isvI7xeUkNUVxF4HaSchLgUP6lmMZ3W'
+WHERE username IN ('alan', 'eric', 'edgar', 'juan', 'pedro', 'admin');
+UPDATE usuario_cliente SET activo = FALSE WHERE username = 'pedro';
+
+SELECT u.username, u.rol, u.activo, u.codigo_cliente,
        CONCAT(c.vch_clienombre, ' ', c.vch_cliepaterno) AS nombre
-FROM usuario_cliente u JOIN cliente c ON c.chr_cliecodigo = u.codigo_cliente;
+FROM usuario_cliente u JOIN cliente c ON c.chr_cliecodigo = u.codigo_cliente
+ORDER BY u.codigo_cliente;

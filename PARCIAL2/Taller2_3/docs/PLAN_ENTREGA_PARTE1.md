@@ -71,7 +71,7 @@ Preparación:
 
 - en `db.properties`, activar la opción 2 (`127.0.0.1:3307`) y poner `app.modoDesarrollo=false`;
 - recompilar y desplegar;
-- entrar con el login real (`alan` / `Eureka123`).
+- entrar con el login real (`alan` / `MONSTER9`).
 
 Las pruebas dejan movimientos (no hay DELETE): **correr cada una una sola vez** en RDS.
 

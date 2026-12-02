@@ -355,7 +355,7 @@ Las relaciones `@ManyToOne` hacia entidades de A **no llevan** `cascade`. Para n
 | Qué | Datos |
 |-----|-------|
 | Clientes con cuentas | `00005`: 00100001 en PEN (6 900.00) y 00100002 en USD (4 500.00)<br>`00001`: 00200002 en PEN<br>`00007`: 00200003 en USD (6 000.00)<br>`00008`: 00200001 en PEN |
-| Usuarios web (script 10, para el login real de A) | `alan`, `eric`, `edgar` y `admin` (ADMIN, cliente 00008). La clave de todos es `Eureka123` |
+| Usuarios web (script 10, para el login real de A) | `alan`, `eric`, `edgar` y `admin` (ADMIN, cliente 00008). La clave de todos es `MONSTER9` |
 | Comercios (script 11) | 1: **Supermercado Los Andes**, ACTIVO, cuenta **00200004** en USD con 1 000.00<br>2: **Ferretería El Perno**, **INACTIVO**, cuenta 00200005 en USD |
 | Códigos QR (script 11) | `11111111-1111-4111-8111-111111111111`: válido<br>`22222222-2222-4222-8222-222222222222`: inactivo (QR03)<br>`33333333-3333-4333-8333-333333333333`: expirado (QR04)<br>`44444444-4444-4444-8444-444444444444`: comercio inactivo (QR11) |
 | Agencias (script 12) | AGE001 a AGE006 ACTIVAS en Quito y AGE007 INACTIVA (MAP04). Coordenadas en `DECIMAL(10,7)` |

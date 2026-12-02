@@ -44,13 +44,13 @@ public final class PruebaWebNucleo {
         c.comprobar("Sin sesión, /movimientos redirige al login", esRedireccionA(get("/movimientos"), "/login"));
 
         String token = csrf(get("/login").body());
-        c.comprobar("POST /login sin token CSRF -> 403", post("/login", "usuario=alan&clave=Eureka123").statusCode() == 403);
+        c.comprobar("POST /login sin token CSRF -> 403", post("/login", "usuario=alan&clave=MONSTER9").statusCode() == 403);
         respuesta = post("/login", "csrf=" + url(token) + "&usuario=alan&clave=incorrecta");
         c.comprobar("Clave incorrecta vuelve al login", esRedireccionA(respuesta, "/login"));
         String login = get("/login").body();
         c.comprobar("Muestra AUTH-001 y conserva el usuario",
                 login.contains("AUTH-001") && login.contains("value=\"alan\""));
-        respuesta = post("/login", "csrf=" + url(token) + "&usuario=alan&clave=Eureka123");
+        respuesta = post("/login", "csrf=" + url(token) + "&usuario=alan&clave=MONSTER9");
         c.comprobar("Login correcto lleva al dashboard", esRedireccionA(respuesta, "/dashboard"));
 
         String dashboard = get("/dashboard").body();

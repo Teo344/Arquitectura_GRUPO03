@@ -99,16 +99,19 @@ public final class PruebaNucleoBancario {
         AutenticacionService autenticacion = new AutenticacionService();
         AutenticacionService.reiniciarIntentos("alan");
         AutenticacionService.reiniciarIntentos("eric");
-        SesionUsuario alan = autenticacion.autenticar("alan", "Eureka123");
-        c.comprobar("alan / Eureka123 entra como cliente 00005 con rol CLIENTE",
+        AutenticacionService.reiniciarIntentos("pedro");
+        SesionUsuario alan = autenticacion.autenticar("alan", "MONSTER9");
+        c.comprobar("alan / MONSTER9 entra como cliente 00005 con rol CLIENTE",
                 "00005".equals(alan.getCodigoCliente()) && !alan.isAdmin());
         c.comprobar("El usuario no distingue mayúsculas (ALAN)",
-                "00005".equals(autenticacion.autenticar("ALAN", "Eureka123").getCodigoCliente()));
-        c.comprobar("admin entra con rol ADMIN", autenticacion.autenticar("admin", "Eureka123").isAdmin());
+                "00005".equals(autenticacion.autenticar("ALAN", "MONSTER9").getCodigoCliente()));
+        c.comprobar("admin entra con rol ADMIN", autenticacion.autenticar("admin", "MONSTER9").isAdmin());
         c.esperarRechazo("Clave incorrecta", CodigoError.AUTH_001, () -> autenticacion.autenticar("alan", "otra"));
         c.esperarRechazo("Usuario inexistente (mismo mensaje)", CodigoError.AUTH_001,
-                () -> autenticacion.autenticar("nadie", "Eureka123"));
+                () -> autenticacion.autenticar("nadie", "MONSTER9"));
         c.esperarRechazo("Usuario vacío", CodigoError.DATA_001, () -> autenticacion.autenticar(" ", "x"));
+        c.esperarRechazo("Usuario inactivo pedro con la clave correcta", CodigoError.AUTH_002,
+                () -> autenticacion.autenticar("pedro", "MONSTER9"));
         for (int i = 1; i <= AutenticacionService.MAX_FALLOS; i++) {
             try {
                 autenticacion.autenticar("eric", "mala" + i);
@@ -117,11 +120,11 @@ public final class PruebaNucleoBancario {
             }
         }
         c.esperarRechazo("6.º intento de eric bloqueado aunque la clave sea correcta", CodigoError.AUTH_004,
-                () -> autenticacion.autenticar("eric", "Eureka123"));
+                () -> autenticacion.autenticar("eric", "MONSTER9"));
         AutenticacionService seisMinutosDespues = new AutenticacionService(
                 Clock.offset(Clock.systemUTC(), AutenticacionService.BLOQUEO.plus(Duration.ofMinutes(1))));
         c.comprobar("Pasado el bloqueo, eric vuelve a entrar",
-                "00001".equals(seisMinutosDespues.autenticar("eric", "Eureka123").getCodigoCliente()));
+                "00001".equals(seisMinutosDespues.autenticar("eric", "MONSTER9").getCodigoCliente()));
 
         System.out.println();
         System.out.println("== Consistencia (consulta 5 de 04_consultas.sql) ==");

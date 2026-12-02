@@ -18,6 +18,7 @@ import java.util.Optional;
  *   /dev/login                          cliente 00005 (tiene cuenta en soles y en dólares)
  *   /dev/login?cliente=00001            otro cliente
  *   /dev/login?cliente=00005&amp;rol=ADMIN  con rol de administrador (pantallas /admin/*)
+ *   /dev/login?cliente=00024&amp;ir=/comercio/cobros   entra y abre esa página (solo rutas locales)
  * </pre>
  * Con app.modoDesarrollo=false responde 404.
  */
@@ -45,8 +46,13 @@ public class DevLoginServlet extends ControladorBase {
             return;
         }
         SesionUsuario.iniciar(req, new SesionUsuario(codigo, cliente.get().getNombreCompleto(), rol));
+        PerfilSesion.completar(req, codigo);
         avisar(req, "Modo desarrollo: sesión iniciada como " + cliente.get().getNombreCompleto()
                 + " (" + rol + ").", false);
-        redirigir("/dashboard", req, resp);
+        // ?ir=/ruta abre otra página de la aplicación (capturas de pantalla, pruebas). Solo rutas
+        // locales: empieza con una sola "/" y sin "\\", para que no sirva de redirección abierta.
+        String ir = req.getParameter("ir");
+        boolean rutaLocal = ir != null && ir.matches("/[A-Za-z0-9/_?=&.-]*") && !ir.startsWith("//");
+        redirigir(rutaLocal ? ir : "/dashboard", req, resp);
     }
 }

@@ -9,14 +9,8 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="raiz" value="${pageContext.request.contextPath}"/>
 <t:pagina titulo="Inicio" estilos="/css/nucleo.css">
-<t:barraSuperior titulo="Hola, ${usuario.nombre}" subtitulo="Cliente ${usuario.codigoCliente}${usuario.admin ? ' · Administrador' : ''}">
-    <form method="post" action="${raiz}/salir">
-        <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-        <button type="submit" class="boton boton-peligro" data-cargando>
-            <t:icono nombre="SALIR" tamano="18"/><span class="boton-texto-contenido">Salir</span>
-        </button>
-    </form>
-</t:barraSuperior>
+<%-- "Cerrar sesión" está en el menú lateral (pie), visible en todas las páginas. --%>
+<t:barraSuperior titulo="Hola, ${usuario.nombre}" subtitulo="Cliente ${usuario.codigoCliente}${usuario.admin ? ' · Administrador' : ''}${sessionScope.esComercio ? ' · Comercio' : ''}"/>
 
 <main class="contenido">
     <t:alerta texto="${mensaje}" error="${mensajeError}"/>
@@ -121,6 +115,12 @@
             <c:if test="${usuario.admin}">
                 <t:tarjetaAccion href="${raiz}/admin/qr" titulo="Códigos QR (admin)"
                                  descripcion="Genera los códigos QR de los establecimientos." icono="QR"/>
+                <t:tarjetaAccion href="${raiz}/admin/cobros" titulo="Cobros de comercios (admin)"
+                                 descripcion="Pagos QR recibidos por cada establecimiento." icono="TIENDA"/>
+            </c:if>
+            <c:if test="${sessionScope.esComercio}">
+                <t:tarjetaAccion href="${raiz}/comercio/cobros" titulo="Cobros recibidos"
+                                 descripcion="Pagos QR que recibió tu comercio, por código y por fecha." icono="TIENDA" acento="${true}"/>
             </c:if>
         </div>
     </section>

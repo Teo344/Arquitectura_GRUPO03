@@ -45,6 +45,39 @@
         });
     });
 
+    // Menú lateral en pantallas angostas: el botón de la barra lo abre como panel; el velo, la
+    // X o Esc lo cierran y el foco vuelve al botón. En escritorio el menú siempre está visible.
+    var menu = document.getElementById('menu-lateral');
+    var velo = document.querySelector('.menu-velo');
+    var botonMenu = document.querySelector('[data-abrir-menu]');
+    if (menu && botonMenu) {
+        var abrirMenu = function () {
+            document.body.classList.add('menu-abierto');
+            if (velo) { velo.hidden = false; }
+            botonMenu.setAttribute('aria-expanded', 'true');
+            var primero = menu.querySelector('.menu-item.actual') || menu.querySelector('.menu-item');
+            if (primero) { primero.focus(); }
+        };
+        var cerrarMenu = function () {
+            if (!document.body.classList.contains('menu-abierto')) { return; }
+            document.body.classList.remove('menu-abierto');
+            if (velo) { velo.hidden = true; }
+            botonMenu.setAttribute('aria-expanded', 'false');
+            botonMenu.focus();
+        };
+        botonMenu.addEventListener('click', abrirMenu);
+        document.querySelectorAll('[data-cerrar-menu]').forEach(function (elemento) {
+            elemento.addEventListener('click', cerrarMenu);
+        });
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Escape') { cerrarMenu(); }
+        });
+        // Si se agranda la ventana con el panel abierto, se cierra (en escritorio no hay panel).
+        window.matchMedia('(min-width: 1024px)').addEventListener('change', function (consulta) {
+            if (consulta.matches) { cerrarMenu(); }
+        });
+    }
+
     // Componentes.confirmar: el diálogo llega abierto desde el servidor; aquí se
     // vuelve modal (velo azul oscuro, el resto de la página inactivo) y Esc cancela.
     var dialogo = document.querySelector('dialog[data-modal]');

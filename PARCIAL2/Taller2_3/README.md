@@ -35,6 +35,7 @@ Cada persona completa su módulo en su propia rama:
 | A | Núcleo bancario: login con BCrypt, dashboard, cuentas, movimientos, depósito y retiro | `/login`, `/dashboard`, `/cuentas`, `/movimientos`, `/deposito`, `/retiro` |
 | B | Conversión de monedas y agencias con mapa y rutas | `/conversion`, `/agencias`, `/api/agencias` |
 | C | Pagos QR | `/qr/imagen`, `/admin/qr`, `/pago-qr`, `/pago/qr`, `/pago/confirmar`, `/pagos/comprobante`, `/pagos/historial` |
+| A (integración) | Menú lateral en todas las páginas con sesión; cobros QR recibidos por los comercios | `/comercio/cobros` (dueño del comercio), `/admin/cobros` (ADMIN) |
 
 ## Base de datos
 
@@ -45,9 +46,9 @@ Los scripts de TG.2.1 (`01` a `04`) **no se modifican**. El taller solo agrega t
 | 1 | `PARCIAL2/TG.2.1…/03. BDD/01. SCRIPTS/01_crea_bd.sql` | Crea la base `eurekabank`. ⚠️ **La borra si existe**: en RDS, avisar al grupo antes |
 | 2 | `…/02_carga_datos.sql` | Carga los datos de ejemplo de EurekaBank |
 | 3 | `…/03_usuario_app.sql` | Crea el usuario `eureka` (SELECT, INSERT, UPDATE) |
-| 4 | `bdd/mysql/10_usuarios_cliente.sql` | Tabla `usuario_cliente` (login con BCrypt). Los usuarios `alan`, `eric`, `edgar` y `admin` tienen la clave `Eureka123` |
-| 5 | `bdd/mysql/11_pagos_qr.sql` | Tablas `establecimientos`, `codigos_qr` y `pagos`; tipos de movimiento 011 y 012; dos comercios con cuenta en USD; QR de prueba |
-| 6 | `bdd/mysql/12_agencias.sql` | Tabla `agencias`, con 6 agencias activas en Quito y 1 inactiva |
+| 4 | `bdd/mysql/10_usuarios_cliente.sql` | Tabla `usuario_cliente` (login con BCrypt), los usuarios de prueba y el cliente JUAN PEREZ de los ejemplos del PDF. **Clave de todos los usuarios: `MONSTER9`** (ver `docs/manual.md`, sección 5) |
+| 5 | `bdd/mysql/11_pagos_qr.sql` | Tablas `establecimientos`, `codigos_qr` y `pagos`; tipos de movimiento 011 y 012; tres comercios con cuenta en USD (uno inactivo y otro con cobros de prueba), seis QR de prueba y los usuarios de los comercios |
+| 6 | `bdd/mysql/12_agencias.sql` | Tabla `agencias`: 6 activas en Quito, 1 inactiva y 2 con coordenadas inválidas (MAP12) |
 
 Si alguien vuelve a correr el script `01`, hay que correr otra vez el `02`, el `03` y del `10` al `12`.
 

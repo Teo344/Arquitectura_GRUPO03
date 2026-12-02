@@ -1,0 +1,103 @@
+/*
+ * Navegación con sesión: menú lateral fijo a la izquierda (escritorio) o panel deslizante con
+ * velo azul oscuro (pantallas de menos de 1024 px). Solo usa las variables de :root de estilos.css.
+ * Lo carga <t:pagina> únicamente cuando hay sesión.
+ */
+
+.app { display: flex; min-height: 100vh; }
+.app-principal { flex: 1; min-width: 0; outline: none; }
+
+/* ---- Enlace "Saltar al contenido" (teclado / lector de pantalla) ---- */
+.saltar-contenido {
+    position: absolute; left: var(--m); top: -60px; z-index: 50;
+    padding: var(--xs) var(--m); border-radius: var(--radio-campo);
+    background: var(--azul-accion); color: var(--blanco); font-weight: 600;
+}
+.saltar-contenido:focus { top: var(--m); }
+
+/* ---- Menú lateral ---- */
+.menu-lateral {
+    flex: none; width: 264px; height: 100vh; position: sticky; top: 0;
+    display: flex; flex-direction: column;
+    background: var(--blanco); border-right: 1px solid var(--divisor);
+    overflow-y: auto;
+}
+.menu-marca {
+    display: flex; align-items: center; gap: var(--s);
+    padding: var(--m) var(--m) var(--m) var(--l); min-height: 66px;
+    border-bottom: 1px solid var(--divisor);
+}
+.menu-marca-textos { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.menu-cerrar { display: none; color: var(--texto-secundario); }
+
+.menu-navegacion { flex: 1; padding: var(--s) var(--s) var(--m); }
+.menu-titulo {
+    margin: var(--m) var(--s) var(--xxs);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--placeholder);
+}
+.menu-grupo { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+
+.menu-item {
+    position: relative; display: flex; align-items: center; gap: var(--s);
+    width: 100%; min-height: 42px; padding: 0 var(--s);
+    border: 0; border-radius: var(--radio-campo); background: transparent;
+    font: inherit; font-size: 15px; font-weight: 500; color: var(--texto-secundario);
+    text-align: left; cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.menu-item .icono { color: var(--placeholder); transition: color 0.12s ease; }
+.menu-item:hover { background: var(--fondo-seccion); color: var(--texto); }
+.menu-item:hover .icono { color: var(--azul-accion); }
+.menu-item:focus-visible { outline: 2px solid var(--azul-foco); outline-offset: 1px; }
+.menu-item.actual { background: var(--azul-suave); color: var(--azul-hover); font-weight: 700; }
+.menu-item.actual .icono { color: var(--azul-accion); }
+.menu-item.actual::before {
+    content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 4px;
+    border-radius: 0 4px 4px 0; background: var(--azul-accion);
+}
+
+.menu-pie { padding: var(--s); border-top: 1px solid var(--divisor); }
+.menu-usuario { display: flex; align-items: center; gap: var(--s); padding: var(--xs) var(--s) var(--s); }
+.menu-avatar {
+    display: inline-flex; flex: none; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--azul-oscuro); color: var(--blanco); font-weight: 700;
+}
+.menu-usuario-textos { display: flex; flex-direction: column; min-width: 0; }
+.menu-usuario-textos .cuerpo-grande-seminegrita { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.menu-salir { color: var(--error-texto); }
+.menu-salir .icono { color: var(--error-relleno); }
+.menu-salir:hover { background: var(--error-fondo); color: var(--error-texto); }
+.menu-salir:hover .icono { color: var(--error-relleno); }
+
+/* Botón de menú en la barra superior: solo en pantallas angostas */
+.boton-menu { display: none; }
+/* Con menú lateral, "Volver al inicio" sobra: el inicio siempre está en el menú.
+   Se mantiene el Volver contextual (p. ej. del comprobante al historial). */
+.con-menu .boton-volver[href$="/dashboard"] { display: none; }
+
+/* ---- Pantallas angostas: el menú es un panel que se abre sobre la página ---- */
+@media (max-width: 1023px) {
+    .boton-menu { display: inline-flex; }
+    .menu-cerrar { display: inline-flex; }
+    .menu-lateral {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 40;
+        width: min(300px, 86vw); height: 100%;
+        transform: translateX(-100%); visibility: hidden;
+        transition: transform 0.2s ease, visibility 0.2s;
+        box-shadow: var(--sombra);
+    }
+    .menu-abierto .menu-lateral { transform: none; visibility: visible; }
+    .menu-velo {
+        position: fixed; inset: 0; z-index: 35;
+        background: rgba(11, 29, 68, 0.35);
+    }
+    .menu-abierto { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .menu-lateral, .menu-item { transition: none; }
+}
+@media print {
+    .menu-lateral, .menu-velo, .saltar-contenido, .boton-menu { display: none !important; }
+}

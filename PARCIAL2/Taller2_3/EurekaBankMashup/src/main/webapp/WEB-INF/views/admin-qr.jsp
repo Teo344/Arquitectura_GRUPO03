@@ -33,6 +33,11 @@
                             </div>
                             <t:chip texto="${establecimiento.estado}" variante="${establecimiento.activo ? 'exito' : 'advertencia'}"/>
                         </div>
+                        <p class="espacio-xs">
+                            <a class="boton boton-texto" href="${raiz}/admin/cobros?establecimiento=${establecimiento.id}">
+                                <t:icono nombre="TIENDA" tamano="18"/><span>Ver cobros recibidos</span>
+                            </a>
+                        </p>
 
                         <c:if test="${establecimiento.activo}">
                             <form method="post" action="${raiz}/admin/qr" class="pagos-accion">
