@@ -1,0 +1,18 @@
+#|CU_05_Registrar_Deposito|Caso de uso Registrar depósito|ECUD5: REGISTRAR DEPÓSITO – SOAP JAVA BDD NUBE
+CU|ECUD5: Registrar depósito|ECUD5|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|39812|36481|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|48739|23247|30000
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|53406|7981|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|53406|-7981|32000
+CU|ECUD26: Gestionar cuenta inexistente, ajena o inactiva|ECUD26|48739|-23247|32000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|39812|-36481|30000
+DEP|ECUD5|ECUD20|include
+DEP|ECUD5|ECUD21|include
+DEP|ECUD5|ECUD22|include
+DEP|ECUD25|ECUD5|extend
+DEP|ECUD26|ECUD5|extend
+DEP|ECUD31|ECUD5|extend
+ACTOR|Cajero|Cajero|-42000|0
+ASOC|Cajero|ECUD5
+RECT|-19000|46281|73406|-42281
+TITULO|-17000|45781|71406|41781

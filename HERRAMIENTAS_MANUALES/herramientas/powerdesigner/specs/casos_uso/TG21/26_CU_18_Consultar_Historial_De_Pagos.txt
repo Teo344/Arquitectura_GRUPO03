@@ -1,0 +1,12 @@
+#|CU_18_Consultar_Historial_De_Pagos|Caso de uso Consultar historial de pagos|ECUD18: CONSULTAR HISTORIAL DE PAGOS – SOAP JAVA BDD NUBE
+CU|ECUD18: Consultar historial de pagos|ECUD18|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|45902|14033|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|48000|0|32000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|45902|-14033|30000
+DEP|ECUD18|ECUD20|include
+DEP|ECUD25|ECUD18|extend
+DEP|ECUD31|ECUD18|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD18
+RECT|-19000|23833|68000|-19833
+TITULO|-17000|23333|66000|19333

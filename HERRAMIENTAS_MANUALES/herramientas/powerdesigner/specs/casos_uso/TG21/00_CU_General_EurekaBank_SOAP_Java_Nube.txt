@@ -1,0 +1,59 @@
+#|CU_General_EurekaBank_SOAP_Java_Nube|Casos de uso generales de EurekaBank|EUREKABANK – SOAP JAVA BDD NUBE
+ACTOR|Usuario|Usuario|0|7400
+ACTOR|Cajero|Cajero|0|60500
+GEN|Cajero|Usuario
+ACTOR|Cliente|Cliente|0|-53100
+GEN|Cliente|Usuario
+ACTOR|Cliente Consola|ClienteConsola|-30000|23900
+GEN|ClienteConsola|Usuario
+ACTOR|Cliente Escritorio|ClienteEscritorio|-30000|12900
+GEN|ClienteEscritorio|Usuario
+ACTOR|Cliente Web|ClienteWeb|-30000|1900
+GEN|ClienteWeb|Usuario
+ACTOR|Cliente Móvil Android|ClienteMovil|-30000|-9100
+GEN|ClienteMovil|Usuario
+CU|ECUD13: Administrar comercios y códigos QR|ECUD13|75000|71600|30000
+ASOC|Cajero|ECUD13
+CU|ECUD14: Obtener imagen del código QR|ECUD14|75000|64200|30000
+ASOC|Cajero|ECUD14
+CU|ECUD5: Registrar depósito|ECUD5|75000|56800|30000
+ASOC|Cajero|ECUD5
+CU|ECUD6: Registrar retiro|ECUD6|75000|49400|30000
+ASOC|Cajero|ECUD6
+CU|ECUD1: Iniciar sesión|ECUD1|75000|37000|30000
+ASOC|Usuario|ECUD1
+CU|ECUD2: Cerrar sesión|ECUD2|75000|29600|30000
+ASOC|Usuario|ECUD2
+CU|ECUD3: Consultar cuenta|ECUD3|75000|22200|30000
+ASOC|Usuario|ECUD3
+CU|ECUD4: Consultar movimientos|ECUD4|75000|14800|30000
+ASOC|Usuario|ECUD4
+CU|ECUD7: Registrar transferencia|ECUD7|75000|7400|30000
+ASOC|Usuario|ECUD7
+CU|ECUD19: Consultar cobros recibidos|ECUD19|75000|0|30000
+ASOC|Usuario|ECUD19
+CU|ECUD11: Consultar agencias|ECUD11|75000|-7400|30000
+ASOC|Usuario|ECUD11
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|75000|-14800|30000
+ASOC|Usuario|ECUD12
+CU|ECUD9: Convertir moneda|ECUD9|75000|-22200|30000
+ASOC|Usuario|ECUD9
+CU|ECUD10: Convertir saldos|ECUD10|75000|-34600|30000
+ASOC|Cliente|ECUD10
+CU|ECUD8: Consultar mis cuentas|ECUD8|75000|-42000|30000
+ASOC|Cliente|ECUD8
+CU|ECUD15: Validar código QR|ECUD15|75000|-49400|30000
+ASOC|Cliente|ECUD15
+CU|ECUD16: Pagar con código QR|ECUD16|75000|-56800|30000
+ASOC|Cliente|ECUD16
+CU|ECUD17: Consultar comprobante de pago|ECUD17|75000|-64200|30000
+ASOC|Cliente|ECUD17
+CU|ECUD18: Consultar historial de pagos|ECUD18|75000|-71600|30000
+ASOC|Cliente|ECUD18
+ACTOR|Frankfurter|Frankfurter|108000|-28400|sistema
+ASOC|Frankfurter|ECUD9
+ASOC|Frankfurter|ECUD10
+ACTOR|OSRM|OSRM|108000|-14800|sistema
+ASOC|OSRM|ECUD12
+RECT|56000|81400|94000|-77400
+TITULO|58000|80900|92000|76900

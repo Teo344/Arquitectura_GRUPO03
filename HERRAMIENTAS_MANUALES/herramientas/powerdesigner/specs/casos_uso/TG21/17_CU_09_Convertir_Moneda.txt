@@ -1,0 +1,18 @@
+#|CU_09_Convertir_Moneda|Caso de uso Convertir moneda|ECUD9: CONVERTIR MONEDA – SOAP JAVA BDD NUBE
+CU|ECUD9: Convertir moneda|ECUD9|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|48739|23247|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|53406|7981|30000
+CU|ECUD23: Consultar servicio externo|ECUD23|53406|-7981|30000
+CU|ECUD30: Gestionar servicio externo no disponible|ECUD30|48739|-23247|30000
+DEP|ECUD9|ECUD20|include
+DEP|ECUD9|ECUD21|include
+DEP|ECUD9|ECUD23|include
+DEP|ECUD30|ECUD9|extend
+ACTOR|Cajero|Cajero|-42000|10000
+ASOC|Cajero|ECUD9
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD9
+ACTOR|Frankfurter|Frankfurter|0|41047|sistema
+ASOC|Frankfurter|ECUD9
+RECT|-19000|33047|72406|-29047
+TITULO|-17000|32547|70406|28547

@@ -1,0 +1,47 @@
+# DA_RC03: Encender y apagar la base de datos
+AREA|15000|-59400
+CALLE|CLI|Administrador de la plataforma|-30000|-12000
+CALLE|SRV|aws-bdd.ps1 · AWS CLI|-12000|22000
+CALLE|BD|AWS (EC2 · RDS · SSM)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Ejecutar .\aws-bdd.ps1 encender mysql
+ACT|N3|SRV|10000|6700|15000|3600|Consultar el estado de la RDS
+ACT|N4|BD|30500|6700|14000|3600|describe-db-instances grupo03-mysql
+DEC|N5|SRV|10000|1400|20000|4400|¿La RDS está detenida?
+ACT|N6|SRV|10000|-3900|15000|3600|Iniciar la EC2 puente y la RDS
+ACT|N7|BD|30500|-3900|14000|3600|start-instances y start-db-instance
+DEC|N8|SRV|10000|-9200|20000|4400|¿AWS aceptó el inicio?
+ACT|N9|SRV|10000|-14500|15000|3600|Esperar running y available (5 a 15 minutos) mostrando el avance
+ACT|N10|BD|30500|-14500|14000|3600|EC2 running · RDS available
+ACT|N11|SRV|10000|-19800|15000|3600|Informar que la base está disponible
+ACT|N12|SRV|-4500|-25100|12000|3600|aws-bdd.ps1 muestra la causa y el comando que la resuelve (ECUD_RC07)
+ACT|N13|CLI|-21000|-25100|15000|4400|Aplicar la acción indicada y repetir el comando
+FIN|N14|CLI|-21000|-30400
+ACT|N15|CLI|-21000|-35700|15000|4400|Trabajar con la base (ECUD_RC04 en adelante)
+ACT|N16|CLI|-21000|-41000|15000|4400|Al terminar, ejecutar .\aws-bdd.ps1 apagar mysql
+ACT|N17|SRV|10000|-41000|15000|3600|Detener la RDS y la EC2 si no queda otra base encendida
+ACT|N18|BD|30500|-41000|14000|3600|stop-db-instance y stop-instances
+ACT|N19|SRV|10000|-46300|15000|3600|Informar el apagado (respaldo: apagado nocturno a las 23:00)
+ACT|N20|CLI|-21000|-51600|15000|4400|Terminar la jornada
+FIN|N21|CLI|-21000|-56900
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||30500,4050;10000,4050
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-6550;10000,-6550
+FLU|N8|N9|Sí|
+FLU|N9|N10||
+FLU|N10|N11||30500,-17150;10000,-17150
+FLU|N8|N12|No: ECUD_RC07|-4500,-9200
+FLU|N12|N13||
+FLU|N13|N14||
+FLU|N11|N15||10000,-35700
+FLU|N15|N16||
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N18|N19||30500,-43650;10000,-43650
+FLU|N19|N20||10000,-51600
+FLU|N20|N21||
+FLU|N5|N11|No: ya encendida|-1000,1400;-1000,-19800

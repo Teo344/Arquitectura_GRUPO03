@@ -1,0 +1,49 @@
+# DA12: Calcular ruta a una agencia
+AREA|15000|-70000
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (Payara 7 / JAX-WS)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+CALLE|EXT|OSRM (API de rutas)|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir una agencia e indicar la ubicación (GPS, navegador o a mano)
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar AgenciaWS.calcularRuta(codigoAgencia, latitud, longitud) con el <token> SOAP
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (SOAPHandler) lee el <token>
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Latitud y longitud dentro de rango? (ECUD21)
+ACT|N7|SRV|10000|-14500|15000|3600|Buscar la agencia
+ACT|N8|BD|30500|-14500|14000|3600|SELECT agencias WHERE codigo
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+DEC|N10|SRV|10000|-25100|20000|4400|¿La agencia existe y está ACTIVA?
+ACT|N11|SRV|10000|-30400|15000|3600|OsrmClient pide las rutas con alternativas (ECUD23)
+ACT|N12|EXT|47500|-30400|14000|3600|GET /route/v1/driving/…?alternatives=true (OSRM)
+DEC|N13|SRV|10000|-35700|20000|4400|¿OSRM respondió a tiempo?
+ACT|N14|SRV|10000|-41000|15000|3600|Marcar la más rápida (menor duración) y la más corta (menor distancia)
+ACT|N15|SRV|10000|-46300|15000|3600|Responder RespuestaDto OK-000 con distancia, duración, geometría y pasos de cada ruta
+ACT|N16|SRV|-4500|-51600|12000|3600|Rollback (si aplica) y SOAP Fault con ErrorServicio
+ACT|N17|CLI|-21000|-51600|15000|4400|Mostrar el mensaje de error con su código
+FIN|N18|CLI|-21000|-56900
+ACT|N19|CLI|-21000|-62200|15000|4400|Dibujar la ruta en el mapa (la consola lista los pasos)
+FIN|N20|CLI|-21000|-67500
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12||
+FLU|N12|N13||47500,-33050;10000,-33050
+FLU|N13|N14|Sí|
+FLU|N14|N15||
+FLU|N5|N16|No: AUTH-003|-4500,-3900
+FLU|N6|N16|No: DATA-001|-4500,-9200
+FLU|N9|N16|No: SYS-001|-4500,-19800
+FLU|N10|N16|No: AGE-001|-4500,-25100
+FLU|N13|N16|No: EXT-002|-4500,-35700
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N15|N19||10000,-62200
+FLU|N19|N20||

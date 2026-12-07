@@ -1,0 +1,18 @@
+#|CU_12_Calcular_Ruta_A_Una_Agencia|Caso de uso Calcular ruta a una agencia|ECUD12: CALCULAR RUTA A UNA AGENCIA – SOAP JAVA BDD NUBE
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|48739|23247|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|53406|7981|30000
+CU|ECUD23: Consultar servicio externo|ECUD23|53406|-7981|30000
+CU|ECUD30: Gestionar servicio externo no disponible|ECUD30|48739|-23247|30000
+DEP|ECUD12|ECUD20|include
+DEP|ECUD12|ECUD21|include
+DEP|ECUD12|ECUD23|include
+DEP|ECUD30|ECUD12|extend
+ACTOR|Cajero|Cajero|-42000|10000
+ASOC|Cajero|ECUD12
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD12
+ACTOR|OSRM|OSRM|0|41047|sistema
+ASOC|OSRM|ECUD12
+RECT|-19000|33047|72406|-29047
+TITULO|-17000|32547|70406|28547

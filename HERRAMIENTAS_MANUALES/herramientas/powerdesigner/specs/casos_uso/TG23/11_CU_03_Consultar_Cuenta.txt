@@ -1,0 +1,16 @@
+#|CU_03_Consultar_Cuenta|Caso de uso Consultar cuenta|ECUD3: CONSULTAR CUENTA – REST JAVA BDD NUBE
+CU|ECUD3: Consultar cuenta|ECUD3|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|48739|23247|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|53406|7981|30000
+CU|ECUD26: Gestionar cuenta inexistente, ajena o inactiva|ECUD26|53406|-7981|32000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|48739|-23247|30000
+DEP|ECUD3|ECUD20|include
+DEP|ECUD3|ECUD21|include
+DEP|ECUD26|ECUD3|extend
+DEP|ECUD31|ECUD3|extend
+ACTOR|Cajero|Cajero|-42000|10000
+ASOC|Cajero|ECUD3
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD3
+RECT|-19000|33047|73406|-29047
+TITULO|-17000|32547|71406|28547

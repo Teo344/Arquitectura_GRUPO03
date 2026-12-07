@@ -1,0 +1,6 @@
+#|CU_24_Gestionar_Credenciales_Incorrectas|Caso de uso Gestionar credenciales incorrectas|ECUD24: GESTIONAR CREDENCIALES INCORRECTAS – REST JAVA BDD NUBE
+CU|ECUD24: Gestionar credenciales incorrectas|ECUD24|0|0|30000
+CU|ECUD1: Iniciar sesión|ECUD1|-56000|0|30000
+DEP|ECUD24|ECUD1|extend
+RECT|-75000|9800|19000|-5800
+TITULO|-73000|9300|17000|5300

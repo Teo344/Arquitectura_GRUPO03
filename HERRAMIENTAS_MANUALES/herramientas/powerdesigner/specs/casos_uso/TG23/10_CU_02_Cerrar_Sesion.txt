@@ -1,0 +1,10 @@
+#|CU_02_Cerrar_Sesion|Caso de uso Cerrar sesión|ECUD2: CERRAR SESIÓN – REST JAVA BDD NUBE
+CU|ECUD2: Cerrar sesión|ECUD2|0|0|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|48000|0|32000
+DEP|ECUD25|ECUD2|extend
+ACTOR|Cajero|Cajero|-42000|10000
+ASOC|Cajero|ECUD2
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD2
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

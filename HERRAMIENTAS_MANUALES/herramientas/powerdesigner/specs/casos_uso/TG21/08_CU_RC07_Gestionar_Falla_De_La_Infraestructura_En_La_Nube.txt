@@ -1,0 +1,16 @@
+#|CU_RC07_Gestionar_Falla_De_La_Infraestructura_En_La_Nube|Caso de uso Gestionar falla de la infraestructura en la nube|ECUD_RC07: GESTIONAR FALLA DE LA INFRAESTRUCTURA EN LA NUBE – SOAP JAVA BDD NUBE
+CU|ECUD_RC07: Gestionar falla de la infraestructura en la nube|RC07|0|0|32000
+CU|ECUD_RC01: Iniciar sesión en AWS|RC01|-39597|39597|30000
+CU|ECUD_RC02: Consultar estado de la infraestructura|RC02|-49896|25423|30000
+CU|ECUD_RC03: Encender y apagar la base de datos|RC03|-55310|8760|30000
+CU|ECUD_RC04: Abrir el túnel SSM|RC04|-55310|-8760|30000
+CU|ECUD_RC05: Cargar y verificar la base de datos|RC05|-49896|-25423|30000
+CU|ECUD_RC06: Configurar la conexión del servidor|RC06|-39597|-39597|30000
+DEP|RC07|RC01|extend
+DEP|RC07|RC02|extend
+DEP|RC07|RC03|extend
+DEP|RC07|RC04|extend
+DEP|RC07|RC05|extend
+DEP|RC07|RC06|extend
+RECT|-74310|49397|20000|-45397
+TITULO|-72310|48897|18000|44897

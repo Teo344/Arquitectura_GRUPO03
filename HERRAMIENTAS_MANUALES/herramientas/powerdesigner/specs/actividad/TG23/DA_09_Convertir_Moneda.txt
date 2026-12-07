@@ -1,0 +1,49 @@
+# DA9: Convertir moneda
+AREA|15000|-75300
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|EXT|Frankfurter (API de tasas)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Escribir el importe y elegir las dos monedas
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/conversion con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|Filtro de autenticación (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Importe mayor que cero con 2 decimales como máximo?
+DEC|N7|SRV|10000|-14500|20000|4400|¿Monedas ISO 4217 admitidas?
+DEC|N8|SRV|10000|-19800|20000|4400|¿Las monedas son distintas?
+DEC|N9|SRV|10000|-25100|20000|4400|¿Falta la tasa en la caché de 30 minutos? (ECUD23)
+ACT|N10|SRV|10000|-30400|15000|3600|FrankfurterClient pide la tasa (10 s para conectar, 15 s por petición)
+ACT|N11|EXT|30500|-30400|14000|3600|GET /latest?from=&to= (Frankfurter)
+DEC|N12|SRV|10000|-35700|20000|4400|¿Frankfurter respondió o hay una tasa anterior (con aviso)?
+ACT|N13|SRV|10000|-41000|15000|3600|Guardar la tasa en la caché
+ACT|N14|SRV|10000|-46300|15000|3600|Calcular importe × tasa con 2 decimales (HALF_UP)
+ACT|N15|SRV|10000|-51600|15000|3600|Responder 200 con RespuestaDto OK-000 y importe convertido, tasa, fecha y aviso
+ACT|N16|SRV|-4500|-56900|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N17|CLI|-21000|-56900|15000|4400|Mostrar el mensaje de error con su código
+FIN|N18|CLI|-21000|-62200
+ACT|N19|CLI|-21000|-67500|15000|4400|Mostrar el resultado de la conversión
+FIN|N20|CLI|-21000|-72800
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N10|N11||
+FLU|N11|N12||30500,-33050;10000,-33050
+FLU|N12|N13|Sí|
+FLU|N13|N14||
+FLU|N14|N15||
+FLU|N5|N16|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N16|No: MOV-001 · 400|-4500,-9200
+FLU|N7|N16|No: CNV-001 · 400|-4500,-14500
+FLU|N12|N16|No: EXT-001 · 503|-4500,-35700
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N15|N19||10000,-67500
+FLU|N19|N20||
+FLU|N8|N15|No: mismo importe|-1000,-19800;-1000,-51600
+FLU|N9|N14|No: tasa en caché|-1000,-25100;-1000,-46300

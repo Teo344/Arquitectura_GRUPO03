@@ -1,0 +1,73 @@
+# DA16: Pagar con código QR
+AREA|15000|-107100
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (Payara 7 / JAX-WS)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir la cuenta de origen, escribir el importe y confirmar
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar PagoQRWS.pagarQR(token, cuentaOrigen, importe, claveIdempotencia) con el <token> SOAP
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (SOAPHandler) lee el <token>
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CLIENTE? (ServicioAutorizacion)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Importe y claveIdempotencia (UUID) válidos?
+ACT|N8|SRV|10000|-19800|15000|3600|ServicioPagoQR inicia la transacción JDBC y busca la claveIdempotencia
+ACT|N9|BD|30500|-19800|14000|3600|SELECT pagos WHERE clave_idempotencia
+DEC|N10|SRV|10000|-25100|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+DEC|N11|SRV|10000|-30400|20000|4400|¿Es un pago nuevo?
+ACT|N12|SRV|10000|-35700|15000|3600|Validar de nuevo el QR y el comercio
+ACT|N13|BD|30500|-35700|14000|3600|SELECT codigos_qr JOIN establecimientos
+DEC|N14|SRV|10000|-41000|20000|4400|¿QR válido y vigente y comercio ACTIVO?
+ACT|N15|SRV|10000|-46300|15000|3600|Bloquear las dos cuentas en orden de código (ECUD22)
+ACT|N16|BD|30500|-46300|14000|3600|SELECT cuenta … FOR UPDATE (menor código primero)
+DEC|N17|SRV|10000|-51600|20000|4400|¿Origen propio, ACTIVO y distinto del comercio?
+DEC|N18|SRV|10000|-56900|20000|4400|¿Las dos cuentas tienen la misma moneda?
+DEC|N19|SRV|10000|-62200|20000|4400|¿El saldo de origen alcanza?
+ACT|N20|SRV|10000|-67500|15000|3600|Débito 011 en el origen y crédito 012 en el comercio con el empleado 9999
+ACT|N21|BD|30500|-67500|14000|3600|UPDATE de las dos cuentas e INSERT de los movimientos 011 y 012
+ACT|N22|SRV|10000|-72800|15000|3600|Insertar el pago COMPLETADO (PQR-aaaammdd-xxxxxx) y confirmar (commit)
+ACT|N23|BD|30500|-72800|14000|3600|INSERT pagos
+DEC|N24|SRV|10000|-78100|20000|4400|¿Se confirmó la transacción? (si no, rollback)
+ACT|N25|SRV|10000|-83400|15000|3600|Responder RespuestaDto OK-000 con el comprobante
+ACT|N26|SRV|-4500|-88700|12000|3600|Rollback (si aplica) y SOAP Fault con ErrorServicio
+ACT|N27|CLI|-21000|-88700|15000|4400|Mostrar el mensaje de error con su código
+FIN|N28|CLI|-21000|-94000
+ACT|N29|CLI|-21000|-99300|15000|4400|Mostrar el comprobante (la web redirige después del POST)
+FIN|N30|CLI|-21000|-104600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9||
+FLU|N9|N10||30500,-22450;10000,-22450
+FLU|N10|N11|Sí|
+FLU|N11|N12|Sí|
+FLU|N12|N13||
+FLU|N13|N14||30500,-38350;10000,-38350
+FLU|N14|N15|Sí|
+FLU|N15|N16||
+FLU|N16|N17||30500,-48950;10000,-48950
+FLU|N17|N18|Sí|
+FLU|N18|N19|Sí|
+FLU|N19|N20|Sí|
+FLU|N20|N21||
+FLU|N21|N22||30500,-70150;10000,-70150
+FLU|N22|N23||
+FLU|N23|N24||30500,-75450;10000,-75450
+FLU|N24|N25|Sí|
+FLU|N5|N26|No: AUTH-003|-4500,-3900
+FLU|N6|N26|No: AUTH-005|-4500,-9200
+FLU|N7|N26|No: DATA-001 / MOV-001|-4500,-14500
+FLU|N10|N26|No: SYS-001|-4500,-25100
+FLU|N14|N26|No: QR-001 / QR-002 / QR-003|-4500,-41000
+FLU|N17|N26|No: CTA-001 / MOV-003|-4500,-51600
+FLU|N18|N26|No: MOV-004|-4500,-56900
+FLU|N19|N26|No: MOV-002|-4500,-62200
+FLU|N24|N26|No: SYS-001|-4500,-78100
+FLU|N26|N27||
+FLU|N27|N28||
+FLU|N25|N29||10000,-99300
+FLU|N29|N30||
+FLU|N11|N25|No: mismo comprobante|-1000,-30400;-1000,-83400

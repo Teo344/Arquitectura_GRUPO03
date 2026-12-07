@@ -1,0 +1,58 @@
+# DA13: Administrar comercios y códigos QR
+AREA|15000|-85900
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Abrir Comercios y QR
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/comercios con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|Filtro de autenticación (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CAJERO? (ServicioAutorizacion)
+ACT|N7|SRV|10000|-14500|15000|3600|Listar los comercios con su cuenta receptora y sus QR
+ACT|N8|BD|30500|-14500|14000|3600|SELECT establecimientos y codigos_qr
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+ACT|N10|SRV|10000|-25100|15000|3600|Responder 200 con RespuestaDto OK-000 y los comercios y sus QR
+ACT|N11|SRV|-4500|-30400|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N12|CLI|-21000|-30400|15000|4400|Mostrar el mensaje de error con su código
+FIN|N13|CLI|-21000|-35700
+ACT|N14|CLI|-21000|-41000|15000|4400|Pulsar Generar QR en un comercio
+ACT|N15|CLI|-21000|-46300|15000|4400|Enviar POST /api/comercios/{id}/qr con Authorization: Bearer
+ACT|N16|SRV|10000|-46300|15000|3600|ServicioPagoQR busca el comercio
+ACT|N17|BD|30500|-46300|14000|3600|SELECT establecimientos WHERE id
+DEC|N18|SRV|10000|-51600|20000|4400|¿El comercio está ACTIVO?
+ACT|N19|SRV|10000|-56900|15000|3600|Generar un token UUID y guardar el QR ACTIVO
+ACT|N20|BD|30500|-56900|14000|3600|INSERT codigos_qr
+ACT|N21|SRV|10000|-62200|15000|3600|Responder 200 con RespuestaDto OK-000 y el QR generado
+ACT|N22|SRV|-4500|-67500|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP (2.ª petición)
+ACT|N23|CLI|-21000|-67500|15000|4400|Mostrar el mensaje de error con su código (2.ª petición)
+FIN|N24|CLI|-21000|-72800
+ACT|N25|CLI|-21000|-78100|15000|4400|Actualizar la lista (para activar o desactivar un QR: PUT /api/qr/{idQr}/estado)
+FIN|N26|CLI|-21000|-83400
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N5|N11|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N11|No: AUTH-005 · 403|-4500,-9200
+FLU|N9|N11|No: SYS-001 · 500|-4500,-19800
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-41000
+FLU|N14|N15||
+FLU|N15|N16||
+FLU|N16|N17||
+FLU|N17|N18||30500,-48950;10000,-48950
+FLU|N18|N19|Sí|
+FLU|N19|N20||
+FLU|N20|N21||30500,-59550;10000,-59550
+FLU|N18|N22|No: QR-003 · 400|-4500,-51600
+FLU|N22|N23||
+FLU|N23|N24||
+FLU|N21|N25||10000,-78100
+FLU|N25|N26||

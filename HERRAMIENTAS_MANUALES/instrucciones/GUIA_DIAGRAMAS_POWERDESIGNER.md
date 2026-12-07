@@ -303,6 +303,52 @@ bash gen_ea_tg.sh "$T" $W EX11 Arquitectura_BanQuito_Comercializadora_REST_Java
 - Arquitectura: los 4 clientes, el dominio de Payara 7 con los dos servicios por capas y MySQL 26.7 con las dos BD. En
   EAM tampoco se pueden repetir nombres de componentes.
 
+### TG.2.1 y TG.2.3 (EurekaBank v2 con BDD en la nube, Java) — casos de uso
+
+Fuente: el ECUD de TG.2 (`uml_tg2/ecud_tg2.py`). `generar_specs_cu_tg2.py` **importa** ese mismo código para sacar los
+casos, los actores y los `<<include>>`/`<<extend>>`, así el diagrama no se desalinea del documento. Genera 40 specs por
+TG en `specs/casos_uso/TG21` y `TG23` y valida cada uno con `verificar_cruces_cu.py`.
+
+- `CU_General_EurekaBank_<SOAP|REST>_Java_Nube`: actor abstracto **Usuario** con los 9 casos compartidos; Cajero,
+  Cliente y los 4 clientes lo especializan, y cada rol tiene solo sus casos exclusivos (`GRUPOS_GENERAL`). Cada actor
+  queda frente a su grupo, así no se cruza ninguna línea (en un trabajo anterior al ingeniero le pareció raro un
+  general con cruces). Frankfurter y OSRM `<<sistema>>` a la derecha. El ERS (ACT-002) y el ECUD lo describen igual.
+- `CU_General_Plataforma_Nube_<SOAP|REST>_Java`: Administrador de la plataforma, ECUD_RC01–RC06 y RC07 (extend).
+- Un `CU_<nn>_<Caso>` por ECUD (nombre igual al marcador `[Insertar diagrama: …]` del ECUD). Caso principal: actor a la
+  izquierda, incluidos y extendidos en arco a la derecha, sistema externo debajo. Incluido: quienes lo incluyen a la
+  izquierda. Extendido: los casos a los que extiende a la izquierda (se deducen del campo "extendidos" de cada caso).
+
+`ers_tg2.py` y `ecud_tg2.py` incrustan los PNG de `tmp/revision/<clave>` (si falta uno, dejan el marcador), así
+que se ejecutan después de `gen_cu_tg2.sh`; luego `indices_tg2.ps1` (un `-Docx` por llamada).
+
+`gen_cu_tg2.sh` no crea `.prj`: genera los `.oom`, deja los PNG de revisión en `tmp/revision/<clave>`, regenera el
+`.sws` por carpetas con `armar_sws.py` y lo carga en PowerDesigner con `verificar_sws_tg2.vbs`.
+
+```bash
+python -X utf8 generar_specs_cu_tg2.py
+bash gen_cu_tg2.sh "../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03" SOAP_BDDNUBE_JAVA TG21 [modelo ...]
+bash gen_cu_tg2.sh "../../../PARCIAL2/TG.2.3. PAO202651_EUREKA_BDDNUBE_RESTFUL_JAVA_NRC36884_GR03" RESTFUL_BDDNUBE_JAVA TG23 [modelo ...]
+```
+
+### TG.2.1 y TG.2.3 — actividad
+
+`generar_specs_da_tg2.py` escribe 25 specs por TG (`specs/actividad/TG21` y `TG23`): un `DA_<nn>_<Caso>` por ECUD1–19
+y `DA_RC01`–`RC06`. Los incluidos y extendidos no tienen diagrama propio: son decisiones (ECUD20 token y rol, ECUD21
+datos, ECUD22 transacción, ECUD23 servicio externo) y ramas de error (ECUD24–31) dentro de cada flujo. Usa la técnica de
+`generar_specs_da_ex.py` (lista de pasos `C`, `S`, `R`, `D`, `B`, `K`) con los carriles Cliente, Servidor SOAP o REST,
+BD en AWS RDS y la API externa (Frankfurter u OSRM) cuando el caso la usa; en los RC: Administrador, `aws-bdd.ps1`,
+DBeaver o el servidor, y AWS. Las operaciones y los códigos (con su HTTP en REST) salen del ERS; en SOAP el error es un
+SOAP Fault. Dos pasos `B`/`K` seguidos se superponen (el generador lo impide con un `assert`).
+
+```bash
+python -X utf8 generar_specs_da_tg2.py
+bash gen_da_tg2.sh "../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03" SOAP_BDDNUBE_JAVA TG21 [DA_x ...]
+bash gen_da_tg2.sh "../../../PARCIAL2/TG.2.3. PAO202651_EUREKA_BDDNUBE_RESTFUL_JAVA_NRC36884_GR03" RESTFUL_BDDNUBE_JAVA TG23 [DA_x ...]
+```
+
+Si se acaba de abrir un PNG de revisión, la exportación siguiente puede fallar (`revision=FALTA`) porque el archivo
+sigue bloqueado: se vuelve a exportar con `exportar_diagrama.vbs` (o `exportar.vbs` en casos de uso).
+
 ## 5. Técnica de PowerDesigner (lecciones aprendidas)
 
 - PowerDesigner 16.1 está en `C:\Program Files (x86)\Sybase\PowerDesigner 16`. Se automatiza con **VBScript** usando el

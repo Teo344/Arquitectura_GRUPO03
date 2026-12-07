@@ -1,0 +1,10 @@
+#|CU_17_Consultar_Comprobante_De_Pago|Caso de uso Consultar comprobante de pago|ECUD17: CONSULTAR COMPROBANTE DE PAGO – SOAP JAVA BDD NUBE
+CU|ECUD17: Consultar comprobante de pago|ECUD17|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|47472|7094|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|47472|-7094|32000
+DEP|ECUD17|ECUD20|include
+DEP|ECUD25|ECUD17|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD17
+RECT|-19000|16894|67472|-12894
+TITULO|-17000|16394|65472|12394

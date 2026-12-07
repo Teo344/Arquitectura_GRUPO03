@@ -1,0 +1,34 @@
+# DA_RC06: Configurar la conexión del servidor
+AREA|15000|-43500
+CALLE|CLI|Administrador de la plataforma|-30000|-12000
+CALLE|SRV|Servidor Java (PruebaConexion · HikariCP)|-12000|22000
+CALLE|BD|RDS MySQL 8.4 (túnel 127.0.0.1:3307)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Copiar db.properties.example a db.properties y escribir la clave de eureka
+ACT|N3|CLI|-21000|1400|15000|4400|Ejecutar la prueba PruebaConexion
+ACT|N4|SRV|10000|1400|15000|3600|Leer db.url (127.0.0.1:3307), db.usuario y db.clave
+ACT|N5|SRV|10000|-3900|15000|3600|Crear el pool HikariCP y abrir una conexión
+ACT|N6|BD|30500|-3900|14000|3600|Conectar como eureka a la base eurekabank
+DEC|N7|SRV|10000|-9200|20000|4400|¿Conexión abierta (clave y túnel correctos)?
+ACT|N8|SRV|10000|-14500|15000|3600|Consultar versión, base y hora
+ACT|N9|BD|30500|-14500|14000|3600|SELECT VERSION(), DATABASE(), NOW()
+ACT|N10|SRV|10000|-19800|15000|3600|Mostrar MySQL 8.4, eurekabank y la hora de Ecuador
+ACT|N11|SRV|-4500|-25100|12000|3600|PruebaConexion muestra el error de conexión
+ACT|N12|CLI|-21000|-25100|15000|4400|Aplicar la acción indicada y repetir el comando
+FIN|N13|CLI|-21000|-30400
+ACT|N14|CLI|-21000|-35700|15000|4400|Desplegar el servidor en Payara 7
+FIN|N15|CLI|-21000|-41000
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6||
+FLU|N6|N7||30500,-6550;10000,-6550
+FLU|N7|N8|Sí|
+FLU|N8|N9||
+FLU|N9|N10||30500,-17150;10000,-17150
+FLU|N7|N11|No: SYS-001 / ECUD_RC07|-4500,-9200
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-35700
+FLU|N14|N15||

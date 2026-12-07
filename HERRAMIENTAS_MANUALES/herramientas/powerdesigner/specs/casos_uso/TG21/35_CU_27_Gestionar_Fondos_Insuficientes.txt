@@ -1,0 +1,12 @@
+#|CU_27_Gestionar_Fondos_Insuficientes|Caso de uso Gestionar fondos insuficientes|ECUD27: GESTIONAR FONDOS INSUFICIENTES – SOAP JAVA BDD NUBE
+CU|ECUD27: Gestionar fondos insuficientes|ECUD27|0|0|30000
+CU|ECUD6: Registrar retiro|ECUD6|-49896|25423|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-55310|8760|30000
+CU|ECUD16: Pagar con código QR|ECUD16|-55310|-8760|30000
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|-49896|-25423|30000
+DEP|ECUD27|ECUD6|extend
+DEP|ECUD27|ECUD7|extend
+DEP|ECUD27|ECUD16|extend
+DEP|ECUD27|ECUD22|extend
+RECT|-74310|35223|19000|-31223
+TITULO|-72310|34723|17000|30723

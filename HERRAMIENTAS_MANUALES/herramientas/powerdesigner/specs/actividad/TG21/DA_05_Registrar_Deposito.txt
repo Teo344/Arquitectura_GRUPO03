@@ -1,0 +1,54 @@
+# DA5: Registrar depósito
+AREA|15000|-80600
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (Payara 7 / JAX-WS)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Escribir la cuenta y el importe y confirmar
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar TransaccionWS.depositar(cuenta, importe) con el <token> SOAP
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (SOAPHandler) lee el <token>
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CAJERO? (ServicioAutorizacion)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Cuenta de 8 dígitos? (ECUD21)
+DEC|N8|SRV|10000|-19800|20000|4400|¿Importe mayor que cero con 2 decimales como máximo?
+ACT|N9|SRV|10000|-25100|15000|3600|Iniciar la transacción JDBC y bloquear la cuenta (ECUD22)
+ACT|N10|BD|30500|-25100|14000|3600|SELECT cuenta … FOR UPDATE
+DEC|N11|SRV|10000|-30400|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+DEC|N12|SRV|10000|-35700|20000|4400|¿La cuenta existe?
+DEC|N13|SRV|10000|-41000|20000|4400|¿La cuenta está ACTIVA?
+ACT|N14|SRV|10000|-46300|15000|3600|Actualizar saldo y contador e insertar el movimiento 003 con el cajero
+ACT|N15|BD|30500|-46300|14000|3600|UPDATE cuenta e INSERT movimiento 003
+ACT|N16|SRV|10000|-51600|15000|3600|Confirmar la transacción (commit)
+ACT|N17|SRV|10000|-56900|15000|3600|Responder RespuestaDto OK-000 con el nuevo saldo y el número de movimiento
+ACT|N18|SRV|-4500|-62200|12000|3600|Rollback (si aplica) y SOAP Fault con ErrorServicio
+ACT|N19|CLI|-21000|-62200|15000|4400|Mostrar el mensaje de error con su código
+FIN|N20|CLI|-21000|-67500
+ACT|N21|CLI|-21000|-72800|15000|4400|Mostrar el comprobante
+FIN|N22|CLI|-21000|-78100
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9|Sí|
+FLU|N9|N10||
+FLU|N10|N11||30500,-27750;10000,-27750
+FLU|N11|N12|Sí|
+FLU|N12|N13|Sí|
+FLU|N13|N14|Sí|
+FLU|N14|N15||
+FLU|N15|N16||30500,-48950;10000,-48950
+FLU|N16|N17||
+FLU|N5|N18|No: AUTH-003|-4500,-3900
+FLU|N6|N18|No: AUTH-005|-4500,-9200
+FLU|N7|N18|No: DATA-001|-4500,-14500
+FLU|N8|N18|No: MOV-001|-4500,-19800
+FLU|N11|N18|No: SYS-001|-4500,-30400
+FLU|N12|N18|No: CTA-001|-4500,-35700
+FLU|N13|N18|No: CTA-002|-4500,-41000
+FLU|N18|N19||
+FLU|N19|N20||
+FLU|N17|N21||10000,-72800
+FLU|N21|N22||

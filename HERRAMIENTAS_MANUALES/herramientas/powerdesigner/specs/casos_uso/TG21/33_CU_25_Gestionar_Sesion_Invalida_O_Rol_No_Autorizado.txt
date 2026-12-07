@@ -1,0 +1,26 @@
+#|CU_25_Gestionar_Sesion_Invalida_O_Rol_No_Autorizado|Caso de uso Gestionar sesión inválida o rol no autorizado|ECUD25: GESTIONAR SESIÓN INVÁLIDA O ROL NO AUTORIZADO – SOAP JAVA BDD NUBE
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|0|0|32000
+CU|ECUD2: Cerrar sesión|ECUD2|-86168|40000|30000
+CU|ECUD5: Registrar depósito|ECUD5|-89448|32000|30000
+CU|ECUD6: Registrar retiro|ECUD6|-91918|24000|30000
+CU|ECUD8: Consultar mis cuentas|ECUD8|-93642|16000|30000
+CU|ECUD10: Convertir saldos|ECUD10|-94662|8000|30000
+CU|ECUD13: Administrar comercios y códigos QR|ECUD13|-95000|0|30000
+CU|ECUD14: Obtener imagen del código QR|ECUD14|-94662|-8000|30000
+CU|ECUD15: Validar código QR|ECUD15|-93642|-16000|30000
+CU|ECUD17: Consultar comprobante de pago|ECUD17|-91918|-24000|30000
+CU|ECUD18: Consultar historial de pagos|ECUD18|-89448|-32000|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|-86168|-40000|30000
+DEP|ECUD25|ECUD2|extend
+DEP|ECUD25|ECUD5|extend
+DEP|ECUD25|ECUD6|extend
+DEP|ECUD25|ECUD8|extend
+DEP|ECUD25|ECUD10|extend
+DEP|ECUD25|ECUD13|extend
+DEP|ECUD25|ECUD14|extend
+DEP|ECUD25|ECUD15|extend
+DEP|ECUD25|ECUD17|extend
+DEP|ECUD25|ECUD18|extend
+DEP|ECUD25|ECUD20|extend
+RECT|-114000|49800|20000|-45800
+TITULO|-112000|49300|18000|45300

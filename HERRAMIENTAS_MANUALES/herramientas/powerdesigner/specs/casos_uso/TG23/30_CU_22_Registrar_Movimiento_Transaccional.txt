@@ -1,0 +1,20 @@
+#|CU_22_Registrar_Movimiento_Transaccional|Caso de uso Registrar movimiento transaccional|ECUD22: REGISTRAR MOVIMIENTO TRANSACCIONAL – REST JAVA BDD NUBE
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|0|0|30000
+CU|ECUD5: Registrar depósito|ECUD5|-49896|25423|30000
+CU|ECUD6: Registrar retiro|ECUD6|-55310|8760|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-55310|-8760|30000
+CU|ECUD16: Pagar con código QR|ECUD16|-49896|-25423|30000
+CU|ECUD26: Gestionar cuenta inexistente, ajena o inactiva|ECUD26|48739|23247|32000
+CU|ECUD27: Gestionar fondos insuficientes|ECUD27|53406|7981|30000
+CU|ECUD28: Gestionar transferencia o pago inválido|ECUD28|53406|-7981|30000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|48739|-23247|30000
+DEP|ECUD5|ECUD22|include
+DEP|ECUD6|ECUD22|include
+DEP|ECUD7|ECUD22|include
+DEP|ECUD16|ECUD22|include
+DEP|ECUD26|ECUD22|extend
+DEP|ECUD27|ECUD22|extend
+DEP|ECUD28|ECUD22|extend
+DEP|ECUD31|ECUD22|extend
+RECT|-74310|35223|72406|-31223
+TITULO|-72310|34723|70406|30723

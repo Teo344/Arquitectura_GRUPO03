@@ -1,0 +1,23 @@
+#|CU_General_Plataforma_Nube_REST_Java|Casos de uso de la plataforma en la nube|PLATAFORMA AWS – REST JAVA BDD NUBE
+ACTOR|Administrador de la plataforma|Administrador|-46000|0
+CU|ECUD_RC01: Iniciar sesión en AWS|RC01|-7697|32139|30000
+ASOC|Administrador|RC01
+CU|ECUD_RC02: Consultar estado de la infraestructura|RC02|-322|20336|30000
+ASOC|Administrador|RC02
+CU|ECUD_RC03: Encender y apagar la base de datos|RC03|3513|6958|30000
+ASOC|Administrador|RC03
+CU|ECUD_RC04: Abrir el túnel SSM|RC04|3513|-6958|30000
+ASOC|Administrador|RC04
+CU|ECUD_RC05: Cargar y verificar la base de datos|RC05|-322|-20336|30000
+ASOC|Administrador|RC05
+CU|ECUD_RC06: Configurar la conexión del servidor|RC06|-7697|-32139|30000
+ASOC|Administrador|RC06
+CU|ECUD_RC07: Gestionar falla de la infraestructura en la nube|RC07|66000|0|32000
+DEP|RC07|RC01|extend
+DEP|RC07|RC02|extend
+DEP|RC07|RC03|extend
+DEP|RC07|RC04|extend
+DEP|RC07|RC05|extend
+DEP|RC07|RC06|extend
+RECT|-26697|41939|86000|-37939
+TITULO|-24697|41439|84000|37439

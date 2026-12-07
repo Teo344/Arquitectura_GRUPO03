@@ -1,0 +1,16 @@
+#|CU_23_Consultar_Servicio_Externo|Caso de uso Consultar servicio externo|ECUD23: CONSULTAR SERVICIO EXTERNO – SOAP JAVA BDD NUBE
+CU|ECUD23: Consultar servicio externo|ECUD23|0|0|30000
+CU|ECUD9: Convertir moneda|ECUD9|-53259|17304|30000
+CU|ECUD10: Convertir saldos|ECUD10|-56000|0|30000
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|-53259|-17304|30000
+CU|ECUD30: Gestionar servicio externo no disponible|ECUD30|48000|0|30000
+DEP|ECUD9|ECUD23|include
+DEP|ECUD10|ECUD23|include
+DEP|ECUD12|ECUD23|include
+DEP|ECUD30|ECUD23|extend
+ACTOR|Frankfurter|Frankfurter|81000|14000|sistema
+ASOC|Frankfurter|ECUD23
+ACTOR|OSRM|OSRM|81000|-14000|sistema
+ASOC|OSRM|ECUD23
+RECT|-75000|27104|67000|-23104
+TITULO|-73000|26604|65000|22604

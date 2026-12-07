@@ -1,0 +1,60 @@
+# DA7: Registrar transferencia
+AREA|15000|-91200
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Indicar cuenta de origen, cuenta de destino e importe y confirmar
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar POST /api/transacciones/transferencias con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|Filtro de autenticación (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Cuentas de 8 dígitos? (ECUD21)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Importe mayor que cero con 2 decimales como máximo?
+DEC|N8|SRV|10000|-19800|20000|4400|¿Origen distinto del destino?
+ACT|N9|SRV|10000|-25100|15000|3600|Iniciar la transacción y bloquear las dos cuentas en orden de código (ECUD22)
+ACT|N10|BD|30500|-25100|14000|3600|SELECT cuenta … FOR UPDATE (menor código primero)
+DEC|N11|SRV|10000|-30400|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+DEC|N12|SRV|10000|-35700|20000|4400|¿Las cuentas existen y, si opera un cliente, el origen es suyo?
+DEC|N13|SRV|10000|-41000|20000|4400|¿Las dos cuentas están ACTIVAS?
+DEC|N14|SRV|10000|-46300|20000|4400|¿Las dos cuentas tienen la misma moneda?
+DEC|N15|SRV|10000|-51600|20000|4400|¿El saldo de origen alcanza?
+ACT|N16|SRV|10000|-56900|15000|3600|Actualizar los dos saldos e insertar 009 (origen) y 008 (destino) con el cajero o el 9999
+ACT|N17|BD|30500|-56900|14000|3600|UPDATE de las dos cuentas e INSERT de los dos movimientos
+ACT|N18|SRV|10000|-62200|15000|3600|Confirmar la transacción (commit); ante cualquier error, rollback
+ACT|N19|SRV|10000|-67500|15000|3600|Responder 200 con RespuestaDto OK-000 y el saldo de origen y los números de movimiento
+ACT|N20|SRV|-4500|-72800|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N21|CLI|-21000|-72800|15000|4400|Mostrar el mensaje de error con su código
+FIN|N22|CLI|-21000|-78100
+ACT|N23|CLI|-21000|-83400|15000|4400|Mostrar el comprobante
+FIN|N24|CLI|-21000|-88700
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9|Sí|
+FLU|N9|N10||
+FLU|N10|N11||30500,-27750;10000,-27750
+FLU|N11|N12|Sí|
+FLU|N12|N13|Sí|
+FLU|N13|N14|Sí|
+FLU|N14|N15|Sí|
+FLU|N15|N16|Sí|
+FLU|N16|N17||
+FLU|N17|N18||30500,-59550;10000,-59550
+FLU|N18|N19||
+FLU|N5|N20|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N20|No: DATA-001 · 400|-4500,-9200
+FLU|N7|N20|No: MOV-001 · 400|-4500,-14500
+FLU|N8|N20|No: MOV-003 · 400|-4500,-19800
+FLU|N11|N20|No: SYS-001 · 500|-4500,-30400
+FLU|N12|N20|No: CTA-001 · 404|-4500,-35700
+FLU|N13|N20|No: CTA-002 · 400|-4500,-41000
+FLU|N14|N20|No: MOV-004 · 400|-4500,-46300
+FLU|N15|N20|No: MOV-002 · 400|-4500,-51600
+FLU|N20|N21||
+FLU|N21|N22||
+FLU|N19|N23||10000,-83400
+FLU|N23|N24||

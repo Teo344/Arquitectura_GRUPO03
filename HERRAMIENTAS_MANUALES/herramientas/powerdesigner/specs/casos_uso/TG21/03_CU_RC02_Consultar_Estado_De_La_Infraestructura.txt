@@ -1,0 +1,8 @@
+#|CU_RC02_Consultar_Estado_De_La_Infraestructura|Caso de uso Consultar estado de la infraestructura|ECUD_RC02: CONSULTAR ESTADO DE LA INFRAESTRUCTURA – SOAP JAVA BDD NUBE
+CU|ECUD_RC02: Consultar estado de la infraestructura|RC02|0|0|30000
+CU|ECUD_RC07: Gestionar falla de la infraestructura en la nube|RC07|48000|0|32000
+DEP|RC07|RC02|extend
+ACTOR|Administrador de la plataforma|Administrador|-42000|0
+ASOC|Administrador|RC02
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

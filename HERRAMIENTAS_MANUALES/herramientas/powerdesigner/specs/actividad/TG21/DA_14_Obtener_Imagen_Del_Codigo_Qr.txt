@@ -1,0 +1,43 @@
+# DA14: Obtener imagen del código QR
+AREA|15000|-64700
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (Payara 7 / JAX-WS)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir Ver QR de un comercio
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar PagoQRWS.obtenerImagenQR(idQr) con el <token> SOAP
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (SOAPHandler) lee el <token>
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CAJERO? (ServicioAutorizacion)
+ACT|N7|SRV|10000|-14500|15000|3600|Buscar el código QR
+ACT|N8|BD|30500|-14500|14000|3600|SELECT codigos_qr WHERE id
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+DEC|N10|SRV|10000|-25100|20000|4400|¿El QR existe y está ACTIVO?
+ACT|N11|SRV|10000|-30400|15000|3600|GeneradorQR (ZXing) crea el PNG de 300 × 300 con EUREKABANK|PAY|<token>
+ACT|N12|SRV|10000|-35700|15000|3600|Codificar la imagen en base64
+ACT|N13|SRV|10000|-41000|15000|3600|Responder RespuestaDto OK-000 con la imagen en base64
+ACT|N14|SRV|-4500|-46300|12000|3600|Rollback (si aplica) y SOAP Fault con ErrorServicio
+ACT|N15|CLI|-21000|-46300|15000|4400|Mostrar el mensaje de error con su código
+FIN|N16|CLI|-21000|-51600
+ACT|N17|CLI|-21000|-56900|15000|4400|Mostrar la imagen (la consola la guarda como .png)
+FIN|N18|CLI|-21000|-62200
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N5|N14|No: AUTH-003|-4500,-3900
+FLU|N6|N14|No: AUTH-005|-4500,-9200
+FLU|N9|N14|No: SYS-001|-4500,-19800
+FLU|N10|N14|No: QR-001|-4500,-25100
+FLU|N14|N15||
+FLU|N15|N16||
+FLU|N13|N17||10000,-56900
+FLU|N17|N18||

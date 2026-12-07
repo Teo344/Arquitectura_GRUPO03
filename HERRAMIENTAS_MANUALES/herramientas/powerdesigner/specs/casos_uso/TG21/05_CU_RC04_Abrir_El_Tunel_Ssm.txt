@@ -1,0 +1,8 @@
+#|CU_RC04_Abrir_El_Tunel_Ssm|Caso de uso Abrir el túnel SSM|ECUD_RC04: ABRIR EL TÚNEL SSM – SOAP JAVA BDD NUBE
+CU|ECUD_RC04: Abrir el túnel SSM|RC04|0|0|30000
+CU|ECUD_RC07: Gestionar falla de la infraestructura en la nube|RC07|48000|0|32000
+DEP|RC07|RC04|extend
+ACTOR|Administrador de la plataforma|Administrador|-42000|0
+ASOC|Administrador|RC04
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

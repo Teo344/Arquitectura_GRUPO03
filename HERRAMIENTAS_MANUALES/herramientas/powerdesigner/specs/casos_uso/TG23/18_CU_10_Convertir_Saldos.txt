@@ -1,0 +1,18 @@
+#|CU_10_Convertir_Saldos|Caso de uso Convertir saldos|ECUD10: CONVERTIR SALDOS – REST JAVA BDD NUBE
+CU|ECUD10: Convertir saldos|ECUD10|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|44768|30196|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|51640|15788|30000
+CU|ECUD23: Consultar servicio externo|ECUD23|54000|0|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|51640|-15788|32000
+CU|ECUD30: Gestionar servicio externo no disponible|ECUD30|44768|-30196|30000
+DEP|ECUD10|ECUD20|include
+DEP|ECUD10|ECUD21|include
+DEP|ECUD10|ECUD23|include
+DEP|ECUD25|ECUD10|extend
+DEP|ECUD30|ECUD10|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD10
+ACTOR|Frankfurter|Frankfurter|0|47996|sistema
+ASOC|Frankfurter|ECUD10
+RECT|-19000|39996|73000|-35996
+TITULO|-17000|39496|71000|35496

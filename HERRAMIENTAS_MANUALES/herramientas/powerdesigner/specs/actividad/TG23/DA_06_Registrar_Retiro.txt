@@ -1,0 +1,57 @@
+# DA6: Registrar retiro
+AREA|15000|-85900
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Escribir la cuenta y el importe y confirmar
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar POST /api/transacciones/retiros con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|Filtro de autenticación (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CAJERO? (ServicioAutorizacion)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Cuenta de 8 dígitos? (ECUD21)
+DEC|N8|SRV|10000|-19800|20000|4400|¿Importe mayor que cero con 2 decimales como máximo?
+ACT|N9|SRV|10000|-25100|15000|3600|Iniciar la transacción JDBC y bloquear la cuenta (ECUD22)
+ACT|N10|BD|30500|-25100|14000|3600|SELECT cuenta … FOR UPDATE
+DEC|N11|SRV|10000|-30400|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+DEC|N12|SRV|10000|-35700|20000|4400|¿La cuenta existe?
+DEC|N13|SRV|10000|-41000|20000|4400|¿La cuenta está ACTIVA?
+DEC|N14|SRV|10000|-46300|20000|4400|¿El saldo alcanza para el retiro?
+ACT|N15|SRV|10000|-51600|15000|3600|Actualizar saldo y contador e insertar el movimiento 004 con el cajero
+ACT|N16|BD|30500|-51600|14000|3600|UPDATE cuenta e INSERT movimiento 004
+ACT|N17|SRV|10000|-56900|15000|3600|Confirmar la transacción (commit)
+ACT|N18|SRV|10000|-62200|15000|3600|Responder 200 con RespuestaDto OK-000 y el nuevo saldo y el número de movimiento
+ACT|N19|SRV|-4500|-67500|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N20|CLI|-21000|-67500|15000|4400|Mostrar el mensaje de error con su código
+FIN|N21|CLI|-21000|-72800
+ACT|N22|CLI|-21000|-78100|15000|4400|Mostrar el comprobante
+FIN|N23|CLI|-21000|-83400
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9|Sí|
+FLU|N9|N10||
+FLU|N10|N11||30500,-27750;10000,-27750
+FLU|N11|N12|Sí|
+FLU|N12|N13|Sí|
+FLU|N13|N14|Sí|
+FLU|N14|N15|Sí|
+FLU|N15|N16||
+FLU|N16|N17||30500,-54250;10000,-54250
+FLU|N17|N18||
+FLU|N5|N19|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N19|No: AUTH-005 · 403|-4500,-9200
+FLU|N7|N19|No: DATA-001 · 400|-4500,-14500
+FLU|N8|N19|No: MOV-001 · 400|-4500,-19800
+FLU|N11|N19|No: SYS-001 · 500|-4500,-30400
+FLU|N12|N19|No: CTA-001 · 404|-4500,-35700
+FLU|N13|N19|No: CTA-002 · 400|-4500,-41000
+FLU|N14|N19|No: MOV-002 · 400|-4500,-46300
+FLU|N19|N20||
+FLU|N20|N21||
+FLU|N18|N22||10000,-78100
+FLU|N22|N23||

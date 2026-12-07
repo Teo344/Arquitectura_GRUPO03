@@ -1,0 +1,12 @@
+#|CU_30_Gestionar_Servicio_Externo_No_Disponible|Caso de uso Gestionar servicio externo no disponible|ECUD30: GESTIONAR SERVICIO EXTERNO NO DISPONIBLE – REST JAVA BDD NUBE
+CU|ECUD30: Gestionar servicio externo no disponible|ECUD30|0|0|30000
+CU|ECUD9: Convertir moneda|ECUD9|-49896|25423|30000
+CU|ECUD10: Convertir saldos|ECUD10|-55310|8760|30000
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|-55310|-8760|30000
+CU|ECUD23: Consultar servicio externo|ECUD23|-49896|-25423|30000
+DEP|ECUD30|ECUD9|extend
+DEP|ECUD30|ECUD10|extend
+DEP|ECUD30|ECUD12|extend
+DEP|ECUD30|ECUD23|extend
+RECT|-74310|35223|19000|-31223
+TITULO|-72310|34723|17000|30723

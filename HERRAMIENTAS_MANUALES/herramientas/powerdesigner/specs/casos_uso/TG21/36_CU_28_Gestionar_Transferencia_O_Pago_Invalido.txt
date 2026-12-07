@@ -1,0 +1,10 @@
+#|CU_28_Gestionar_Transferencia_O_Pago_Invalido|Caso de uso Gestionar transferencia o pago inválido|ECUD28: GESTIONAR TRANSFERENCIA O PAGO INVÁLIDO – SOAP JAVA BDD NUBE
+CU|ECUD28: Gestionar transferencia o pago inválido|ECUD28|0|0|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-53259|17304|30000
+CU|ECUD16: Pagar con código QR|ECUD16|-56000|0|30000
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|-53259|-17304|30000
+DEP|ECUD28|ECUD7|extend
+DEP|ECUD28|ECUD16|extend
+DEP|ECUD28|ECUD22|extend
+RECT|-75000|27104|19000|-23104
+TITULO|-73000|26604|17000|22604

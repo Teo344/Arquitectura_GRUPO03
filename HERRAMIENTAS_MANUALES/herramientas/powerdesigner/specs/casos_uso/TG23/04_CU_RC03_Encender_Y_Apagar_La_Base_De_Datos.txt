@@ -1,0 +1,8 @@
+#|CU_RC03_Encender_Y_Apagar_La_Base_De_Datos|Caso de uso Encender y apagar la base de datos|ECUD_RC03: ENCENDER Y APAGAR LA BASE DE DATOS – REST JAVA BDD NUBE
+CU|ECUD_RC03: Encender y apagar la base de datos|RC03|0|0|30000
+CU|ECUD_RC07: Gestionar falla de la infraestructura en la nube|RC07|48000|0|32000
+DEP|RC07|RC03|extend
+ACTOR|Administrador de la plataforma|Administrador|-42000|0
+ASOC|Administrador|RC03
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

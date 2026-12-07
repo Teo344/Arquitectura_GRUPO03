@@ -1,0 +1,40 @@
+#|CU_20_Validar_Token_Y_Rol_De_Sesion|Caso de uso Validar token y rol de sesión|ECUD20: VALIDAR TOKEN Y ROL DE SESIÓN – REST JAVA BDD NUBE
+CU|ECUD20: Validar token y rol de sesión|ECUD20|0|0|30000
+CU|ECUD3: Consultar cuenta|ECUD3|-113154|64000|30000
+CU|ECUD4: Consultar movimientos|ECUD4|-117320|56000|30000
+CU|ECUD5: Registrar depósito|ECUD5|-120813|48000|30000
+CU|ECUD6: Registrar retiro|ECUD6|-123693|40000|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-126000|32000|30000
+CU|ECUD8: Consultar mis cuentas|ECUD8|-127765|24000|30000
+CU|ECUD9: Convertir moneda|ECUD9|-129011|16000|30000
+CU|ECUD10: Convertir saldos|ECUD10|-129753|8000|30000
+CU|ECUD11: Consultar agencias|ECUD11|-130000|0|30000
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|-129753|-8000|30000
+CU|ECUD13: Administrar comercios y códigos QR|ECUD13|-129011|-16000|30000
+CU|ECUD14: Obtener imagen del código QR|ECUD14|-127765|-24000|30000
+CU|ECUD15: Validar código QR|ECUD15|-126000|-32000|30000
+CU|ECUD16: Pagar con código QR|ECUD16|-123693|-40000|30000
+CU|ECUD17: Consultar comprobante de pago|ECUD17|-120813|-48000|30000
+CU|ECUD18: Consultar historial de pagos|ECUD18|-117320|-56000|30000
+CU|ECUD19: Consultar cobros recibidos|ECUD19|-113154|-64000|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|48000|0|32000
+DEP|ECUD3|ECUD20|include
+DEP|ECUD4|ECUD20|include
+DEP|ECUD5|ECUD20|include
+DEP|ECUD6|ECUD20|include
+DEP|ECUD7|ECUD20|include
+DEP|ECUD8|ECUD20|include
+DEP|ECUD9|ECUD20|include
+DEP|ECUD10|ECUD20|include
+DEP|ECUD11|ECUD20|include
+DEP|ECUD12|ECUD20|include
+DEP|ECUD13|ECUD20|include
+DEP|ECUD14|ECUD20|include
+DEP|ECUD15|ECUD20|include
+DEP|ECUD16|ECUD20|include
+DEP|ECUD17|ECUD20|include
+DEP|ECUD18|ECUD20|include
+DEP|ECUD19|ECUD20|include
+DEP|ECUD25|ECUD20|extend
+RECT|-149000|73800|68000|-69800
+TITULO|-147000|73300|66000|69300

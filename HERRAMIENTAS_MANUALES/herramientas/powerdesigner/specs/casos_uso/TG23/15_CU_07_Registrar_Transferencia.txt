@@ -1,0 +1,22 @@
+#|CU_07_Registrar_Transferencia|Caso de uso Registrar transferencia|ECUD7: REGISTRAR TRANSFERENCIA – REST JAVA BDD NUBE
+CU|ECUD7: Registrar transferencia|ECUD7|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|33983|41965|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|44768|30196|30000
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|51640|15788|30000
+CU|ECUD26: Gestionar cuenta inexistente, ajena o inactiva|ECUD26|54000|0|32000
+CU|ECUD27: Gestionar fondos insuficientes|ECUD27|51640|-15788|30000
+CU|ECUD28: Gestionar transferencia o pago inválido|ECUD28|44768|-30196|30000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|33983|-41965|30000
+DEP|ECUD7|ECUD20|include
+DEP|ECUD7|ECUD21|include
+DEP|ECUD7|ECUD22|include
+DEP|ECUD26|ECUD7|extend
+DEP|ECUD27|ECUD7|extend
+DEP|ECUD28|ECUD7|extend
+DEP|ECUD31|ECUD7|extend
+ACTOR|Cajero|Cajero|-42000|10000
+ASOC|Cajero|ECUD7
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD7
+RECT|-19000|51765|74000|-47765
+TITULO|-17000|51265|72000|47265

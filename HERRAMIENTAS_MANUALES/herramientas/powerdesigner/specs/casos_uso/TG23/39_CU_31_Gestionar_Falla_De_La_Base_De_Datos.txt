@@ -1,0 +1,30 @@
+#|CU_31_Gestionar_Falla_De_La_Base_De_Datos|Caso de uso Gestionar falla de la base de datos|ECUD31: GESTIONAR FALLA DE LA BASE DE DATOS – REST JAVA BDD NUBE
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|0|0|30000
+CU|ECUD_RC06: Configurar la conexión del servidor|RC06|-81981|48000|30000
+CU|ECUD1: Iniciar sesión|ECUD1|-86168|40000|30000
+CU|ECUD3: Consultar cuenta|ECUD3|-89448|32000|30000
+CU|ECUD4: Consultar movimientos|ECUD4|-91918|24000|30000
+CU|ECUD5: Registrar depósito|ECUD5|-93642|16000|30000
+CU|ECUD6: Registrar retiro|ECUD6|-94662|8000|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-95000|0|30000
+CU|ECUD8: Consultar mis cuentas|ECUD8|-94662|-8000|30000
+CU|ECUD11: Consultar agencias|ECUD11|-93642|-16000|30000
+CU|ECUD16: Pagar con código QR|ECUD16|-91918|-24000|30000
+CU|ECUD18: Consultar historial de pagos|ECUD18|-89448|-32000|30000
+CU|ECUD19: Consultar cobros recibidos|ECUD19|-86168|-40000|30000
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|-81981|-48000|30000
+DEP|ECUD31|RC06|extend
+DEP|ECUD31|ECUD1|extend
+DEP|ECUD31|ECUD3|extend
+DEP|ECUD31|ECUD4|extend
+DEP|ECUD31|ECUD5|extend
+DEP|ECUD31|ECUD6|extend
+DEP|ECUD31|ECUD7|extend
+DEP|ECUD31|ECUD8|extend
+DEP|ECUD31|ECUD11|extend
+DEP|ECUD31|ECUD16|extend
+DEP|ECUD31|ECUD18|extend
+DEP|ECUD31|ECUD19|extend
+DEP|ECUD31|ECUD22|extend
+RECT|-114000|57800|19000|-53800
+TITULO|-112000|57300|17000|53300

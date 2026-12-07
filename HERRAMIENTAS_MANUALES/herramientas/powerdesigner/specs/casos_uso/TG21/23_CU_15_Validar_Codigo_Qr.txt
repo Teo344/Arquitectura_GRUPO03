@@ -1,0 +1,14 @@
+#|CU_15_Validar_Codigo_Qr|Caso de uso Validar código QR|ECUD15: VALIDAR CÓDIGO QR – SOAP JAVA BDD NUBE
+CU|ECUD15: Validar código QR|ECUD15|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|48739|23247|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|53406|7981|30000
+CU|ECUD25: Gestionar sesión inválida o rol no autorizado|ECUD25|53406|-7981|32000
+CU|ECUD29: Gestionar código QR inválido|ECUD29|48739|-23247|30000
+DEP|ECUD15|ECUD20|include
+DEP|ECUD15|ECUD21|include
+DEP|ECUD25|ECUD15|extend
+DEP|ECUD29|ECUD15|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD15
+RECT|-19000|33047|73406|-29047
+TITULO|-17000|32547|71406|28547

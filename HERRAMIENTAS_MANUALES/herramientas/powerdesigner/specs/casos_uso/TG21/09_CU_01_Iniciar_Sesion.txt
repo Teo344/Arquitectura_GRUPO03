@@ -1,0 +1,12 @@
+#|CU_01_Iniciar_Sesion|Caso de uso Iniciar sesión|ECUD1: INICIAR SESIÓN – SOAP JAVA BDD NUBE
+CU|ECUD1: Iniciar sesión|ECUD1|0|0|30000
+CU|ECUD24: Gestionar credenciales incorrectas|ECUD24|47472|7094|30000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|47472|-7094|30000
+DEP|ECUD24|ECUD1|extend
+DEP|ECUD31|ECUD1|extend
+ACTOR|Cajero|Cajero|-42000|10000
+ASOC|Cajero|ECUD1
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD1
+RECT|-19000|16894|66472|-12894
+TITULO|-17000|16394|64472|12394

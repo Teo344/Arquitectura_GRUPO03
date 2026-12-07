@@ -1,0 +1,22 @@
+#|CU_16_Pagar_Con_Codigo_Qr|Caso de uso Pagar con código QR|ECUD16: PAGAR CON CÓDIGO QR – SOAP JAVA BDD NUBE
+CU|ECUD16: Pagar con código QR|ECUD16|0|0|30000
+CU|ECUD20: Validar token y rol de sesión|ECUD20|30196|44768|30000
+CU|ECUD21: Validar datos de la operación|ECUD21|41366|34710|30000
+CU|ECUD22: Registrar movimiento transaccional|ECUD22|49331|21963|30000
+CU|ECUD26: Gestionar cuenta inexistente, ajena o inactiva|ECUD26|53474|7515|32000
+CU|ECUD27: Gestionar fondos insuficientes|ECUD27|53474|-7515|30000
+CU|ECUD28: Gestionar transferencia o pago inválido|ECUD28|49331|-21963|30000
+CU|ECUD29: Gestionar código QR inválido|ECUD29|41366|-34710|30000
+CU|ECUD31: Gestionar falla de la base de datos|ECUD31|30196|-44768|30000
+DEP|ECUD16|ECUD20|include
+DEP|ECUD16|ECUD21|include
+DEP|ECUD16|ECUD22|include
+DEP|ECUD26|ECUD16|extend
+DEP|ECUD27|ECUD16|extend
+DEP|ECUD28|ECUD16|extend
+DEP|ECUD29|ECUD16|extend
+DEP|ECUD31|ECUD16|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD16
+RECT|-19000|54568|73474|-50568
+TITULO|-17000|54068|71474|50068

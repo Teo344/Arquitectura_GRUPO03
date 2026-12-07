@@ -1,0 +1,49 @@
+# DA10: Convertir saldos
+AREA|15000|-70000
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (Payara 7 / JAX-WS)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+CALLE|EXT|Frankfurter (API de tasas)|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir la moneda de destino
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar ConversionWS.convertirSaldos(monedaDestino) con el <token> SOAP
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (SOAPHandler) lee el <token>
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CLIENTE? (ServicioAutorizacion)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Moneda ISO 4217 admitida?
+ACT|N8|SRV|10000|-19800|15000|3600|Obtener las cuentas del cliente
+ACT|N9|BD|30500|-19800|14000|3600|SELECT cuenta del cliente
+DEC|N10|SRV|10000|-25100|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+ACT|N11|SRV|10000|-30400|15000|3600|Por cada moneda distinta, FrankfurterClient obtiene la tasa (caché de 30 min)
+ACT|N12|EXT|47500|-30400|14000|3600|GET /latest (Frankfurter)
+DEC|N13|SRV|10000|-35700|20000|4400|¿Se obtuvieron todas las tasas?
+ACT|N14|SRV|10000|-41000|15000|3600|Calcular el equivalente de cada saldo
+ACT|N15|SRV|10000|-46300|15000|3600|Responder RespuestaDto OK-000 con saldos, tasas y equivalentes
+ACT|N16|SRV|-4500|-51600|12000|3600|Rollback (si aplica) y SOAP Fault con ErrorServicio
+ACT|N17|CLI|-21000|-51600|15000|4400|Mostrar el mensaje de error con su código
+FIN|N18|CLI|-21000|-56900
+ACT|N19|CLI|-21000|-62200|15000|4400|Mostrar la tabla de saldos y equivalentes
+FIN|N20|CLI|-21000|-67500
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9||
+FLU|N9|N10||30500,-22450;10000,-22450
+FLU|N10|N11|Sí|
+FLU|N11|N12||
+FLU|N12|N13||47500,-33050;10000,-33050
+FLU|N13|N14|Sí|
+FLU|N14|N15||
+FLU|N5|N16|No: AUTH-003|-4500,-3900
+FLU|N6|N16|No: AUTH-005|-4500,-9200
+FLU|N7|N16|No: CNV-001|-4500,-14500
+FLU|N10|N16|No: SYS-001|-4500,-25100
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N15|N19||10000,-62200
+FLU|N19|N20||
+FLU|N13|N15|No: sin convertir (aviso)|-1000,-35700;-1000,-46300

@@ -1,0 +1,36 @@
+# DA18: Consultar historial de pagos
+AREA|15000|-48800
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS MySQL 8.4)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir Historial de pagos
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/pagos con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|Filtro de autenticación (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD20)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CLIENTE? (ServicioAutorizacion)
+ACT|N7|SRV|10000|-14500|15000|3600|Obtener los pagos del cliente con su comercio
+ACT|N8|BD|30500|-14500|14000|3600|SELECT pagos del cliente ORDER BY fecha DESC
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible (RDS por el túnel)?
+ACT|N10|SRV|10000|-25100|15000|3600|Responder 200 con RespuestaDto OK-000 y la lista de pagos (vacía si no hay)
+ACT|N11|SRV|-4500|-30400|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N12|CLI|-21000|-30400|15000|4400|Mostrar el mensaje de error con su código
+FIN|N13|CLI|-21000|-35700
+ACT|N14|CLI|-21000|-41000|15000|4400|Mostrar el historial y abrir un comprobante si lo desea
+FIN|N15|CLI|-21000|-46300
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N5|N11|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N11|No: AUTH-005 · 403|-4500,-9200
+FLU|N9|N11|No: SYS-001 · 500|-4500,-19800
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-41000
+FLU|N14|N15||
