@@ -1,0 +1,116 @@
+ENTREGA PERSONA 3 - CLIENTES WEB Y MOVIL - TG.2.3
+================================================
+Fecha de validación: 2026-12-08
+
+1. Entregables y tecnologías
+
+WEB: 04. CLIWEB/WS_EUREKA_NUBE_JAVA_REST_CLIWEB
+Maven WAR, JDK 21+, Jakarta EE 11, Payara 7, NetBeans, Servlet/JSP/tag files.
+MOVIL: 04. CLIMOV
+Android Gradle, Java para modelo/controlador/servicio y Kotlin/Compose para vista,
+SDK 37, mínimo API 24, osmdroid y ZXing Android Embedded.
+No hay SOAP, WSDL, acceso directo a BDD ni dependencia de código de TG.2.1.
+Se preservan la paleta azul, las fuentes Plus Jakarta Sans, los iconos y las
+pantallas del cliente SOAP como establece la sección 6 del reparto del grupo.
+
+2. Cobertura del servidor implementado
+
+RF      Pantalla/función                        REST (base /api)
+01      Login Cajero/Cliente                    POST /autenticacion/login
+02      Salir                                  POST /autenticacion/cerrar-sesion
+03      Consultar cuenta                       GET /cuentas/{cuenta}
+04      Movimientos                            GET /cuentas/{cuenta}/movimientos
+05      Depósito (cajero)                       POST /transacciones/depositos
+06      Retiro (cajero)                         POST /transacciones/retiros
+07      Transferencia                          POST /transacciones/transferencias
+08      Mis cuentas y totales                  GET /cuentas/mias
+09      Conversión de importe                  GET /conversion?importe=&origen=&destino=
+10      Equivalente de saldos                  GET /conversion/saldos?destino=
+11      Agencias con mapa                      GET /agencias
+12      Ruta y alternativas                    GET /agencias/{codigo}/ruta?lat=&lon=
+13      Comercios (cajero)                      GET /comercios
+13      Generar QR (cajero)                     POST /comercios/{id}/qr
+13      Activar/desactivar QR (cajero)          PUT /qr/{id}/estado
+14      Imagen QR (cajero)                      GET /qr/{id}/imagen
+15      Leer/pegar y validar QR (cliente)       POST /pagos/validar
+16      Confirmación y pago QR (cliente)        POST /pagos
+17      Comprobante propio (cliente)           GET /pagos/{referencia}
+18      Historial propio (cliente)             GET /pagos
+19      Cobros por comercio                    GET /cobros
+
+No se agrega CRUD de cuentas/clientes/agencias: está fuera del contrato.
+El menú usa el rol devuelto por el servidor. Depósito y retiro solo se muestran
+al cajero. El cliente elige cuentas propias para transferir y pagar.
+El servidor conserva la autoridad sobre permisos y titularidad.
+
+3. MVC y protocolo
+
+ec.edu.monster.modelo: datos de sesión, cuentas, pagos, rutas y resultados.
+ec.edu.monster.controlador: validación, flujo de pantallas y llamadas a servicios.
+ec.edu.monster.servicio: única capa que construye rutas HTTP y lee JSON.
+ec.edu.monster.vista + JSP/tag files: representación visual.
+La vista no construye JSON de negocio ni llama a Frankfurter u OSRM.
+El mapa obtiene teselas OSM para presentación; su geometría procede de /agencias.
+El QR se genera en el servidor y el cliente solo lo muestra o decodifica.
+Importes como BigDecimal y números JSON. Token en Authorization: Bearer.
+Web fuerza HttpClient.Version.HTTP_1_1; Android usa HttpURLConnection HTTP/1.1.
+Ambos limitan conexión a 8 s y respuesta a 30 s, y no siguen redirecciones.
+Errores JSON mantienen código y mensaje; HTML de proxy se informa como error HTTP.
+No se reintentan automáticamente operaciones que escriben.
+
+4. Sesión, CSRF y confirmaciones
+
+WEB: un ClienteRESTEureka por HttpSession, filtros de sesión y CSRF en POST,
+JSP privadas en WEB-INF. Token remoto fuera del HTML. Confirmación antes de
+escrituras; pago usa datos de HttpSession, UUID estable y POST/Redirect/GET.
+MOVIL: servicios en segundo plano; token en SesionModelo, sin persistir clave.
+UUID asociado al pago confirmado, conservado tras error de comunicación.
+Rotación/redimensionado se gestiona sin recrear Activity según el manifest.
+Confirmar y reintentar no representa dos operaciones financieras distintas.
+
+5. Compilación y arranque
+
+Ver los README de 04. CLIWEB y 04. CLIMOV para comandos y configuración.
+Primero se necesita el servidor de Persona 2 desplegado y con su túnel RDS.
+WEB: http://localhost:8080/WS_EUREKA_NUBE_JAVA_REST_CLIWEB/login
+API web: http://localhost:8080/WS_EUREKA_NUBE_JAVA_REST/api
+API móvil emulador: http://10.0.2.2:8080/WS_EUREKA_NUBE_JAVA_REST/api
+En teléfono físico sustituir 10.0.2.2 por la IP del PC y recompilar.
+Usuarios del README del servidor: MONSTER (CAJERO), alan/juan/eric/edgar/maria
+(CLIENTE), losandes/laronda/elperno (clientes dueños de comercios). Clave de
+demostración MONSTER9. Para pruebas financieras usar cuentas y saldos acordados
+con el grupo, porque todos comparten la misma BDD.
+
+6. Verificación reproducible y sus límites
+
+Compilación WEB: mvn package, BUILD SUCCESS; genera WAR.
+Compilación MOVIL: gradlew assembleDebug, BUILD SUCCESSFUL; genera APK debug.
+Despliegue WEB en Payara 7.2026.9: deploy completado correctamente.
+JSP de login en Payara: HTTP 200, selector CAJERO/CLIENTE y token CSRF presentes;
+GET /menu sin sesión vuelve al login y POST /login sin CSRF responde 403.
+Se conserva la estructura de comprobaciones de TG.2.1: PruebaClienteWeb con
+main en el proyecto WEB. El móvil no incorpora una suite nueva de pruebas.
+Compilar y cargar el login no demuestra los flujos completos con RDS,
+las transacciones ACID ni la disponibilidad de las APIs externas.
+
+Pendiente de validación integrada: servidor REST + túnel RDS y flujos de negocio
+reales, cámara y permisos GPS en emulador/teléfono. Al validar no había un
+dispositivo adb conectado ni túnel en 3307. No se encendió RDS ni se registraron
+depósitos, retiros, transferencias o pagos sobre la base compartida.
+PruebaClienteWeb (main) queda adaptada al contexto REST para ejecutar las
+consultas y los permisos de ambos roles contra el despliegue real.
+
+7. Recorrido de aceptación en dispositivo/navegador
+
+Cajero: entrar, consultar cuenta y movimientos, confirmar depósito/retiro y
+transferencia, convertir importe, ver agencias y ruta, abrir comercios,
+generar QR, mostrar imagen, desactivar/reactivar QR, consultar cobros y salir.
+Cliente: entrar, mis cuentas y totales, movimientos, conversión de saldos,
+transferencia propia, mapa y ruta, leer QR por cámara o pegarlo, confirmar pago,
+ver comprobante e historial, cobros propios y salir.
+Probar negar permisos de cámara/GPS, QR inactivo, saldo insuficiente, cuenta
+ajena, sesión caducada y fallo de red durante pago seguido de reintento.
+
+Los proyectos anteriores, servidor, consola, UML y BDD permanecen fuera de los
+cambios de Persona 3. Esta guía documenta los clientes; no sustituye el manual
+y la presentación completos que se ensamblan con los aportes de los integrantes.
