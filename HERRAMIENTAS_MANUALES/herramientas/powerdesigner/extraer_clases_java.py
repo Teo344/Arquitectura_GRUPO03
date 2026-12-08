@@ -7,7 +7,7 @@ raiz,salida=sys.argv[1:3]
 BASE='ec.edu.monster'
 # disposición: columna, orden dentro de la columna y número de subcolumnas de clases en el recuadro del paquete
 DISPOSICION={'seguridad':(0,0,1),'controladores.wservicios':(1,0,1),'controladores.recursos':(1,0,2),'vista':(1,1,2),
-             'servicios':(2,0,2),'datos':(3,0,1),'modelo':(4,0,1)}
+             'servicios':(2,0,2),'datos':(3,0,1),'integracion':(3,1,1),'modelo':(4,0,1)}
 OMITIR={'pruebas'}
 ESTEREOTIPOS={'WebService','ApplicationScoped','WebFilter','WebFault','XmlRootElement','Path','Provider','ApplicationPath'}
 ALIAS={'Path':'Resource'}   # recursos JAX-RS
@@ -80,7 +80,8 @@ def tipo(paq,encabezado,cuerpo,externo=None):
     elif clase=='enum': est=['Enum']
     elif 'SOAPHandler' in resto: est=['SOAPHandler']
     c=dict(paq=paq,nombre=nombre,est=est[0] if est else '',interfaz=clase=='interface',attrs=[],ops=[],campos=[],
-           cuerpo=cuerpo,handler='HandlerChain' in anot,protegido='Protegido' in anot)
+           cuerpo=cuerpo,handler='HandlerChain' in anot,protegido='Protegido' in anot,
+           impl=re.findall(r'\w+',re.sub(r'<[^>]*>','',re.split(r'\bimplements\b',resto)[1])) if 'implements' in resto else [])
     clases.append(c)
     if m.group('comp'):
         for p in dividir(m.group('comp')):
@@ -96,7 +97,7 @@ def tipo(paq,encabezado,cuerpo,externo=None):
         anot2,e2=sin_anotaciones(enc2)
         if TIPO.match(e2):
             tipo(paq,enc2,cu,externo=c); continue
-        if cu is not None and '(' in e2:          # método o constructor
+        if '(' in e2.split('=')[0] and (cu is not None or c['interfaz'] or re.search(r'\babstract\b',e2)):   # método, constructor o abstracto
             mods2=[]
             while True:
                 mo=re.match(r'(public|private|protected|static|final|synchronized|abstract|default)\s+',e2)
@@ -165,6 +166,9 @@ for c in clases:
     for vis,n,t,st,e in c['attrs']: out.append(f"ATR|{c['nombre']}|{vis}|{n}|{t}|{st}|{e}")
     for vis,n,ret,params,e,st in c['ops']:
         out.append(f"OP|{c['nombre']}|{vis}|{n}|{ret}|{';'.join(t+' '+pn for t,pn in params)}|{e}|{1 if st else 0}")
+for c in clases:   # realizaciones de interfaces propias (las de la API, como Filter o SOAPHandler, no se dibujan)
+    for i in c['impl']:
+        if i in nombres: out.append(f"REAL|{c['nombre']}|{i}")
 for a in asoc: out.append('ASOC|'+'|'.join(a))
 for d in dep: out.append('DEP|'+'|'.join(d))
 open(salida,'w',encoding='utf8').write('\n'.join(out)+'\n')

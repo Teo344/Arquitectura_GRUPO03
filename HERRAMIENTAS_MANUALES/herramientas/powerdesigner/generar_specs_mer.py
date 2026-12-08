@@ -4,7 +4,9 @@ from perfiles_mer import PERFILES
 """Lee el script de creación de una BD (01_crea_bd.sql, MySQL o SQL Server) y genera specs/mer/<clave>.txt para
 mer_detalle.vbs: tablas, columnas, claves, índices, checks y referencias. Los tres modelos usan los nombres del script;
 la descripción legible de cada tabla y columna (perfiles_mer.py) va como comentario.
-uso: generar_specs_mer.py <01_crea_bd.sql> <clave> <perfil>
+uso: generar_specs_mer.py <01_crea_bd.sql>[|<otro.sql>...] <clave> <perfil>
+     (varios scripts separados por | se leen en ese orden, p. ej. los de EurekaBank v2 que agregan tablas con
+     CREATE TABLE IF NOT EXISTS; los INSERT y UPDATE se ignoran)
 
 Formato (separado por |):
   TABLA|codigo|nombre|comentario|columna|fila
@@ -42,10 +44,10 @@ def columnas_de(expr):
 
 sql_path, clave, perfil = sys.argv[1:4]
 TABLAS, COLUMNAS, RELACIONES = (PERFILES[perfil][k] for k in ('TABLAS', 'COLUMNAS', 'RELACIONES'))
-sql = open(sql_path, encoding='utf-8-sig').read()
+sql = '\n'.join(open(s, encoding='utf-8-sig').read() for s in sql_path.split('|'))
 sql = re.sub(r'--[^\n]*', '', sql)
 lineas, refs, pend = [], [], []
-for m in re.finditer(r'CREATE\s+TABLE\s+(?:\w+\.)?\[?(\w+)\]?\s*\((.*?)\)\s*(?:ENGINE[^;]*)?;', sql, re.S | re.I):
+for m in re.finditer(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\[?(\w+)\]?\s*\((.*?)\)\s*(?:ENGINE[^;]*)?;', sql, re.S | re.I):
     tabla, cuerpo = m.group(1), m.group(2)
     nombre, coment, x, y = TABLAS[tabla]
     lineas.append(f'TABLA|{tabla}|{tabla}|{nombre}: {coment}|{x}|{y}')

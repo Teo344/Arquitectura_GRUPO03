@@ -201,6 +201,7 @@ de revisión quedan en `tmp/revision`.
 | `perfiles_mer.py` | Lo que el script no dice, por perfil (`eureka`, `banquito`, `comercializadora`): descripción de tablas y columnas (`'TABLA.COLUMNA'` o `'COLUMNA'`), posición de cada tabla en la cuadrícula y verbo de cada FK. Para otra BD se agrega un perfil. |
 | `generar_specs_mer.py` | Lee el script (MySQL o T-SQL) y escribe `specs/mer/<clave>.txt`: tablas, columnas, PK/UQ, índices, CHECK (los `IN (...)` como lista de valores; los de una columna en la columna y los de varias en la tabla) y FK. |
 | `mer_detalle.vbs` | Construye el físico por COM (`app.CreateModel(KIND_PDM, "\|DBMS=…")`), genera el lógico y el conceptual con `m.GenerateModel(Nothing, kind, "", True)`, pone los verbos (en relaciones y en enlaces de asociación) y acomoda los tres diagramas en la cuadrícula del spec. |
+| `ldm_a_cdm.py` | Escribe el conceptual a partir del lógico sin abrir PowerDesigner (respaldo cuando PowerDesigner se cae con los `.cdm`). `--comparar <cdm>` lo contrasta con uno hecho por PowerDesigner. |
 | `finalizar_mer.py` | Recalcula el rectángulo de cada enlace con sus puntos (si no, la imagen sale con espacio vacío arriba). |
 | `limpiar_sws.py` | Quita de los `.sws` de TG y EX los modelos MER sueltos que PowerDesigner agrega al cerrarse. |
 | `gen_mer_tg.sh` | Hace todo para una BD. `crear_prj.py` ya reconoce `.cdm`, `.ldm` y `.pdm`. |
@@ -369,6 +370,68 @@ regenerar. Usa `ds_detalle.vbs` y `finalizar_ds.py` sin cambios.
 python -X utf8 generar_specs_ds_tg2.py
 bash gen_ds_tg2.sh "../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03" SOAP_BDDNUBE_JAVA TG21 [DS_x ...]
 bash gen_ds_tg2.sh "../../../PARCIAL2/TG.2.3. PAO202651_EUREKA_BDDNUBE_RESTFUL_JAVA_NRC36884_GR03" RESTFUL_BDDNUBE_JAVA TG23 [DS_x ...]
+```
+
+### TG.2.1 y TG.2.3 — clases
+
+`gen_dc_tg2.sh` hace lo mismo que `gen_dc_tg.sh`, pero sin `.prj`: deja el `.oom` en `04_CLASES` y la imagen de revisión en
+`tmp/revision/<clave>`, y al final regenera el `.sws` por carpetas y lo verifica. Usa `extraer_clases_java.py`, que ahora
+también lee los métodos de las interfaces (y los abstractos), dibuja las realizaciones (`REAL`) de las interfaces propias
+(`FrankfurterClient` → `ExchangeRateProvider`, `OsrmClient` → `ProveedorRutas`) y ubica el paquete `integracion` debajo de
+`datos`. Con TG.1.3 el spec sale igual que antes.
+
+- **TG.2.1 hecho** (`WS_EUREKA_NUBE_JAVA_SOAP_DC.oom`: 84 clases en 7 paquetes, 81 asociaciones, 79 dependencias, 2 realizaciones).
+- **TG.2.3 pendiente:** el servidor REST v2 todavía no existe (no está en `main` ni en ninguna rama remota). Cuando la
+  Persona 2 lo suba, se corre el mismo comando con su carpeta.
+
+```bash
+T="../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03"
+bash gen_dc_tg2.sh "$T" SOAP_BDDNUBE_JAVA TG21 "$T/04. SERVIDOR/WS_EUREKA_NUBE_JAVA_SOAP/src/main/java" WS_EUREKA_NUBE_JAVA_SOAP_DC
+T="../../../PARCIAL2/TG.2.3. PAO202651_EUREKA_BDDNUBE_RESTFUL_JAVA_NRC36884_GR03"
+bash gen_dc_tg2.sh "$T" RESTFUL_BDDNUBE_JAVA TG23 "$T/04. SERVIDOR/WS_EUREKA_NUBE_JAVA_REST/src/main/java" WS_EUREKA_NUBE_JAVA_REST_DC
+```
+
+### TG.2.1 y TG.2.3 — MER
+
+`gen_mer_tg2.sh` es `gen_mer_tg.sh` sin `.prj`: recibe varios scripts separados por `|` (relativos al proyecto), deja los
+modelos en `02. MER`, las imágenes en `tmp/revision/<clave>` y vuelve a armar el `.sws`. `generar_specs_mer.py` ahora
+acepta varios scripts y `CREATE TABLE IF NOT EXISTS` (con TG.1.1 el spec sale igual). El perfil `eureka_nube` agrega a
+`eureka` las 5 tablas de v2 (`usuario_cliente`, `establecimientos`, `codigos_qr`, `pagos`, `agencias`), con sus verbos
+y su ubicación en la cuadrícula (agencias abajo a la izquierda, el bloque de pagos QR abajo a la derecha).
+
+- En los TG.2 no se pasa `limpiar_sws.py` al `.sws` del proyecto: quitaría los MER, que van enlazados directamente.
+- **TG.2.1:** conceptual, lógico y físico hechos (15 tablas, 19 FK). Desde el 2026-12-08 PowerDesigner se cae en
+  `pdrep16.dll` (lectura de puntero nulo) al abrir o crear cualquier `.cdm` en la PC de Mateo, incluso los de PARCIAL1;
+  el lógico y el físico funcionan. No es la clave `DisplayPreferences\CDM` del registro (se probó sin ella).
+  Por eso el conceptual lo escribe `ldm_a_cdm.py` a partir del lógico, sin PowerDesigner: hace lo mismo que
+  `GenerateModel(KIND_CDM)` (atributos → DataItems, sin atributos migrados por FK, sin joins, opciones de una
+  plantilla `.cdm` hecha por PowerDesigner) y se validó contra el par `.ldm`/`.cdm` de TG.1.1 (mismas entidades,
+  atributos, identificadores y relaciones, y la misma secuencia de etiquetas XML). `gen_mer_tg2.sh` lo usa solo si
+  PowerDesigner no generó el conceptual; en ese caso no hay imagen de revisión de PowerDesigner.
+
+```bash
+T="../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03"; Q="03. BDD/01. SCRIPTS"
+bash gen_mer_tg2.sh "$T" SOAP_BDDNUBE_JAVA TG21 "MySQL 5.0" "EurekaBank v2 SOAP Java" EurekaBank_SOAP_JAVA_Nube   "$Q/01_crea_bd.sql|$Q/05_usuarios_cliente.sql|$Q/06_pagos_qr.sql|$Q/07_agencias.sql" eureka_nube
+```
+
+### TG.2.1 y TG.2.3 — arquitectura
+
+`gen_ea_tg2.sh` es `gen_ea_tg.sh` sin `.prj` (la plantilla se toma de `PARCIAL1/TI.1.1…`): deja el `.eam` en
+`05_ARQUITECTURA`, la imagen de revisión en `tmp/revision/<clave>`, regenera el `.sws` y lo verifica. El spec es
+`specs/arquitectura/TG21.txt`, con cinco columnas: mapa base OpenStreetMap (teselas de escritorio, web y móvil), los 4
+clientes MVC, la PC con Payara por capas (controlador con los 6 servicios SOAP, seguridad, modelo con `integracion`,
+vista) y el túnel SSM, las APIs externas (Frankfurter y OSRM) y AWS us-east-2 (VPC con la RDS privada MySQL 8.4 y la
+EC2 puente).
+
+- **TG.2.1 hecho** (`Arquitectura_EurekaBank_v2_SOAP_Java_Nube.eam`: 17 áreas, 4 aplicaciones, 4 servicios, 8 componentes, 1 BD y 19 enlaces).
+- **TG.2.3:** copiar `TG21.txt` a `TG23.txt` y cambiar el protocolo (HTTP/JSON con `Authorization: Bearer`), los
+  recursos REST, el filtro de seguridad y el título, cuando exista el servidor REST.
+- Si la imagen de revisión sale como `FALTA`, suele ser porque quedó un `pdshell16.exe` abierto: esperar a que cierre
+  y volver a correr solo `exportar_diagrama.vbs`.
+
+```bash
+T="../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03"
+bash gen_ea_tg2.sh "$T" SOAP_BDDNUBE_JAVA TG21 Arquitectura_EurekaBank_v2_SOAP_Java_Nube
 ```
 
 ## 5. Técnica de PowerDesigner (lecciones aprendidas)

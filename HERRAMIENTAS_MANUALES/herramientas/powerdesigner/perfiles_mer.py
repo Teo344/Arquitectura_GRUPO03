@@ -117,3 +117,51 @@ PERFILES = {
         },
     },
 }
+
+# EurekaBank v2 con la BDD en AWS RDS (TG.2.1 y TG.2.3): las 10 tablas de TG.1 más las 5 de banca en línea, pagos QR
+# y agencias (scripts 05, 06 y 07). Las tablas de TG.1 se reacomodan para dejar sitio a las nuevas.
+_EUREKA = PERFILES['eureka']
+PERFILES['eureka_nube'] = {
+    'TABLAS': {
+        **_EUREKA['TABLAS'],
+        'logsession':      ('Sesión', 'Registro de ingreso y salida de cada sesión del cajero.', 0, 1),
+        'agencias':        ('Agencia', 'Agencia del banco con sus coordenadas para el mapa y la ruta (OSRM).', 0, 2),
+        'usuario_cliente': ('Usuario cliente', 'Acceso del cliente a la banca en línea (clave BCrypt).', 2, 3),
+        'pagos':           ('Pago', 'Pago con QR: débito 011 al cliente y crédito 012 al comercio; idempotente.',
+                            4, 2),
+        'establecimientos': ('Establecimiento', 'Comercio afiliado que cobra con QR en su cuenta receptora.', 3, 3),
+        'codigos_qr':      ('Código QR', 'Código QR del comercio; contiene solo el token (UUID).', 4, 3),
+    },
+    'COLUMNAS': {
+        **_EUREKA['COLUMNAS'],
+        'id_usuario': 'Id de usuario cliente', 'codigo_cliente': 'Código de cliente', 'username': 'Usuario (login)',
+        'password_hash': 'Clave cifrada con BCrypt', 'rol': 'Rol (CLIENTE o ADMIN)', 'activo': 'Usuario activo',
+        'ultimo_acceso': 'Último acceso',
+        'id_establecimiento': 'Id de establecimiento', 'ruc': 'RUC', 'cuenta_receptora': 'Cuenta que recibe los cobros',
+        'establecimientos.nombre': 'Nombre del comercio', 'establecimientos.direccion': 'Dirección del comercio',
+        'establecimientos.telefono': 'Teléfono del comercio', 'establecimientos.correo': 'Correo del comercio',
+        'establecimientos.estado': 'Estado del comercio', 'establecimientos.fecha_registro': 'Fecha de registro',
+        'id_qr': 'Id de código QR', 'token': 'Token del QR (UUID)', 'codigos_qr.estado': 'Estado del QR',
+        'codigos_qr.fecha_creacion': 'Fecha de creación', 'fecha_expiracion': 'Fecha de expiración (NULL: no expira)',
+        'id_pago': 'Id de pago', 'referencia': 'Referencia del comprobante', 'cuenta_origen': 'Cuenta que paga',
+        'importe': 'Importe pagado', 'moneda': 'Moneda (ISO)', 'pagos.estado': 'Estado del pago',
+        'clave_idempotencia': 'Clave de idempotencia', 'mov_debito': 'Número del movimiento de débito (011)',
+        'mov_credito': 'Número del movimiento de crédito (012)', 'fecha_pago': 'Fecha del pago',
+        'pagos.fecha_creacion': 'Fecha de creación',
+        'id_agencia': 'Id de agencia', 'codigo': 'Código de agencia', 'agencias.nombre': 'Nombre de agencia',
+        'agencias.direccion': 'Dirección de agencia', 'ciudad': 'Ciudad', 'provincia': 'Provincia',
+        'agencias.telefono': 'Teléfono de agencia', 'agencias.correo': 'Correo de agencia', 'latitud': 'Latitud',
+        'longitud': 'Longitud', 'horario': 'Horario de atención', 'servicios': 'Servicios que ofrece',
+        'agencias.estado': 'Estado de agencia', 'agencias.fecha_registro': 'Fecha de registro',
+    },
+    'RELACIONES': {
+        **_EUREKA['RELACIONES'],
+        'fk_usuario_cliente_cliente': ('Accede con', '0..1'),
+        'fk_establecimiento_cuenta':  ('Recibe los cobros de', '0..1'),
+        'fk_qr_establecimiento':      ('Emite', '0..*'),
+        'fk_pago_cliente':            ('Realiza', '0..*'),
+        'fk_pago_cuenta':             ('Paga', '0..*'),
+        'fk_pago_establecimiento':    ('Cobra', '0..*'),
+        'fk_pago_qr':                 ('Se usa en', '0..*'),
+    },
+}
