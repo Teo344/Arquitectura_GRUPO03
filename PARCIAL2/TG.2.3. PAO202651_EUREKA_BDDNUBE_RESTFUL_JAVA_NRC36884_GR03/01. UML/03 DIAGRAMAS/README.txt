@@ -7,7 +7,9 @@ RESTFUL_BDDNUBE_JAVA.sws que está en la raíz del proyecto.
                     Se generan con powerdesigner/generar_specs_cu_tg2.py + gen_cu_tg2.sh.
   02_ACTIVIDAD      25 diagramas: DA_<nn>_<caso> por ECUD1-19 y DA_RC01-RC06 (carriles Cliente, Servidor,
                     BD en AWS RDS y Frankfurter u OSRM). Se generan con generar_specs_da_tg2.py + gen_da_tg2.sh.
-  03_SECUENCIA      DS_<nn>_<caso>, incluidos los flujos de error.
+  03_SECUENCIA      27 diagramas: DS_<nn>_<caso> por ECUD1-19 y por los errores ECUD24-31 (cliente ->
+                    fachada -> servicio -> DAO -> RDS o API externa, a partir del código del servidor).
+                    Se generan con generar_specs_ds_tg2.py + gen_ds_tg2.sh.
   04_CLASES         Diagrama de clases del servidor.
   05_ARQUITECTURA   Arquitectura con la BDD en AWS (RDS privada, EC2 puente, túnel SSM).
 

@@ -349,6 +349,28 @@ bash gen_da_tg2.sh "../../../PARCIAL2/TG.2.3. PAO202651_EUREKA_BDDNUBE_RESTFUL_J
 Si se acaba de abrir un PNG de revisión, la exportación siguiente puede fallar (`revision=FALTA`) porque el archivo
 sigue bloqueado: se vuelve a exportar con `exportar_diagrama.vbs` (o `exportar.vbs` en casos de uso).
 
+### TG.2.1 y TG.2.3 — secuencia
+
+`generar_specs_ds_tg2.py` escribe 27 specs por TG (`specs/secuencia/TG21` y `TG23`). Hay un `DS_<nn>_<Caso>` por cada
+ECUD1–19 (uno por RF) y uno por cada extendido de error (ECUD24–31). Los nombres salen del ECUD y los códigos (con su HTTP
+en REST) de `ers_tg2.CODIGOS`. Las líneas de vida son las clases reales del servidor de la Persona 2 (rama
+`eureka2-servidor-consola`):
+- cliente: `XVista` → `XControlador` → `ClienteWSEureka` o `ClienteRESTEureka`;
+- `ManejadorAutenticacion` (SOAPHandler o filtro `@Protegido`) → `GestorToken`;
+- fachada (`XWS` o `XRecurso`) → `ServicioX` → `ServicioAutorizacion` / `ServicioValidacion`;
+- `XDao` → `BD_EUREKABANK_RDS`, y `FrankfurterClient`, `OsrmClient` y `GeneradorQR` con las APIs externas.
+
+DS_16 muestra los dos `SELECT … FOR UPDATE` en orden y el commit. DS_31 muestra la falla después del débito y el
+rollback (lo que el README pide para RF-16). El servidor REST aún no existe: sus recursos siguen los nombres de TG.1.3
+(`CuentaRecurso`, `MapeadorExcepciones`). Cuando la Persona 2 lo suba hay que revisar los nombres de los recursos y
+regenerar. Usa `ds_detalle.vbs` y `finalizar_ds.py` sin cambios.
+
+```bash
+python -X utf8 generar_specs_ds_tg2.py
+bash gen_ds_tg2.sh "../../../PARCIAL2/TG.2.1. PAO202651_EUREKA_BDDNUBE_SOAP_JAVA_NRC36884_GR03" SOAP_BDDNUBE_JAVA TG21 [DS_x ...]
+bash gen_ds_tg2.sh "../../../PARCIAL2/TG.2.3. PAO202651_EUREKA_BDDNUBE_RESTFUL_JAVA_NRC36884_GR03" RESTFUL_BDDNUBE_JAVA TG23 [DS_x ...]
+```
+
 ## 5. Técnica de PowerDesigner (lecciones aprendidas)
 
 - PowerDesigner 16.1 está en `C:\Program Files (x86)\Sybase\PowerDesigner 16`. Se automatiza con **VBScript** usando el
