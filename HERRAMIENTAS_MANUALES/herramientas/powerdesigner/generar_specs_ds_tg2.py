@@ -468,6 +468,12 @@ def generar(e):
         (SPQ, SPQ, 'no hay un pago previo con la misma clave: se propaga el error')] +
         falla([SPQ, PQW], 'SYS-001', PC, PV, 'CLIENTE', 'Transacciones.enTransaccion registra el error (SEVERE)') + [
         ('CLIENTE', PV, 'reintenta: la misma clave evita un cobro doble')])
+    if not soap:
+        # en REST la fachada SOAP PagoQRWS está repartida: ComercioRecurso (comercios, QR y cobros) y PagoRecurso
+        for n, (actor, partes, mensajes) in D.items():
+            nueva = 'COMERCIO_RECURSO' if n in (13, 14, 19) else 'PAGO_RECURSO'
+            D[n] = (actor, [nueva if p == PQW else p for p in partes],
+                    [tuple(nueva if (i < 2 and x == PQW) else x for i, x in enumerate(m)) for m in mensajes])
     return D
 
 

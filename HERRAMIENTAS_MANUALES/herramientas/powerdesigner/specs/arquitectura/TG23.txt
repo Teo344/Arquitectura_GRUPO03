@@ -1,0 +1,55 @@
+# Arquitectura TG.2.3 - EurekaBank v2 RESTful Java con la BDD en AWS RDS
+TITULO|Arquitectura SOA – EurekaBank v2 RESTful Java con BDD en la nube|Patrón MVC · servidor por capas · AWS RDS MySQL 8.4 (us-east-2) · Frankfurter, OSRM y OpenStreetMap
+AREA|MAPA|Mapa base (internet)|-|-90000|30000|-72000|-50000|15399421
+SRV|OSM|Teselas de OpenStreetMap (tile.openstreetmap.org)|MAPA|-81000|-10000|5000|5000
+AREA|CONS|Consumidores (clientes)|-|-66000|30000|-42000|-50000|15399421
+AREA|MVC1|MVC – Consola|CONS|-64000|26000|-44000|9000|16777088
+AREA|MVC2|MVC – Escritorio|CONS|-64000|6500|-44000|-10500|16777088
+AREA|MVC3|MVC – Web|CONS|-64000|-13000|-44000|-30000|16777088
+AREA|MVC4|MVC – Móvil|CONS|-64000|-32500|-44000|-49500|16777088
+APP|CLI1|Cliente Consola (Java, HttpClient HTTP/1.1 + Gson)|MVC1|-54000|16500|5500|5500
+APP|CLI2|Cliente Escritorio (Java Swing, HttpClient + Gson, JXMapViewer2 y ZXing)|MVC2|-54000|-3000|5500|5500
+APP|CLI3|Cliente Web (Servlets, JSP y Leaflet, HttpClient + Gson)|MVC3|-54000|-22500|5500|5500
+APP|CLI4|Cliente Móvil (Android: Java + Kotlin Jetpack Compose, HttpURLConnection, osmdroid y ZXing)|MVC4|-54000|-42000|5500|5500
+AREA|SRV|PC del grupo – Payara Server 7 (Jakarta EE 11 · Java 21) y túnel SSM|-|-34000|30000|40000|-50000|15399421
+AREA|CTRL|Controlador · controladores.recursos|SRV|-31000|26000|-3000|6000|8454143
+AREA|SEG|Seguridad · seguridad|SRV|1000|26000|37000|6000|8454143
+AREA|MOD|Modelo · servicios / datos / integracion / modelo|SRV|-31000|1000|37000|-24000|8454143
+AREA|VIS|Vista · vista (DTO)|SRV|-31000|-29000|17000|-46000|8454143
+AREA|TUNA|Túnel SSM (aws-bdd.ps1 tunel mysql)|SRV|21000|-29000|37000|-46000|8454143
+SRV|WS|Recursos REST /api – Jakarta REST (Autenticacion, Cuenta, Transaccion, Conversion, Agencia, Comercio y Pago Recurso)|CTRL|-17000|15000|5000|5000
+COMP|MAN|ManejadorAutenticacion (ContainerRequestFilter @Protegido) y FiltroCors|SEG|9000|15000|5500|5500
+COMP|TOK|GestorToken y ServicioAutorizacion (token Bearer de 30 min con rol CAJERO o CLIENTE)|SEG|27000|15000|5500|5500
+COMP|SER|Servicios de negocio (Autenticacion, Cuenta, Transaccion, Conversion, Agencia, Comercio, PagoQR, Validacion)|MOD|-17000|-11500|5500|5500
+COMP|DAO|DAO JDBC y ConexionBD con HikariCP (Usuario, UsuarioCliente, Cuenta, Movimiento, Agencia, Comercio, Pago, LogSesion)|MOD|5000|-11500|5500|5500
+COMP|INT|Integración (FrankfurterClient, OsrmClient y GeneradorQR con ZXing)|MOD|27000|-11500|5500|5500
+COMP|MAP|RespuestaMapeador, MapeadorExcepciones y DTO JSON-B (Respuesta, Cuenta, Movimiento, Conversion, Agencia, Ruta, CodigoQR, Pago, Solicitud*)|VIS|-7000|-37500|5500|5500
+COMP|TUN|Session Manager plugin (127.0.0.1:3307)|TUNA|29000|-37500|5500|5500
+AREA|EXT|APIs externas (internet)|-|46000|30000|66000|-50000|15399421
+SRV|FRA|Frankfurter (tasas de cambio del BCE)|EXT|56000|15000|5000|5000
+SRV|OSRM|OSRM (router.project-osrm.org, rutas en auto)|EXT|56000|-11500|5000|5000
+AREA|AWS|AWS – us-east-2 (Ohio)|-|72000|30000|98000|-50000|15399421
+AREA|VPC|VPC del grupo (grupos de seguridad ec2-rds-1 / rds-ec2-1)|AWS|74000|8000|96000|-48000|16777088
+AREA|RDSA|Amazon RDS privada (sin acceso público)|VPC|76000|3000|94000|-24000|8454143
+AREA|EC2A|Amazon EC2 puente (agente SSM)|VPC|76000|-29000|94000|-46000|8454143
+BD|BD|MySQL 8.4 grupo03-mysql – eurekabank (15 tablas)|RDSA|85000|-11500|5500|5500
+COMP|EC2|grupo03-puente-bdd (rol grupo03-ec2-ssm)|EC2A|85000|-37500|5500|5500
+ENLACE|CLI1|WS|HTTP/JSON (Authorization: Bearer)|-38000,16500;-38000,15000
+ENLACE|CLI2|WS|HTTP/JSON (Authorization: Bearer)|-38000,-3000;-38000,15000
+ENLACE|CLI3|WS|HTTP/JSON (Authorization: Bearer)|-38000,-22500;-38000,15000
+ENLACE|CLI4|WS|HTTP/JSON (Authorization: Bearer)|-38000,-42000;-38000,15000
+ENLACE|CLI2|OSM|teselas (HTTPS)|-69000,-3000;-69000,-10000
+ENLACE|CLI3|OSM|teselas (HTTPS)|-69000,-22500;-69000,-10000
+ENLACE|CLI4|OSM|teselas (HTTPS)|-69000,-42000;-69000,-10000
+ENLACE|WS|MAN|filtra (@Protegido)
+ENLACE|MAN|TOK|valida el token y el rol
+ENLACE|WS|SER|invoca
+ENLACE|SER|DAO|usa
+ENLACE|SER|INT|tasas, rutas e imagen QR|-17000,-20000;27000,-20000
+ENLACE|SER|TOK|genera / invalida el token|-8000,-11500;-8000,3500;27000,3500
+ENLACE|WS|MAP|arma la respuesta JSON|-29000,15000;-29000,-37500
+ENLACE|DAO|TUN|JDBC a 127.0.0.1:3307 (FOR UPDATE, commit / rollback)|5000,-26500;24000,-26500;24000,-37500
+ENLACE|TUN|EC2|túnel SSM por HTTPS 443 (AWS-StartPortForwardingSessionToRemoteHost)
+ENLACE|EC2|BD|MySQL 3306|93000,-37500;93000,-11500
+ENLACE|INT|FRA|HTTPS / JSON|42000,-11500;42000,15000
+ENLACE|INT|OSRM|HTTPS / JSON

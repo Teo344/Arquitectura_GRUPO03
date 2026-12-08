@@ -86,25 +86,33 @@
 			<Model Expanded="Yes" ID="{6424DD14-7EFB-40D7-ADCE-CE6850B84EF2}" Loaded="No" Name="DS_10_Convertir_Saldos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_10_Convertir_Saldos.oom"/>
 			<Model Expanded="Yes" ID="{F3003D69-7471-48FD-ADA8-49CAE7CCC088}" Loaded="No" Name="DS_11_Consultar_Agencias" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_11_Consultar_Agencias.oom"/>
 			<Model Expanded="Yes" ID="{4CD8249B-E3F7-4F31-8774-7E68C29A0B4C}" Loaded="No" Name="DS_12_Calcular_Ruta_A_Una_Agencia" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_12_Calcular_Ruta_A_Una_Agencia.oom"/>
-			<Model Expanded="Yes" ID="{BE9F9DC5-E127-4CB9-ADAB-B216C148DA51}" Loaded="No" Name="DS_13_Administrar_Comercios_Y_Codigos_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_13_Administrar_Comercios_Y_Codigos_Qr.oom"/>
-			<Model Expanded="Yes" ID="{2075D85A-A2A5-47EC-A64C-FB9E294B0000}" Loaded="No" Name="DS_14_Obtener_Imagen_Del_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_14_Obtener_Imagen_Del_Codigo_Qr.oom"/>
-			<Model Expanded="Yes" ID="{1C16FD8E-8777-40E6-B4F6-835669EFD662}" Loaded="No" Name="DS_15_Validar_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_15_Validar_Codigo_Qr.oom"/>
-			<Model Expanded="Yes" ID="{A4C85E44-F078-47EF-B245-8670D78F9BD4}" Loaded="No" Name="DS_16_Pagar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_16_Pagar_Con_Codigo_Qr.oom"/>
-			<Model Expanded="Yes" ID="{C89D923E-B725-4437-952E-8861E343E609}" Loaded="No" Name="DS_17_Consultar_Comprobante_De_Pago" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_17_Consultar_Comprobante_De_Pago.oom"/>
-			<Model Expanded="Yes" ID="{949F045C-9879-439E-BBEE-6737B3E350D5}" Loaded="No" Name="DS_18_Consultar_Historial_De_Pagos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_18_Consultar_Historial_De_Pagos.oom"/>
-			<Model Expanded="Yes" ID="{C7B53CB5-D4DA-4441-90F4-9053C2F884FB}" Loaded="No" Name="DS_19_Consultar_Cobros_Recibidos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_19_Consultar_Cobros_Recibidos.oom"/>
+			<Model Expanded="Yes" ID="{3CE31E69-98F8-4C50-AF05-C940E8E52F5B}" Loaded="No" Name="DS_13_Administrar_Comercios_Y_Codigos_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_13_Administrar_Comercios_Y_Codigos_Qr.oom"/>
+			<Model Expanded="Yes" ID="{2EFD1E0E-9660-47CF-ACD7-B335083872EF}" Loaded="No" Name="DS_14_Obtener_Imagen_Del_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_14_Obtener_Imagen_Del_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{ABE97C32-9E9D-42A7-95E8-35585B09B031}" Loaded="No" Name="DS_15_Validar_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_15_Validar_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{01C20873-4020-40E4-AD4A-38ECEDB1E9B1}" Loaded="No" Name="DS_16_Pagar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_16_Pagar_Con_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{43596782-E78F-4D40-B0DA-EABC08C097FC}" Loaded="No" Name="DS_17_Consultar_Comprobante_De_Pago" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_17_Consultar_Comprobante_De_Pago.oom"/>
+			<Model Expanded="Yes" ID="{DBB1B619-97EB-4345-AC44-71504ECFF4A1}" Loaded="No" Name="DS_18_Consultar_Historial_De_Pagos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_18_Consultar_Historial_De_Pagos.oom"/>
+			<Model Expanded="Yes" ID="{F5D024C4-9F65-4229-B467-7ABD74B08509}" Loaded="No" Name="DS_19_Consultar_Cobros_Recibidos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_19_Consultar_Cobros_Recibidos.oom"/>
 			<Model Expanded="Yes" ID="{8456FB33-8BC1-4FAD-9184-1827AD634AC0}" Loaded="No" Name="DS_24_Gestionar_Credenciales_Incorrectas" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_24_Gestionar_Credenciales_Incorrectas.oom"/>
 			<Model Expanded="Yes" ID="{CF6B35D6-2622-4FC8-B8DB-65190D7562B1}" Loaded="No" Name="DS_25_Gestionar_Sesion_Invalida_O_Rol_No_Autorizado" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_25_Gestionar_Sesion_Invalida_O_Rol_No_Autorizado.oom"/>
 			<Model Expanded="Yes" ID="{FF6B6692-EA3A-48A5-B9DA-3219022BA2E7}" Loaded="No" Name="DS_26_Gestionar_Cuenta_Inexistente_Ajena_O_Inactiva" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_26_Gestionar_Cuenta_Inexistente_Ajena_O_Inactiva.oom"/>
 			<Model Expanded="Yes" ID="{A8211D76-74BB-4021-9A87-F64A1CAD99AE}" Loaded="No" Name="DS_27_Gestionar_Fondos_Insuficientes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_27_Gestionar_Fondos_Insuficientes.oom"/>
 			<Model Expanded="Yes" ID="{BE3F7CF0-0384-42FB-95EB-AF3E04D4AFCD}" Loaded="No" Name="DS_28_Gestionar_Transferencia_O_Pago_Invalido" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_28_Gestionar_Transferencia_O_Pago_Invalido.oom"/>
-			<Model Expanded="Yes" ID="{43EF5427-0873-4715-997D-71BCE33127A8}" Loaded="No" Name="DS_29_Gestionar_Codigo_Qr_Invalido" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_29_Gestionar_Codigo_Qr_Invalido.oom"/>
+			<Model Expanded="Yes" ID="{74314A86-CC7A-42F4-B296-C001B9BC3CBA}" Loaded="No" Name="DS_29_Gestionar_Codigo_Qr_Invalido" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_29_Gestionar_Codigo_Qr_Invalido.oom"/>
 			<Model Expanded="Yes" ID="{072D9D6D-BB7F-408A-9CC4-99AD9EC1A850}" Loaded="No" Name="DS_30_Gestionar_Servicio_Externo_No_Disponible" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_30_Gestionar_Servicio_Externo_No_Disponible.oom"/>
-			<Model Expanded="Yes" ID="{DB4DBECA-6B86-41D0-86D5-106D25B23DC6}" Loaded="No" Name="DS_31_Gestionar_Falla_De_La_Base_De_Datos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_31_Gestionar_Falla_De_La_Base_De_Datos.oom"/>
+			<Model Expanded="Yes" ID="{37E25124-2365-4EE2-ADAD-74BAEB24C404}" Loaded="No" Name="DS_31_Gestionar_Falla_De_La_Base_De_Datos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_31_Gestionar_Falla_De_La_Base_De_Datos.oom"/>
 		</Folder>
-		<Folder Name="04. CLASES"/>
-		<Folder Name="05. ARQUITECTURA"/>
-		<Folder Name="06. MER"/>
+		<Folder Expanded="Yes" Name="04. CLASES">
+			<Model Expanded="Yes" ID="{6011D4ED-A985-4F57-89CB-2C98C629D509}" Loaded="No" Name="WS_EUREKA_NUBE_JAVA_REST_DC" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/04_CLASES/WS_EUREKA_NUBE_JAVA_REST_DC.oom"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="05. ARQUITECTURA">
+			<Model Expanded="Yes" ID="{021E3DBF-FE57-4D5D-8C69-30DE4A5CAC43}" Loaded="No" Name="Arquitectura_EurekaBank_v2_REST_Java_Nube" Type="{5215C79E-A9A1-4738-A627-36DA432EFE29}" URL="01. UML/03 DIAGRAMAS/05_ARQUITECTURA/Arquitectura_EurekaBank_v2_REST_Java_Nube.eam"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="06. MER">
+			<Model Expanded="Yes" ID="{27960525-2449-4972-B97E-8361880B2E78}" Loaded="No" Name="MER Conceptual EurekaBank v2 REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_EurekaBank_RESTFUL_JAVA_Nube.cdm"/>
+			<Model Expanded="Yes" ID="{82BB1439-9FEC-4F46-9FBE-38BAE9499CAA}" Loaded="No" Name="MER Lógico EurekaBank v2 REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_EurekaBank_RESTFUL_JAVA_Nube.ldm"/>
+			<Model Expanded="Yes" ID="{48CD6D9B-CE85-4DC6-8B61-4430431F1150}" Loaded="No" Name="MER Físico EurekaBank v2 REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_EurekaBank_RESTFUL_JAVA_Nube.pdm"/>
+		</Folder>
 	</Local>
 	<BrowserModule Name="Repository"/>
 </Workspace>

@@ -1,0 +1,920 @@
+PAQ|seguridad|ec.edu.monster.seguridad|0|0|1
+PAQ|controladores.recursos|ec.edu.monster.controladores.recursos|1|0|2
+PAQ|vista|ec.edu.monster.vista|1|1|2
+PAQ|servicios|ec.edu.monster.servicios|2|0|2
+PAQ|datos|ec.edu.monster.datos|3|0|1
+PAQ|integracion|ec.edu.monster.integracion|3|1|1
+PAQ|modelo|ec.edu.monster.modelo|4|0|1
+CLASE|controladores.recursos|AgenciaRecurso|Resource|C
+ATR|AgenciaRecurso|-|servicioAgencia|ServicioAgencia|0|
+ATR|AgenciaRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|AgenciaRecurso|-|peticion|HttpServletRequest|0|
+OP|AgenciaRecurso|+|listarAgencias|RespuestaDto|||0
+OP|AgenciaRecurso|+|calcularRuta|RespuestaDto|String codigo;String latitud;String longitud||0
+CLASE|controladores.recursos|AutenticacionRecurso|Resource|C
+ATR|AutenticacionRecurso|-|servicioAutenticacion|ServicioAutenticacion|0|
+ATR|AutenticacionRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|AutenticacionRecurso|-|peticion|HttpServletRequest|0|
+OP|AutenticacionRecurso|+|login|RespuestaDto|CredencialesDto credenciales||0
+OP|AutenticacionRecurso|+|cerrarSesion|RespuestaDto|String autorizacion||0
+CLASE|controladores.recursos|ComercioRecurso|Resource|C
+ATR|ComercioRecurso|-|servicioComercio|ServicioComercio|0|
+ATR|ComercioRecurso|-|servicioPagoQR|ServicioPagoQR|0|
+ATR|ComercioRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|ComercioRecurso|-|peticion|HttpServletRequest|0|
+OP|ComercioRecurso|+|listarEstablecimientos|RespuestaDto|||0
+OP|ComercioRecurso|+|generarQR|RespuestaDto|String idEstablecimiento||0
+OP|ComercioRecurso|+|cambiarEstadoQR|RespuestaDto|String idQr;SolicitudEstadoQRDto solicitud||0
+OP|ComercioRecurso|+|obtenerImagenQR|RespuestaDto|String idQr||0
+OP|ComercioRecurso|+|cobrosRecibidos|RespuestaDto|||0
+CLASE|controladores.recursos|ConfiguracionJaxRs|ApplicationPath|C
+CLASE|controladores.recursos|ConversionRecurso|Resource|C
+ATR|ConversionRecurso|-|servicioConversion|ServicioConversion|0|
+ATR|ConversionRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|ConversionRecurso|-|peticion|HttpServletRequest|0|
+OP|ConversionRecurso|+|convertir|RespuestaDto|String importe;String origen;String destino||0
+OP|ConversionRecurso|+|convertirSaldos|RespuestaDto|String destino||0
+CLASE|controladores.recursos|CuentaRecurso|Resource|C
+ATR|CuentaRecurso|-|servicioCuenta|ServicioCuenta|0|
+ATR|CuentaRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|CuentaRecurso|-|peticion|HttpServletRequest|0|
+OP|CuentaRecurso|+|listarMisCuentas|RespuestaDto|||0
+OP|CuentaRecurso|+|consultarCuenta|RespuestaDto|String cuenta||0
+OP|CuentaRecurso|+|consultarMovimientos|RespuestaDto|String cuenta||0
+CLASE|controladores.recursos|MapeadorExcepciones|Provider|C
+OP|MapeadorExcepciones|+|toResponse|Response|Throwable error||0
+OP|MapeadorExcepciones|+|respuesta|Response|ExcepcionServicio error||1
+OP|MapeadorExcepciones|+|estadoHttp|Response.Status|CodigoError codigo||1
+OP|MapeadorExcepciones|-|construir|Response|int estado;ErrorServicio cuerpo||1
+OP|MapeadorExcepciones|-|causadoPorJson|boolean|Throwable error||1
+CLASE|controladores.recursos|PagoRecurso|Resource|C
+ATR|PagoRecurso|-|servicioPagoQR|ServicioPagoQR|0|
+ATR|PagoRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|PagoRecurso|-|peticion|HttpServletRequest|0|
+OP|PagoRecurso|+|validarQR|RespuestaDto|SolicitudValidarQRDto solicitud||0
+OP|PagoRecurso|+|pagarQR|RespuestaDto|SolicitudPagoQRDto solicitud||0
+OP|PagoRecurso|+|consultarComprobante|RespuestaDto|String referencia||0
+OP|PagoRecurso|+|historialPagos|RespuestaDto|||0
+CLASE|controladores.recursos|Parametros||C
+OP|Parametros|-|Parametros|||Constructor|0
+OP|Parametros|*|sesion|Sesion|HttpServletRequest peticion||1
+OP|Parametros|*|decimal|BigDecimal|String texto||1
+OP|Parametros|*|entero|Long|String texto||1
+CLASE|controladores.recursos|TransaccionRecurso|Resource|C
+ATR|TransaccionRecurso|-|servicioTransaccion|ServicioTransaccion|0|
+ATR|TransaccionRecurso|-|mapeador|RespuestaMapeador|0|
+ATR|TransaccionRecurso|-|peticion|HttpServletRequest|0|
+OP|TransaccionRecurso|+|depositar|RespuestaDto|SolicitudTransaccionDto solicitud||0
+OP|TransaccionRecurso|+|retirar|RespuestaDto|SolicitudTransaccionDto solicitud||0
+OP|TransaccionRecurso|+|transferir|RespuestaDto|SolicitudTransferenciaDto solicitud||0
+CLASE|datos|AgenciaDao|ApplicationScoped|C
+ATR|AgenciaDao|+|ACTIVA|String|1|
+ATR|AgenciaDao|-|SELECT|String|1|
+OP|AgenciaDao|+|listarActivas|List<Agencia>|Connection cn||0
+OP|AgenciaDao|+|buscar|Optional<Agencia>|Connection cn;String codigo||0
+OP|AgenciaDao|-|agencia|Agencia|ResultSet rs||1
+CLASE|datos|CierreAplicacion||C
+OP|CierreAplicacion|+|contextDestroyed|void|ServletContextEvent evento||0
+CLASE|datos|ComercioDao|ApplicationScoped|C
+ATR|ComercioDao|-|SELECT_ESTABLECIMIENTO|String|1|
+ATR|ComercioDao|-|SELECT_QR|String|1|
+OP|ComercioDao|+|listar|List<Establecimiento>|Connection cn||0
+OP|ComercioDao|+|listarDeCliente|List<Establecimiento>|Connection cn;String codigoCliente||0
+OP|ComercioDao|+|buscar|Optional<Establecimiento>|Connection cn;long id||0
+OP|ComercioDao|+|listarQR|List<CodigoQR>|Connection cn;long idEstablecimiento||0
+OP|ComercioDao|+|buscarQR|Optional<CodigoQR>|Connection cn;long idQr||0
+OP|ComercioDao|+|buscarQRPorToken|Optional<CodigoQR>|Connection cn;String token||0
+OP|ComercioDao|+|insertarQR|long|Connection cn;long idEstablecimiento;String token||0
+OP|ComercioDao|+|cambiarEstadoQR|int|Connection cn;long idQr;String estado||0
+OP|ComercioDao|-|establecimientos|List<Establecimiento>|Connection cn;String sql;String parametro||1
+OP|ComercioDao|-|establecimiento|Establecimiento|ResultSet rs||1
+OP|ComercioDao|-|qr|CodigoQR|ResultSet rs||1
+OP|ComercioDao|-|fecha|LocalDateTime|Timestamp marca||1
+CLASE|datos|ConexionBD||C
+ATR|ConexionBD|-|ARCHIVO|String|1|
+ATR|ConexionBD|-|pool|HikariDataSource|0|
+OP|ConexionBD|-|ConexionBD|||Constructor|0
+OP|ConexionBD|+|getInstancia|ConexionBD|||1
+OP|ConexionBD|+|obtenerConexion|Connection|||0
+OP|ConexionBD|+|cerrar|void|||0
+CLASE|datos|CuentaDao|ApplicationScoped|C
+ATR|CuentaDao|-|SELECT_DETALLE|String|1|
+ATR|CuentaDao|-|SQL_BUSCAR|String|1|
+ATR|CuentaDao|-|SQL_LISTAR_CLIENTE|String|1|
+ATR|CuentaDao|-|SQL_BLOQUEAR|String|1|
+ATR|CuentaDao|-|SQL_ES_DEL_CLIENTE|String|1|
+ATR|CuentaDao|-|SQL_ACTUALIZAR|String|1|
+OP|CuentaDao|+|buscar|Optional<Cuenta>|Connection cn;String codigo||0
+OP|CuentaDao|+|listarPorCliente|List<Cuenta>|Connection cn;String codigoCliente||0
+OP|CuentaDao|+|perteneceA|boolean|Connection cn;String codigoCuenta;String codigoCliente||0
+OP|CuentaDao|+|bloquear|Optional<Cuenta>|Connection cn;String codigo||0
+OP|CuentaDao|+|actualizar|void|Connection cn;String codigo;BigDecimal saldo;int contador||0
+OP|CuentaDao|-|detalle|Cuenta|ResultSet rs||1
+CLASE|datos|LogSesionDao|ApplicationScoped|C
+ATR|LogSesionDao|-|SQL_INGRESO|String|1|
+ATR|LogSesionDao|-|SQL_SALIDA|String|1|
+OP|LogSesionDao|+|registrarIngreso|int|Connection cn;String codigoEmpleado;String ip;String equipo||0
+OP|LogSesionDao|+|registrarSalida|void|Connection cn;int logId;Instant salida||0
+OP|LogSesionDao|-|recortar|String|String texto;int maximo||1
+CLASE|datos|MovimientoDao|ApplicationScoped|C
+ATR|MovimientoDao|-|SQL_LISTAR|String|1|
+ATR|MovimientoDao|-|SQL_INSERTAR|String|1|
+OP|MovimientoDao|+|listar|List<Movimiento>|Connection cn;String cuenta||0
+OP|MovimientoDao|+|insertar|void|Connection cn;String cuenta;int numero;String empleado;TipoMovimiento tipo;BigDecimal importe;String referencia||0
+CLASE|datos|PagoDao|ApplicationScoped|C
+ATR|PagoDao|-|SELECT|String|1|
+ATR|PagoDao|-|ORDEN|String|1|
+OP|PagoDao|+|buscarPorClave|Optional<Pago>|Connection cn;String clave||0
+OP|PagoDao|+|buscarPorReferencia|Optional<Pago>|Connection cn;String referencia||0
+OP|PagoDao|+|listarDeCliente|List<Pago>|Connection cn;String codigoCliente||0
+OP|PagoDao|+|listarRecibidosPor|List<Pago>|Connection cn;String codigoClienteDuenio||0
+OP|PagoDao|+|listarTodos|List<Pago>|Connection cn||0
+OP|PagoDao|+|existeReferencia|boolean|Connection cn;String referencia||0
+OP|PagoDao|+|insertar|void|Connection cn;String referencia;String codigoCliente;String cuentaOrigen;long idEstablecimiento;long idQr;BigDecimal importe;String moneda;String clave;int movDebito;int movCredito||0
+OP|PagoDao|-|uno|Optional<Pago>|Connection cn;String sql;String parametro||1
+OP|PagoDao|-|varios|List<Pago>|Connection cn;String sql;String parametro||1
+CLASE|datos|UsuarioClienteDao|ApplicationScoped|C
+ATR|UsuarioClienteDao|-|SQL_BUSCAR|String|1|
+ATR|UsuarioClienteDao|-|SQL_ULTIMO_ACCESO|String|1|
+OP|UsuarioClienteDao|+|buscar|Optional<UsuarioCliente>|Connection cn;String usuario||0
+OP|UsuarioClienteDao|+|registrarAcceso|void|Connection cn;long idUsuario||0
+CLASE|datos|UsuarioDao|ApplicationScoped|C
+ATR|UsuarioDao|-|SQL_BUSCAR|String|1|
+OP|UsuarioDao|+|buscar|Optional<Empleado>|Connection cn;String usuario;String hashClave||0
+CLASE|integracion|ExchangeRateProvider||I
+OP|ExchangeRateProvider|+|obtenerTasa|TasaCambio|String origen;String destino||0
+CLASE|integracion|FrankfurterClient||C
+ATR|FrankfurterClient|+|PROVEEDOR|String|1|
+ATR|FrankfurterClient|-|URL_BASE|String|1|
+ATR|FrankfurterClient|-|http|HttpClient|0|
+ATR|FrankfurterClient|-|urlBase|String|0|
+OP|FrankfurterClient|+|FrankfurterClient|||Constructor|0
+OP|FrankfurterClient|+|FrankfurterClient||String urlBase|Constructor|0
+OP|FrankfurterClient|+|obtenerTasa|TasaCambio|String origen;String destino||0
+CLASE|integracion|GeneradorQR||C
+ATR|GeneradorQR|+|LADO|int|1|
+OP|GeneradorQR|+|png|byte[]|String contenido||0
+OP|GeneradorQR|+|pngBase64|String|String contenido||0
+CLASE|integracion|OsrmClient||C
+ATR|OsrmClient|-|URL_BASE|String|1|
+ATR|OsrmClient|-|GIROS|Map<String,String>|1|
+ATR|OsrmClient|-|http|HttpClient|0|
+ATR|OsrmClient|-|urlBase|String|0|
+OP|OsrmClient|+|OsrmClient|||Constructor|0
+OP|OsrmClient|+|OsrmClient||String urlBase|Constructor|0
+OP|OsrmClient|+|nombre|String|||0
+OP|OsrmClient|+|calcular|List<Ruta.Alternativa>|double latO;double lonO;double latD;double lonD||0
+OP|OsrmClient|-|alternativa|Ruta.Alternativa|JsonObject ruta||1
+OP|OsrmClient|*|instruccion|String|JsonObject paso||1
+CLASE|integracion|ProveedorRutas||I
+OP|ProveedorRutas|+|calcular|List<Ruta.Alternativa>|double latitudOrigen;double longitudOrigen;double latitudDestino;double longitudDestino||0
+OP|ProveedorRutas|+|nombre|String|||0
+CLASE|modelo|Agencia|record|C
+ATR|Agencia|+|codigo|String|0|
+ATR|Agencia|+|nombre|String|0|
+ATR|Agencia|+|direccion|String|0|
+ATR|Agencia|+|ciudad|String|0|
+ATR|Agencia|+|telefono|String|0|
+ATR|Agencia|+|correo|String|0|
+ATR|Agencia|+|latitud|BigDecimal|0|
+ATR|Agencia|+|longitud|BigDecimal|0|
+ATR|Agencia|+|horario|String|0|
+ATR|Agencia|+|servicios|String|0|
+ATR|Agencia|+|estado|String|0|
+CLASE|modelo|CodigoError|Enum|C
+ATR|CodigoError|+|AUTH_001||0|EnumConstant
+ATR|CodigoError|+|AUTH_002||0|EnumConstant
+ATR|CodigoError|+|AUTH_003||0|EnumConstant
+ATR|CodigoError|+|AUTH_004||0|EnumConstant
+ATR|CodigoError|+|AUTH_005||0|EnumConstant
+ATR|CodigoError|+|DATA_001||0|EnumConstant
+ATR|CodigoError|+|CTA_001||0|EnumConstant
+ATR|CodigoError|+|CTA_002||0|EnumConstant
+ATR|CodigoError|+|MOV_001||0|EnumConstant
+ATR|CodigoError|+|MOV_002||0|EnumConstant
+ATR|CodigoError|+|MOV_003||0|EnumConstant
+ATR|CodigoError|+|MOV_004||0|EnumConstant
+ATR|CodigoError|+|CNV_001||0|EnumConstant
+ATR|CodigoError|+|EXT_001||0|EnumConstant
+ATR|CodigoError|+|EXT_002||0|EnumConstant
+ATR|CodigoError|+|AGE_001||0|EnumConstant
+ATR|CodigoError|+|QR_001||0|EnumConstant
+ATR|CodigoError|+|QR_002||0|EnumConstant
+ATR|CodigoError|+|QR_003||0|EnumConstant
+ATR|CodigoError|+|SYS_001||0|EnumConstant
+ATR|CodigoError|-|codigo|String|0|
+ATR|CodigoError|-|mensaje|String|0|
+OP|CodigoError|+|getCodigo|String|||0
+OP|CodigoError|+|getMensaje|String|||0
+CLASE|modelo|CodigoQR|record|C
+ATR|CodigoQR|+|id|long|0|
+ATR|CodigoQR|+|idEstablecimiento|long|0|
+ATR|CodigoQR|+|token|String|0|
+ATR|CodigoQR|+|estado|String|0|
+ATR|CodigoQR|+|fechaCreacion|LocalDateTime|0|
+ATR|CodigoQR|+|fechaExpiracion|LocalDateTime|0|
+ATR|CodigoQR|+|PREFIJO|String|1|
+OP|CodigoQR|+|activo|boolean|||0
+OP|CodigoQR|+|expirado|boolean|||0
+OP|CodigoQR|+|contenido|String|||0
+CLASE|modelo|Cuenta|record|C
+ATR|Cuenta|+|codigo|String|0|
+ATR|Cuenta|+|titular|String|0|
+ATR|Cuenta|+|codigoMoneda|String|0|
+ATR|Cuenta|+|moneda|String|0|
+ATR|Cuenta|+|saldo|BigDecimal|0|
+ATR|Cuenta|+|estado|String|0|
+ATR|Cuenta|+|sucursal|String|0|
+ATR|Cuenta|+|fechaCreacion|LocalDate|0|
+ATR|Cuenta|+|contador|int|0|
+ATR|Cuenta|+|codigoCliente|String|0|
+OP|Cuenta|+|codigoIso|String|String codigoMoneda||1
+OP|Cuenta|+|monedaIso|String|||0
+CLASE|modelo|Empleado|record|C
+ATR|Empleado|+|codigo|String|0|
+ATR|Empleado|+|usuario|String|0|
+ATR|Empleado|+|nombre|String|0|
+ATR|Empleado|+|estado|String|0|
+ATR|Empleado|+|codigoSucursal|String|0|
+ATR|Empleado|+|sucursal|String|0|
+CLASE|modelo|Establecimiento|record|C
+ATR|Establecimiento|+|id|long|0|
+ATR|Establecimiento|+|nombre|String|0|
+ATR|Establecimiento|+|ruc|String|0|
+ATR|Establecimiento|+|direccion|String|0|
+ATR|Establecimiento|+|telefono|String|0|
+ATR|Establecimiento|+|correo|String|0|
+ATR|Establecimiento|+|cuentaReceptora|String|0|
+ATR|Establecimiento|+|codigoClienteDuenio|String|0|
+ATR|Establecimiento|+|monedaIso|String|0|
+ATR|Establecimiento|+|estado|String|0|
+OP|Establecimiento|+|activo|boolean|||0
+CLASE|modelo|Estado|Enum|C
+ATR|Estado|+|ACTIVO||0|EnumConstant
+ATR|Estado|+|ANULADO||0|EnumConstant
+ATR|Estado|+|CANCELADO||0|EnumConstant
+OP|Estado|+|esActivo|boolean|String estado||1
+CLASE|modelo|Movimiento|record|C
+ATR|Movimiento|+|numero|int|0|
+ATR|Movimiento|+|fecha|LocalDate|0|
+ATR|Movimiento|+|tipo|String|0|
+ATR|Movimiento|+|accion|String|0|
+ATR|Movimiento|+|importe|BigDecimal|0|
+ATR|Movimiento|+|cuentaReferencia|String|0|
+CLASE|modelo|Pago|record|C
+ATR|Pago|+|id|long|0|
+ATR|Pago|+|referencia|String|0|
+ATR|Pago|+|codigoCliente|String|0|
+ATR|Pago|+|nombreCliente|String|0|
+ATR|Pago|+|cuentaOrigen|String|0|
+ATR|Pago|+|idEstablecimiento|long|0|
+ATR|Pago|+|establecimiento|String|0|
+ATR|Pago|+|cuentaDestino|String|0|
+ATR|Pago|+|idQr|long|0|
+ATR|Pago|+|token|String|0|
+ATR|Pago|+|importe|BigDecimal|0|
+ATR|Pago|+|moneda|String|0|
+ATR|Pago|+|estado|String|0|
+ATR|Pago|+|claveIdempotencia|String|0|
+ATR|Pago|+|movDebito|Integer|0|
+ATR|Pago|+|movCredito|Integer|0|
+ATR|Pago|+|fechaPago|LocalDateTime|0|
+CLASE|modelo|Rol|Enum|C
+ATR|Rol|+|CAJERO||0|EnumConstant
+ATR|Rol|+|CLIENTE||0|EnumConstant
+OP|Rol|+|de|Rol|String texto||1
+CLASE|modelo|Ruta|record|C
+ATR|Ruta|+|agencia|Agencia|0|
+ATR|Ruta|+|latitudOrigen|BigDecimal|0|
+ATR|Ruta|+|longitudOrigen|BigDecimal|0|
+ATR|Ruta|+|alternativas|List<Alternativa>|0|
+ATR|Ruta|+|indiceMasRapida|int|0|
+ATR|Ruta|+|indiceMasCorta|int|0|
+ATR|Ruta|+|proveedor|String|0|
+CLASE|modelo|Alternativa|record|C
+ATR|Alternativa|+|distanciaMetros|double|0|
+ATR|Alternativa|+|duracionSegundos|double|0|
+ATR|Alternativa|+|puntos|List<Punto>|0|
+ATR|Alternativa|+|pasos|List<Paso>|0|
+CLASE|modelo|Punto|record|C
+ATR|Punto|+|latitud|double|0|
+ATR|Punto|+|longitud|double|0|
+CLASE|modelo|Paso|record|C
+ATR|Paso|+|instruccion|String|0|
+ATR|Paso|+|distanciaMetros|double|0|
+CLASE|modelo|TasaCambio|record|C
+ATR|TasaCambio|+|origen|String|0|
+ATR|TasaCambio|+|destino|String|0|
+ATR|TasaCambio|+|tasa|BigDecimal|0|
+ATR|TasaCambio|+|fecha|LocalDate|0|
+ATR|TasaCambio|+|proveedor|String|0|
+CLASE|modelo|TipoMovimiento|Enum|C
+ATR|TipoMovimiento|+|DEPOSITO||0|EnumConstant
+ATR|TipoMovimiento|+|RETIRO||0|EnumConstant
+ATR|TipoMovimiento|+|TRANSFERENCIA_INGRESO||0|EnumConstant
+ATR|TipoMovimiento|+|TRANSFERENCIA_SALIDA||0|EnumConstant
+ATR|TipoMovimiento|+|PAGO_QR||0|EnumConstant
+ATR|TipoMovimiento|+|COBRO_QR||0|EnumConstant
+ATR|TipoMovimiento|-|codigo|String|0|
+OP|TipoMovimiento|+|getCodigo|String|||0
+CLASE|modelo|UsuarioCliente|record|C
+ATR|UsuarioCliente|+|id|long|0|
+ATR|UsuarioCliente|+|codigoCliente|String|0|
+ATR|UsuarioCliente|+|usuario|String|0|
+ATR|UsuarioCliente|+|hashClave|String|0|
+ATR|UsuarioCliente|+|administrador|boolean|0|
+ATR|UsuarioCliente|+|activo|boolean|0|
+ATR|UsuarioCliente|+|nombreCliente|String|0|
+CLASE|seguridad|FiltroCors|WebFilter|C
+ATR|FiltroCors|-|origenes|List<String>|0|
+OP|FiltroCors|+|init|void|FilterConfig configuracion||0
+OP|FiltroCors|+|doFilter|void|ServletRequest req;ServletResponse res;FilterChain cadena||0
+CLASE|seguridad|GestorToken|ApplicationScoped|C
+ATR|GestorToken|-|sesiones|Map<String,Entrada>|0|
+ATR|GestorToken|-|minutos|long|0|
+ATR|GestorToken|-|logSesionDao|LogSesionDao|0|
+OP|GestorToken|+|generar|TokenEmitido|Sesion sesion||0
+OP|GestorToken|+|validar|Sesion|String token||0
+OP|GestorToken|+|invalidar|Sesion|String token||0
+OP|GestorToken|-|vigente|Entrada|String token||0
+OP|GestorToken|-|purgarVencidas|void|Instant ahora||0
+OP|GestorToken|-|vencida|boolean|Entrada entrada;Instant ahora||0
+OP|GestorToken|-|registrarSalida|void|Entrada entrada||0
+OP|GestorToken|-|duracion|Duration|||0
+CLASE|seguridad|TokenEmitido|record|C
+ATR|TokenEmitido|+|token|String|0|
+ATR|TokenEmitido|+|expiraEn|Instant|0|
+CLASE|seguridad|ManejadorAutenticacion|Provider|C
+ATR|ManejadorAutenticacion|+|PROPIEDAD_SESION|String|1|
+ATR|ManejadorAutenticacion|-|PREFIJO|String|1|
+ATR|ManejadorAutenticacion|-|gestorToken|GestorToken|0|
+OP|ManejadorAutenticacion|+|filter|void|ContainerRequestContext contexto||0
+OP|ManejadorAutenticacion|+|leerToken|String|String cabecera||1
+CLASE|seguridad|Protegido|annotation|I
+CLASE|seguridad|ServicioAutorizacion|ApplicationScoped|C
+ATR|ServicioAutorizacion|-|cuentaDao|CuentaDao|0|
+OP|ServicioAutorizacion|+|ServicioAutorizacion|||Constructor|0
+OP|ServicioAutorizacion|+|ServicioAutorizacion||CuentaDao cuentaDao|Constructor|0
+OP|ServicioAutorizacion|+|exigir|void|Sesion sesion;Rol... permitidos||0
+OP|ServicioAutorizacion|+|exigirCuentaPropia|void|Connection cn;Sesion sesion;String cuenta||0
+CLASE|seguridad|Sesion|record|C
+ATR|Sesion|+|codigoEmpleado|String|0|
+ATR|Sesion|+|usuario|String|0|
+ATR|Sesion|+|nombre|String|0|
+ATR|Sesion|+|codigoSucursal|String|0|
+ATR|Sesion|+|sucursal|String|0|
+ATR|Sesion|+|logId|int|0|
+ATR|Sesion|+|rol|Rol|0|
+ATR|Sesion|+|codigoCliente|String|0|
+ATR|Sesion|+|EMPLEADO_INTERNET|String|1|
+OP|Sesion|+|esCajero|boolean|||0
+OP|Sesion|+|esCliente|boolean|||0
+CLASE|seguridad|UtilHash||C
+OP|UtilHash|-|UtilHash|||Constructor|0
+OP|UtilHash|+|sha256|String|String texto||1
+CLASE|servicios|ExcepcionServicio||C
+ATR|ExcepcionServicio|-|codigoError|CodigoError|0|
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError codigoError|Constructor|0
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError codigoError;Throwable causa|Constructor|0
+OP|ExcepcionServicio|+|getCodigoError|CodigoError|||0
+OP|ExcepcionServicio|+|getFaultInfo|ErrorServicio|||0
+CLASE|servicios|ErrorServicio||C
+ATR|ErrorServicio|+|estado|String|0|
+ATR|ErrorServicio|+|codigo|String|0|
+ATR|ErrorServicio|+|mensaje|String|0|
+OP|ErrorServicio|+|ErrorServicio|||Constructor|0
+OP|ErrorServicio|+|ErrorServicio||String codigo;String mensaje|Constructor|0
+CLASE|servicios|ServicioAgencia|ApplicationScoped|C
+ATR|ServicioAgencia|-|agenciaDao|AgenciaDao|0|
+ATR|ServicioAgencia|-|rutas|ProveedorRutas|0|
+ATR|ServicioAgencia|-|autorizacion|ServicioAutorizacion|0|
+OP|ServicioAgencia|+|ServicioAgencia|||Constructor|0
+OP|ServicioAgencia|+|ServicioAgencia||ProveedorRutas rutas|Constructor|0
+OP|ServicioAgencia|+|listarAgencias|List<Agencia>|Sesion sesion||0
+OP|ServicioAgencia|+|calcularRuta|Ruta|Sesion sesion;String codigoAgencia;BigDecimal latitud;BigDecimal longitud||0
+OP|ServicioAgencia|+|problemaDeCoordenadas|String|BigDecimal latitud;BigDecimal longitud||1
+CLASE|servicios|ServicioAutenticacion|ApplicationScoped|C
+ATR|ServicioAutenticacion|+|MAX_FALLOS|int|1|
+ATR|ServicioAutenticacion|+|BLOQUEO|Duration|1|
+ATR|ServicioAutenticacion|-|HASH_FICTICIO|String|1|
+ATR|ServicioAutenticacion|-|INTENTOS|Map<String,Intentos>|1|
+ATR|ServicioAutenticacion|-|usuarioDao|UsuarioDao|0|
+ATR|ServicioAutenticacion|-|usuarioClienteDao|UsuarioClienteDao|0|
+ATR|ServicioAutenticacion|-|logSesionDao|LogSesionDao|0|
+ATR|ServicioAutenticacion|-|gestorToken|GestorToken|0|
+ATR|ServicioAutenticacion|-|reloj|Clock|0|
+OP|ServicioAutenticacion|+|iniciarSesion|SesionIniciada|String tipo;String usuario;String clave;String ip;String equipo||0
+OP|ServicioAutenticacion|-|sesionCajero|Sesion|Connection cn;String usuario;String clave;String ip;String equipo||0
+OP|ServicioAutenticacion|-|sesionCliente|Sesion|Connection cn;String usuario;String clave||0
+OP|ServicioAutenticacion|-|verificar|boolean|String clave;String hash||1
+OP|ServicioAutenticacion|-|registrarFallo|void|String usuario;Instant ahora||1
+OP|ServicioAutenticacion|+|cerrarSesion|void|String token||0
+CLASE|servicios|SesionIniciada|record|C
+ATR|SesionIniciada|+|token|TokenEmitido|0|
+ATR|SesionIniciada|+|sesion|Sesion|0|
+CLASE|servicios|ServicioComercio|ApplicationScoped|C
+ATR|ServicioComercio|-|comercioDao|ComercioDao|0|
+ATR|ServicioComercio|-|generador|GeneradorQR|0|
+ATR|ServicioComercio|-|autorizacion|ServicioAutorizacion|0|
+OP|ServicioComercio|+|listarEstablecimientos|List<EstablecimientoConQR>|Sesion sesion||0
+OP|ServicioComercio|+|generarQR|CodigoQR|Sesion sesion;Long idEstablecimiento||0
+OP|ServicioComercio|+|cambiarEstadoQR|CodigoQR|Sesion sesion;Long idQr;String estado||0
+OP|ServicioComercio|+|obtenerImagenQR|String|Sesion sesion;Long idQr||0
+CLASE|servicios|EstablecimientoConQR|record|C
+ATR|EstablecimientoConQR|+|establecimiento|Establecimiento|0|
+ATR|EstablecimientoConQR|+|codigos|List<CodigoQR>|0|
+CLASE|servicios|ServicioConversion|ApplicationScoped|C
+ATR|ServicioConversion|+|VIGENCIA_CACHE|Duration|1|
+ATR|ServicioConversion|-|FECHA|DateTimeFormatter|1|
+ATR|ServicioConversion|-|CACHE|Map<String,EnCache>|1|
+ATR|ServicioConversion|-|proveedor|ExchangeRateProvider|0|
+ATR|ServicioConversion|-|cuentaDao|CuentaDao|0|
+ATR|ServicioConversion|-|autorizacion|ServicioAutorizacion|0|
+ATR|ServicioConversion|-|reloj|Clock|0|
+OP|ServicioConversion|+|ServicioConversion|||Constructor|0
+OP|ServicioConversion|+|ServicioConversion||ExchangeRateProvider proveedor;Clock reloj|Constructor|0
+OP|ServicioConversion|+|convertir|ResultadoConversion|Sesion sesion;BigDecimal importe;String monedaOrigen;String monedaDestino||0
+OP|ServicioConversion|+|convertirSaldos|SaldosConvertidos|Sesion sesion;String monedaDestino||0
+OP|ServicioConversion|-|tasa|Tasa|String origen;String destino||0
+OP|ServicioConversion|-|moneda|String|String codigo||1
+OP|ServicioConversion|-|redondear|BigDecimal|BigDecimal valor||1
+OP|ServicioConversion|+|limpiarCache|void|||1
+CLASE|servicios|ResultadoConversion|record|C
+ATR|ResultadoConversion|+|importe|BigDecimal|0|
+ATR|ResultadoConversion|+|origen|String|0|
+ATR|ResultadoConversion|+|destino|String|0|
+ATR|ResultadoConversion|+|tasa|BigDecimal|0|
+ATR|ResultadoConversion|+|fechaTasa|LocalDate|0|
+ATR|ResultadoConversion|+|importeConvertido|BigDecimal|0|
+ATR|ResultadoConversion|+|proveedor|String|0|
+ATR|ResultadoConversion|+|desdeCache|boolean|0|
+ATR|ResultadoConversion|+|advertencia|String|0|
+CLASE|servicios|SaldoConvertido|record|C
+ATR|SaldoConvertido|+|cuenta|String|0|
+ATR|SaldoConvertido|+|moneda|String|0|
+ATR|SaldoConvertido|+|saldo|BigDecimal|0|
+ATR|SaldoConvertido|+|monedaDestino|String|0|
+ATR|SaldoConvertido|+|saldoConvertido|BigDecimal|0|
+ATR|SaldoConvertido|+|tasa|BigDecimal|0|
+CLASE|servicios|SaldosConvertidos|record|C
+ATR|SaldosConvertidos|+|monedaDestino|String|0|
+ATR|SaldosConvertidos|+|saldos|List<SaldoConvertido>|0|
+ATR|SaldosConvertidos|+|total|BigDecimal|0|
+ATR|SaldosConvertidos|+|advertencia|String|0|
+CLASE|servicios|ServicioCuenta|ApplicationScoped|C
+ATR|ServicioCuenta|-|validacion|ServicioValidacion|0|
+ATR|ServicioCuenta|-|cuentaDao|CuentaDao|0|
+ATR|ServicioCuenta|-|movimientoDao|MovimientoDao|0|
+ATR|ServicioCuenta|-|autorizacion|ServicioAutorizacion|0|
+OP|ServicioCuenta|+|consultarCuenta|Cuenta|Sesion sesion;String cuenta||0
+OP|ServicioCuenta|+|consultarMovimientos|List<Movimiento>|Sesion sesion;String cuenta||0
+OP|ServicioCuenta|+|listarMisCuentas|MisCuentas|Sesion sesion||0
+OP|ServicioCuenta|-|buscar|Cuenta|Connection cn;String codigo||0
+CLASE|servicios|MisCuentas|record|C
+ATR|MisCuentas|+|cuentas|List<Cuenta>|0|
+ATR|MisCuentas|+|totales|Map<String,BigDecimal>|0|
+CLASE|servicios|ServicioPagoQR|ApplicationScoped|C
+ATR|ServicioPagoQR|-|UUID|Pattern|1|
+ATR|ServicioPagoQR|-|DIA|DateTimeFormatter|1|
+ATR|ServicioPagoQR|-|LETRAS|String|1|
+ATR|ServicioPagoQR|-|ALEATORIO|SecureRandom|1|
+ATR|ServicioPagoQR|-|pagoDao|PagoDao|0|
+ATR|ServicioPagoQR|-|comercioDao|ComercioDao|0|
+ATR|ServicioPagoQR|-|cuentaDao|CuentaDao|0|
+ATR|ServicioPagoQR|-|movimientoDao|MovimientoDao|0|
+ATR|ServicioPagoQR|-|validacion|ServicioValidacion|0|
+ATR|ServicioPagoQR|-|autorizacion|ServicioAutorizacion|0|
+ATR|ServicioPagoQR|-|puntoDeFalla|Runnable|0|
+OP|ServicioPagoQR|+|ServicioPagoQR|||Constructor|0
+OP|ServicioPagoQR|+|ServicioPagoQR||Runnable puntoDeFalla|Constructor|0
+OP|ServicioPagoQR|+|validarQR|ComercioValidado|Sesion sesion;String contenido||0
+OP|ServicioPagoQR|+|pagarQR|Pago|Sesion sesion;String contenido;String cuentaOrigen;BigDecimal importe;String claveIdempotencia||0
+OP|ServicioPagoQR|+|consultarComprobante|Pago|Sesion sesion;String referencia||0
+OP|ServicioPagoQR|+|historialPagos|List<Pago>|Sesion sesion||0
+OP|ServicioPagoQR|+|cobrosRecibidos|ResumenCobros|Sesion sesion||0
+OP|ServicioPagoQR|-|comercioDe|ComercioValidado|Connection cn;String token||0
+OP|ServicioPagoQR|-|bloquear|Cuenta|Connection cn;String codigo||0
+OP|ServicioPagoQR|-|delMismoCliente|Pago|Pago pago;Sesion sesion||1
+OP|ServicioPagoQR|-|nuevaReferencia|String|Connection cn||0
+OP|ServicioPagoQR|*|token|String|String contenido||1
+CLASE|servicios|ComercioValidado|record|C
+ATR|ComercioValidado|+|qr|CodigoQR|0|
+ATR|ComercioValidado|+|establecimiento|Establecimiento|0|
+CLASE|servicios|TotalComercio|record|C
+ATR|TotalComercio|+|establecimiento|Establecimiento|0|
+ATR|TotalComercio|+|cantidad|int|0|
+ATR|TotalComercio|+|total|BigDecimal|0|
+CLASE|servicios|ResumenCobros|record|C
+ATR|ResumenCobros|+|establecimientos|List<TotalComercio>|0|
+ATR|ResumenCobros|+|pagos|List<Pago>|0|
+ATR|ResumenCobros|+|cantidad|int|0|
+ATR|ResumenCobros|+|total|BigDecimal|0|
+CLASE|servicios|ServicioTransaccion|ApplicationScoped|C
+ATR|ServicioTransaccion|-|validacion|ServicioValidacion|0|
+ATR|ServicioTransaccion|-|cuentaDao|CuentaDao|0|
+ATR|ServicioTransaccion|-|movimientoDao|MovimientoDao|0|
+ATR|ServicioTransaccion|-|autorizacion|ServicioAutorizacion|0|
+OP|ServicioTransaccion|+|depositar|ResultadoTransaccion|Sesion sesion;String cuenta;BigDecimal importe||0
+OP|ServicioTransaccion|+|retirar|ResultadoTransaccion|Sesion sesion;String cuenta;BigDecimal importe||0
+OP|ServicioTransaccion|+|transferir|ResultadoTransaccion|Sesion sesion;String cuentaOrigen;String cuentaDestino;BigDecimal importe||0
+OP|ServicioTransaccion|-|enTransaccion|T|OperacionTransaccional<T> operacion||0
+OP|ServicioTransaccion|-|bloquear|Cuenta|Connection cn;String codigo||0
+OP|ServicioTransaccion|-|bloquearActiva|Cuenta|Connection cn;String codigo||0
+OP|ServicioTransaccion|-|exigirActiva|void|Cuenta cuenta||1
+OP|ServicioTransaccion|-|restar|BigDecimal|BigDecimal saldo;BigDecimal importe||1
+OP|ServicioTransaccion|-|registrar|int|Connection cn;Cuenta cuenta;BigDecimal nuevoSaldo;Sesion sesion;TipoMovimiento tipo;BigDecimal importe;String referencia||0
+CLASE|servicios|ResultadoTransaccion|record|C
+ATR|ResultadoTransaccion|+|nuevoSaldo|BigDecimal|0|
+ATR|ResultadoTransaccion|+|numeroMovimiento|int|0|
+ATR|ResultadoTransaccion|+|numeroMovimientoDestino|Integer|0|
+CLASE|servicios|ServicioValidacion|ApplicationScoped|C
+ATR|ServicioValidacion|-|FORMATO_CUENTA|Pattern|1|
+ATR|ServicioValidacion|+|MAXIMO|BigDecimal|1|
+OP|ServicioValidacion|+|validarCuenta|String|String cuenta||0
+OP|ServicioValidacion|+|validarImporte|void|BigDecimal importe||0
+OP|ServicioValidacion|+|validarMaximo|void|BigDecimal valor||0
+CLASE|servicios|Transacciones||C
+OP|Transacciones|-|Transacciones|||Constructor|0
+OP|Transacciones|+|enTransaccion|T|Trabajo<T> trabajo||1
+OP|Transacciones|+|consultar|T|Consulta<T> consulta||1
+OP|Transacciones|-|revertir|void|Connection cn||1
+CLASE|servicios|Trabajo||I
+OP|Trabajo|+|ejecutar|T|Connection cn||0
+CLASE|servicios|Consulta||I
+OP|Consulta|+|ejecutar|T|Connection cn||0
+CLASE|vista|AgenciaDto||C
+ATR|AgenciaDto|+|codigo|String|0|
+ATR|AgenciaDto|+|nombre|String|0|
+ATR|AgenciaDto|+|direccion|String|0|
+ATR|AgenciaDto|+|ciudad|String|0|
+ATR|AgenciaDto|+|telefono|String|0|
+ATR|AgenciaDto|+|correo|String|0|
+ATR|AgenciaDto|+|latitud|BigDecimal|0|
+ATR|AgenciaDto|+|longitud|BigDecimal|0|
+ATR|AgenciaDto|+|horario|String|0|
+ATR|AgenciaDto|+|servicios|String|0|
+CLASE|vista|AlternativaDto||C
+ATR|AlternativaDto|+|distanciaMetros|double|0|
+ATR|AlternativaDto|+|duracionSegundos|double|0|
+ATR|AlternativaDto|+|puntos|List<PuntoDto>|0|
+ATR|AlternativaDto|+|pasos|List<PasoDto>|0|
+CLASE|vista|CodigoQRDto||C
+ATR|CodigoQRDto|+|id|long|0|
+ATR|CodigoQRDto|+|idEstablecimiento|long|0|
+ATR|CodigoQRDto|+|token|String|0|
+ATR|CodigoQRDto|+|contenido|String|0|
+ATR|CodigoQRDto|+|estado|String|0|
+ATR|CodigoQRDto|+|fechaCreacion|String|0|
+ATR|CodigoQRDto|+|fechaExpiracion|String|0|
+ATR|CodigoQRDto|+|expirado|boolean|0|
+CLASE|vista|ConversionDto||C
+ATR|ConversionDto|+|importe|BigDecimal|0|
+ATR|ConversionDto|+|monedaOrigen|String|0|
+ATR|ConversionDto|+|monedaDestino|String|0|
+ATR|ConversionDto|+|tasa|BigDecimal|0|
+ATR|ConversionDto|+|fechaTasa|String|0|
+ATR|ConversionDto|+|importeConvertido|BigDecimal|0|
+ATR|ConversionDto|+|proveedor|String|0|
+ATR|ConversionDto|+|desdeCache|Boolean|0|
+ATR|ConversionDto|+|advertencia|String|0|
+CLASE|vista|CredencialesDto||C
+ATR|CredencialesDto|+|tipo|String|0|
+ATR|CredencialesDto|+|usuario|String|0|
+ATR|CredencialesDto|+|clave|String|0|
+ATR|CredencialesDto|+|equipo|String|0|
+CLASE|vista|CuentaDto||C
+ATR|CuentaDto|+|codigo|String|0|
+ATR|CuentaDto|+|titular|String|0|
+ATR|CuentaDto|+|moneda|String|0|
+ATR|CuentaDto|+|saldo|BigDecimal|0|
+ATR|CuentaDto|+|estado|String|0|
+ATR|CuentaDto|+|sucursal|String|0|
+ATR|CuentaDto|+|fechaCreacion|String|0|
+OP|CuentaDto|+|CuentaDto|||Constructor|0
+OP|CuentaDto|+|CuentaDto||String codigo;String titular;String moneda;BigDecimal saldo;String estado;String sucursal;String fechaCreacion|Constructor|0
+CLASE|vista|EstablecimientoDto||C
+ATR|EstablecimientoDto|+|id|long|0|
+ATR|EstablecimientoDto|+|nombre|String|0|
+ATR|EstablecimientoDto|+|ruc|String|0|
+ATR|EstablecimientoDto|+|direccion|String|0|
+ATR|EstablecimientoDto|+|telefono|String|0|
+ATR|EstablecimientoDto|+|correo|String|0|
+ATR|EstablecimientoDto|+|cuentaReceptora|String|0|
+ATR|EstablecimientoDto|+|moneda|String|0|
+ATR|EstablecimientoDto|+|estado|String|0|
+ATR|EstablecimientoDto|+|codigos|List<CodigoQRDto>|0|
+ATR|EstablecimientoDto|+|cobros|Integer|0|
+ATR|EstablecimientoDto|+|totalCobrado|BigDecimal|0|
+CLASE|vista|MovimientoDto||C
+ATR|MovimientoDto|+|numero|Integer|0|
+ATR|MovimientoDto|+|fecha|String|0|
+ATR|MovimientoDto|+|tipo|String|0|
+ATR|MovimientoDto|+|accion|String|0|
+ATR|MovimientoDto|+|importe|BigDecimal|0|
+ATR|MovimientoDto|+|cuentaReferencia|String|0|
+OP|MovimientoDto|+|MovimientoDto|||Constructor|0
+OP|MovimientoDto|+|MovimientoDto||Integer numero;String fecha;String tipo;String accion;BigDecimal importe;String cuentaReferencia|Constructor|0
+CLASE|vista|PagoDto||C
+ATR|PagoDto|+|referencia|String|0|
+ATR|PagoDto|+|fechaPago|String|0|
+ATR|PagoDto|+|codigoCliente|String|0|
+ATR|PagoDto|+|cliente|String|0|
+ATR|PagoDto|+|cuentaOrigen|String|0|
+ATR|PagoDto|+|idEstablecimiento|long|0|
+ATR|PagoDto|+|nombreEstablecimiento|String|0|
+ATR|PagoDto|+|cuentaDestino|String|0|
+ATR|PagoDto|+|token|String|0|
+ATR|PagoDto|+|importe|BigDecimal|0|
+ATR|PagoDto|+|moneda|String|0|
+ATR|PagoDto|+|estado|String|0|
+ATR|PagoDto|+|movDebito|Integer|0|
+ATR|PagoDto|+|movCredito|Integer|0|
+CLASE|vista|PasoDto||C
+ATR|PasoDto|+|instruccion|String|0|
+ATR|PasoDto|+|distanciaMetros|double|0|
+CLASE|vista|PuntoDto||C
+ATR|PuntoDto|+|latitud|double|0|
+ATR|PuntoDto|+|longitud|double|0|
+CLASE|vista|RespuestaDto||C
+ATR|RespuestaDto|+|estado|String|0|
+ATR|RespuestaDto|+|codigo|String|0|
+ATR|RespuestaDto|+|mensaje|String|0|
+ATR|RespuestaDto|+|token|String|0|
+ATR|RespuestaDto|+|expiraEn|String|0|
+ATR|RespuestaDto|+|rol|String|0|
+ATR|RespuestaDto|+|codigoCliente|String|0|
+ATR|RespuestaDto|+|codigoEmpleado|String|0|
+ATR|RespuestaDto|+|nombreEmpleado|String|0|
+ATR|RespuestaDto|+|codigoSucursal|String|0|
+ATR|RespuestaDto|+|sucursal|String|0|
+ATR|RespuestaDto|+|cuenta|CuentaDto|0|
+ATR|RespuestaDto|+|movimientos|List<MovimientoDto>|0|
+ATR|RespuestaDto|+|nuevoSaldo|BigDecimal|0|
+ATR|RespuestaDto|+|numeroMovimiento|Integer|0|
+ATR|RespuestaDto|+|numeroMovimientoDestino|Integer|0|
+ATR|RespuestaDto|+|cuentas|List<CuentaDto>|0|
+ATR|RespuestaDto|+|totales|List<TotalMonedaDto>|0|
+ATR|RespuestaDto|+|conversion|ConversionDto|0|
+ATR|RespuestaDto|+|saldosConvertidos|List<SaldoConvertidoDto>|0|
+ATR|RespuestaDto|+|totalConvertido|BigDecimal|0|
+ATR|RespuestaDto|+|advertencia|String|0|
+ATR|RespuestaDto|+|agencias|List<AgenciaDto>|0|
+ATR|RespuestaDto|+|ruta|RutaDto|0|
+ATR|RespuestaDto|+|establecimientos|List<EstablecimientoDto>|0|
+ATR|RespuestaDto|+|establecimiento|EstablecimientoDto|0|
+ATR|RespuestaDto|+|qr|CodigoQRDto|0|
+ATR|RespuestaDto|+|imagenQR|String|0|
+ATR|RespuestaDto|+|pago|PagoDto|0|
+ATR|RespuestaDto|+|pagos|List<PagoDto>|0|
+ATR|RespuestaDto|+|cobros|ResumenCobrosDto|0|
+CLASE|vista|RespuestaMapeador|ApplicationScoped|C
+ATR|RespuestaMapeador|+|ESTADO_OK|String|1|
+ATR|RespuestaMapeador|+|CODIGO_OK|String|1|
+OP|RespuestaMapeador|+|deSesion|RespuestaDto|SesionIniciada iniciada||0
+OP|RespuestaMapeador|+|deCierreSesion|RespuestaDto|||0
+OP|RespuestaMapeador|+|deCuenta|RespuestaDto|Cuenta cuenta||0
+OP|RespuestaMapeador|+|deMovimientos|RespuestaDto|List<Movimiento> movimientos||0
+OP|RespuestaMapeador|+|deMisCuentas|RespuestaDto|MisCuentas misCuentas||0
+OP|RespuestaMapeador|+|deDeposito|RespuestaDto|ResultadoTransaccion resultado||0
+OP|RespuestaMapeador|+|deRetiro|RespuestaDto|ResultadoTransaccion resultado||0
+OP|RespuestaMapeador|+|deTransferencia|RespuestaDto|ResultadoTransaccion resultado||0
+OP|RespuestaMapeador|+|deConversion|RespuestaDto|ResultadoConversion r||0
+OP|RespuestaMapeador|+|deSaldosConvertidos|RespuestaDto|SaldosConvertidos s||0
+OP|RespuestaMapeador|+|deAgencias|RespuestaDto|List<Agencia> agencias||0
+OP|RespuestaMapeador|+|deRuta|RespuestaDto|Ruta ruta||0
+OP|RespuestaMapeador|+|deEstablecimientos|RespuestaDto|List<EstablecimientoConQR> lista||0
+OP|RespuestaMapeador|+|deQR|RespuestaDto|CodigoQR qr;String mensaje||0
+OP|RespuestaMapeador|+|deImagenQR|RespuestaDto|String base64||0
+OP|RespuestaMapeador|+|deQRValidado|RespuestaDto|ComercioValidado validado||0
+OP|RespuestaMapeador|+|dePago|RespuestaDto|Pago pago;String mensaje||0
+OP|RespuestaMapeador|+|deHistorial|RespuestaDto|List<Pago> pagos||0
+OP|RespuestaMapeador|+|deCobros|RespuestaDto|ResumenCobros resumen||0
+OP|RespuestaMapeador|-|deTransaccion|RespuestaDto|String mensaje;ResultadoTransaccion resultado||0
+OP|RespuestaMapeador|-|cuentaDto|CuentaDto|Cuenta cuenta||1
+OP|RespuestaMapeador|-|agenciaDto|AgenciaDto|Agencia a||1
+OP|RespuestaMapeador|-|establecimientoDto|EstablecimientoDto|Establecimiento e||1
+OP|RespuestaMapeador|-|qrDto|CodigoQRDto|CodigoQR qr||1
+OP|RespuestaMapeador|-|pagoDto|PagoDto|Pago p||1
+OP|RespuestaMapeador|-|iso|String|LocalDateTime fecha||1
+OP|RespuestaMapeador|-|exito|RespuestaDto|String mensaje||0
+CLASE|vista|ResumenCobrosDto||C
+ATR|ResumenCobrosDto|+|cantidad|int|0|
+ATR|ResumenCobrosDto|+|total|BigDecimal|0|
+ATR|ResumenCobrosDto|+|establecimientos|List<EstablecimientoDto>|0|
+ATR|ResumenCobrosDto|+|pagos|List<PagoDto>|0|
+CLASE|vista|RutaDto||C
+ATR|RutaDto|+|agencia|AgenciaDto|0|
+ATR|RutaDto|+|latitudOrigen|BigDecimal|0|
+ATR|RutaDto|+|longitudOrigen|BigDecimal|0|
+ATR|RutaDto|+|proveedor|String|0|
+ATR|RutaDto|+|indiceMasRapida|int|0|
+ATR|RutaDto|+|indiceMasCorta|int|0|
+ATR|RutaDto|+|alternativas|List<AlternativaDto>|0|
+CLASE|vista|SaldoConvertidoDto||C
+ATR|SaldoConvertidoDto|+|cuenta|String|0|
+ATR|SaldoConvertidoDto|+|moneda|String|0|
+ATR|SaldoConvertidoDto|+|saldo|BigDecimal|0|
+ATR|SaldoConvertidoDto|+|monedaDestino|String|0|
+ATR|SaldoConvertidoDto|+|saldoConvertido|BigDecimal|0|
+ATR|SaldoConvertidoDto|+|tasa|BigDecimal|0|
+CLASE|vista|SolicitudEstadoQRDto||C
+ATR|SolicitudEstadoQRDto|+|estado|String|0|
+CLASE|vista|SolicitudPagoQRDto||C
+ATR|SolicitudPagoQRDto|+|tokenQR|String|0|
+ATR|SolicitudPagoQRDto|+|cuentaOrigen|String|0|
+ATR|SolicitudPagoQRDto|+|importe|BigDecimal|0|
+ATR|SolicitudPagoQRDto|+|claveIdempotencia|String|0|
+CLASE|vista|SolicitudTransaccionDto||C
+ATR|SolicitudTransaccionDto|+|cuenta|String|0|
+ATR|SolicitudTransaccionDto|+|importe|BigDecimal|0|
+CLASE|vista|SolicitudTransferenciaDto||C
+ATR|SolicitudTransferenciaDto|+|cuentaOrigen|String|0|
+ATR|SolicitudTransferenciaDto|+|cuentaDestino|String|0|
+ATR|SolicitudTransferenciaDto|+|importe|BigDecimal|0|
+CLASE|vista|SolicitudValidarQRDto||C
+ATR|SolicitudValidarQRDto|+|contenido|String|0|
+CLASE|vista|TotalMonedaDto||C
+ATR|TotalMonedaDto|+|moneda|String|0|
+ATR|TotalMonedaDto|+|total|BigDecimal|0|
+REAL|FrankfurterClient|ExchangeRateProvider
+REAL|OsrmClient|ProveedorRutas
+ASOC|AgenciaRecurso|ServicioAgencia|servicioAgencia|1
+ASOC|AgenciaRecurso|RespuestaMapeador|mapeador|1
+ASOC|AutenticacionRecurso|ServicioAutenticacion|servicioAutenticacion|1
+ASOC|AutenticacionRecurso|RespuestaMapeador|mapeador|1
+ASOC|ComercioRecurso|ServicioComercio|servicioComercio|1
+ASOC|ComercioRecurso|ServicioPagoQR|servicioPagoQR|1
+ASOC|ComercioRecurso|RespuestaMapeador|mapeador|1
+ASOC|ConversionRecurso|ServicioConversion|servicioConversion|1
+ASOC|ConversionRecurso|RespuestaMapeador|mapeador|1
+ASOC|CuentaRecurso|ServicioCuenta|servicioCuenta|1
+ASOC|CuentaRecurso|RespuestaMapeador|mapeador|1
+ASOC|PagoRecurso|ServicioPagoQR|servicioPagoQR|1
+ASOC|PagoRecurso|RespuestaMapeador|mapeador|1
+ASOC|TransaccionRecurso|ServicioTransaccion|servicioTransaccion|1
+ASOC|TransaccionRecurso|RespuestaMapeador|mapeador|1
+ASOC|Ruta|Agencia|agencia|1
+ASOC|Ruta|Alternativa|alternativas|0..*
+ASOC|Alternativa|Punto|puntos|0..*
+ASOC|Alternativa|Paso|pasos|0..*
+ASOC|GestorToken|LogSesionDao|logSesionDao|1
+ASOC|ManejadorAutenticacion|GestorToken|gestorToken|1
+ASOC|ServicioAutorizacion|CuentaDao|cuentaDao|1
+ASOC|Sesion|Rol|rol|1
+ASOC|ExcepcionServicio|CodigoError|codigoError|1
+ASOC|ServicioAgencia|AgenciaDao|agenciaDao|1
+ASOC|ServicioAgencia|ProveedorRutas|rutas|1
+ASOC|ServicioAgencia|ServicioAutorizacion|autorizacion|1
+ASOC|ServicioAutenticacion|UsuarioDao|usuarioDao|1
+ASOC|ServicioAutenticacion|UsuarioClienteDao|usuarioClienteDao|1
+ASOC|ServicioAutenticacion|LogSesionDao|logSesionDao|1
+ASOC|ServicioAutenticacion|GestorToken|gestorToken|1
+ASOC|SesionIniciada|TokenEmitido|token|1
+ASOC|SesionIniciada|Sesion|sesion|1
+ASOC|ServicioComercio|ComercioDao|comercioDao|1
+ASOC|ServicioComercio|GeneradorQR|generador|1
+ASOC|ServicioComercio|ServicioAutorizacion|autorizacion|1
+ASOC|EstablecimientoConQR|Establecimiento|establecimiento|1
+ASOC|EstablecimientoConQR|CodigoQR|codigos|0..*
+ASOC|ServicioConversion|ExchangeRateProvider|proveedor|1
+ASOC|ServicioConversion|CuentaDao|cuentaDao|1
+ASOC|ServicioConversion|ServicioAutorizacion|autorizacion|1
+ASOC|SaldosConvertidos|SaldoConvertido|saldos|0..*
+ASOC|ServicioCuenta|ServicioValidacion|validacion|1
+ASOC|ServicioCuenta|CuentaDao|cuentaDao|1
+ASOC|ServicioCuenta|MovimientoDao|movimientoDao|1
+ASOC|ServicioCuenta|ServicioAutorizacion|autorizacion|1
+ASOC|MisCuentas|Cuenta|cuentas|0..*
+ASOC|ServicioPagoQR|PagoDao|pagoDao|1
+ASOC|ServicioPagoQR|ComercioDao|comercioDao|1
+ASOC|ServicioPagoQR|CuentaDao|cuentaDao|1
+ASOC|ServicioPagoQR|MovimientoDao|movimientoDao|1
+ASOC|ServicioPagoQR|ServicioValidacion|validacion|1
+ASOC|ServicioPagoQR|ServicioAutorizacion|autorizacion|1
+ASOC|ComercioValidado|CodigoQR|qr|1
+ASOC|ComercioValidado|Establecimiento|establecimiento|1
+ASOC|TotalComercio|Establecimiento|establecimiento|1
+ASOC|ResumenCobros|TotalComercio|establecimientos|0..*
+ASOC|ResumenCobros|Pago|pagos|0..*
+ASOC|ServicioTransaccion|ServicioValidacion|validacion|1
+ASOC|ServicioTransaccion|CuentaDao|cuentaDao|1
+ASOC|ServicioTransaccion|MovimientoDao|movimientoDao|1
+ASOC|ServicioTransaccion|ServicioAutorizacion|autorizacion|1
+ASOC|AlternativaDto|PuntoDto|puntos|0..*
+ASOC|AlternativaDto|PasoDto|pasos|0..*
+ASOC|EstablecimientoDto|CodigoQRDto|codigos|0..*
+ASOC|RespuestaDto|CuentaDto|cuenta|1
+ASOC|RespuestaDto|MovimientoDto|movimientos|0..*
+ASOC|RespuestaDto|CuentaDto|cuentas|0..*
+ASOC|RespuestaDto|TotalMonedaDto|totales|0..*
+ASOC|RespuestaDto|ConversionDto|conversion|1
+ASOC|RespuestaDto|SaldoConvertidoDto|saldosConvertidos|0..*
+ASOC|RespuestaDto|AgenciaDto|agencias|0..*
+ASOC|RespuestaDto|RutaDto|ruta|1
+ASOC|RespuestaDto|EstablecimientoDto|establecimientos|0..*
+ASOC|RespuestaDto|EstablecimientoDto|establecimiento|1
+ASOC|RespuestaDto|CodigoQRDto|qr|1
+ASOC|RespuestaDto|PagoDto|pago|1
+ASOC|RespuestaDto|PagoDto|pagos|0..*
+ASOC|RespuestaDto|ResumenCobrosDto|cobros|1
+ASOC|ResumenCobrosDto|EstablecimientoDto|establecimientos|0..*
+ASOC|ResumenCobrosDto|PagoDto|pagos|0..*
+ASOC|RutaDto|AgenciaDto|agencia|1
+ASOC|RutaDto|AlternativaDto|alternativas|0..*
+DEP|AgenciaRecurso|Parametros|use
+DEP|AgenciaRecurso|Protegido|Protegido
+DEP|AutenticacionRecurso|CredencialesDto|create
+DEP|AutenticacionRecurso|ManejadorAutenticacion|use
+DEP|ComercioRecurso|Parametros|use
+DEP|ComercioRecurso|Protegido|Protegido
+DEP|ConversionRecurso|Parametros|use
+DEP|ConversionRecurso|Protegido|Protegido
+DEP|CuentaRecurso|Parametros|use
+DEP|CuentaRecurso|Protegido|Protegido
+DEP|MapeadorExcepciones|ExcepcionServicio|create
+DEP|MapeadorExcepciones|ErrorServicio|create
+DEP|PagoRecurso|SolicitudPagoQRDto|create
+DEP|PagoRecurso|Parametros|use
+DEP|PagoRecurso|Protegido|Protegido
+DEP|Parametros|ExcepcionServicio|throw
+DEP|TransaccionRecurso|SolicitudTransaccionDto|create
+DEP|TransaccionRecurso|SolicitudTransferenciaDto|create
+DEP|TransaccionRecurso|Parametros|use
+DEP|TransaccionRecurso|Protegido|Protegido
+DEP|AgenciaDao|Agencia|create
+DEP|CierreAplicacion|ConexionBD|use
+DEP|ComercioDao|Establecimiento|create
+DEP|ComercioDao|CodigoQR|create
+DEP|ComercioDao|Cuenta|use
+DEP|ConexionBD|ExcepcionServicio|throw
+DEP|CuentaDao|Cuenta|create
+DEP|MovimientoDao|Movimiento|create
+DEP|PagoDao|Pago|create
+DEP|UsuarioClienteDao|UsuarioCliente|create
+DEP|UsuarioDao|Empleado|create
+DEP|FrankfurterClient|ExcepcionServicio|throw
+DEP|FrankfurterClient|TasaCambio|create
+DEP|OsrmClient|ExcepcionServicio|throw
+DEP|OsrmClient|Ruta|use
+DEP|CodigoQR|Estado|use
+DEP|Establecimiento|Estado|use
+DEP|GestorToken|TokenEmitido|create
+DEP|GestorToken|ExcepcionServicio|throw
+DEP|GestorToken|ConexionBD|use
+DEP|ManejadorAutenticacion|MapeadorExcepciones|use
+DEP|ManejadorAutenticacion|Protegido|Protegido
+DEP|ServicioAutorizacion|ExcepcionServicio|throw
+DEP|ExcepcionServicio|ErrorServicio|create
+DEP|ServicioAgencia|OsrmClient|create
+DEP|ServicioAgencia|ExcepcionServicio|throw
+DEP|ServicioAgencia|Ruta|create
+DEP|ServicioAgencia|Transacciones|use
+DEP|ServicioAutenticacion|ExcepcionServicio|throw
+DEP|ServicioAutenticacion|SesionIniciada|create
+DEP|ServicioAutenticacion|Sesion|create
+DEP|ServicioAutenticacion|ConexionBD|use
+DEP|ServicioAutenticacion|Estado|use
+DEP|ServicioAutenticacion|Rol|use
+DEP|ServicioAutenticacion|UtilHash|use
+DEP|ServicioComercio|EstablecimientoConQR|create
+DEP|ServicioComercio|ExcepcionServicio|throw
+DEP|ServicioComercio|Transacciones|use
+DEP|ServicioConversion|FrankfurterClient|create
+DEP|ServicioConversion|ExcepcionServicio|throw
+DEP|ServicioConversion|ResultadoConversion|create
+DEP|ServicioConversion|SaldoConvertido|create
+DEP|ServicioConversion|SaldosConvertidos|create
+DEP|ServicioConversion|Estado|use
+DEP|ServicioConversion|Transacciones|use
+DEP|ServicioCuenta|MisCuentas|create
+DEP|ServicioCuenta|ExcepcionServicio|create
+DEP|ServicioCuenta|Estado|use
+DEP|ServicioCuenta|Transacciones|use
+DEP|ServicioPagoQR|ExcepcionServicio|throw
+DEP|ServicioPagoQR|TotalComercio|create
+DEP|ServicioPagoQR|ResumenCobros|create
+DEP|ServicioPagoQR|ComercioValidado|create
+DEP|ServicioPagoQR|Estado|use
+DEP|ServicioPagoQR|Transacciones|use
+DEP|ServicioTransaccion|ResultadoTransaccion|create
+DEP|ServicioTransaccion|ExcepcionServicio|throw
+DEP|ServicioTransaccion|Estado|use
+DEP|ServicioTransaccion|Transacciones|use
+DEP|ServicioValidacion|ExcepcionServicio|throw
+DEP|Transacciones|ExcepcionServicio|throw
+DEP|Transacciones|ConexionBD|use
+DEP|RespuestaMapeador|MovimientoDto|create
+DEP|RespuestaMapeador|TotalMonedaDto|create
+DEP|RespuestaMapeador|ConversionDto|create
+DEP|RespuestaMapeador|SaldoConvertidoDto|create
+DEP|RespuestaMapeador|RutaDto|create
+DEP|RespuestaMapeador|AlternativaDto|create
+DEP|RespuestaMapeador|PuntoDto|create
+DEP|RespuestaMapeador|PasoDto|create
+DEP|RespuestaMapeador|ResumenCobrosDto|create
+DEP|RespuestaMapeador|CuentaDto|create
+DEP|RespuestaMapeador|AgenciaDto|create
+DEP|RespuestaMapeador|EstablecimientoDto|create
+DEP|RespuestaMapeador|CodigoQRDto|create
+DEP|RespuestaMapeador|PagoDto|create
+DEP|RespuestaMapeador|RespuestaDto|create

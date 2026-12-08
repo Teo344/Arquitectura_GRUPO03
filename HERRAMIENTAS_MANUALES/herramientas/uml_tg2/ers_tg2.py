@@ -552,11 +552,14 @@ def generar(e):
         for el in _construir(pl, b, hardware):
             fin.addprevious(el)
 
-    # diagrama general de casos de uso (si ya está el PNG)
-    png = REVISION[e] / ('CU_General_EurekaBank_%s_Java_Nube.png' % e)
-    for p in body.iter(qn('w:p')):
-        if texto(p).startswith('[Insertar diagrama: CU general'):
-            poner_imagen(doc, p, png, 16, 20)
+    # diagramas (si ya están los PNG de revisión): CU general, arquitectura y MER físico
+    imagenes = [('[Insertar diagrama: CU general', 'CU_General_EurekaBank_%s_Java_Nube' % e, 16, 20),
+                ('[Insertar diagrama: arquitectura', 'Arquitectura_EurekaBank_v2_%s_Java_Nube' % e, 16, 12),
+                ('[Insertar diagrama: MER físico', 'MER_Fisico_EurekaBank_%s_JAVA_Nube' % ('SOAP' if e == 'SOAP' else 'RESTFUL'), 16, 20)]
+    for p in list(body.iter(qn('w:p'))):
+        for prefijo, nombre, ancho, alto in imagenes:
+            if texto(p).startswith(prefijo):
+                poner_imagen(doc, p, REVISION[e] / (nombre + '.png'), ancho, alto)
     # portada, título e índice
     reemplazar_en_parrafos(body, [('SOA CON SOAP EN JAVA CON BDD LOCAL', titulo_cover), ('02/11/2026', FECHA)])
     destino = DESTINO[e]
