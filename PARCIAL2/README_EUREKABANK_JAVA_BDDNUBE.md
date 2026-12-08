@@ -161,12 +161,14 @@ o en **`Authorization: Bearer`**. Todas las respuestas usan `RespuestaDto` (como
 | 13 | `PagoQRWS.cambiarEstadoQR(idQr, estado)` | `PUT /qr/{idQr}/estado` | Cajero |
 | 14 | `PagoQRWS.obtenerImagenQR(idQr)` → base64 | `GET /qr/{idQr}/imagen` → base64 | Cajero |
 | 15 | `PagoQRWS.validarQR(contenido)` | `POST /pagos/validar` | Cliente |
-| 16 | `PagoQRWS.pagarQR(token, cuentaOrigen, importe, claveIdempotencia)` | `POST /pagos` | Cliente |
+| 16 | `PagoQRWS.pagarQR(tokenQR, cuentaOrigen, importe, claveIdempotencia)` | `POST /pagos` | Cliente |
 | 17 | `PagoQRWS.consultarComprobante(referencia)` | `GET /pagos/{referencia}` | Cliente |
 | 18 | `PagoQRWS.historialPagos()` | `GET /pagos` | Cliente |
 | 19 | `PagoQRWS.cobrosRecibidos()` | `GET /cobros` | Ambos |
 
 - El contenido de un QR es `EUREKABANK|PAY|<uuid>`. `validarQR` acepta el texto completo o solo el UUID.
+- En SOAP, el parámetro del QR de `pagarQR` se llama **`tokenQR`** (no `token`) para no chocar con la cabecera
+  `<token>` de la sesión. Acepta el contenido completo del QR o solo el UUID.
 - El **cliente** genera la `claveIdempotencia` (un UUID) al abrir la pantalla de confirmación y la **reutiliza**
   si se reintenta el envío. Si llega un segundo pago con la misma clave, el servidor devuelve **el mismo
   comprobante** y no cobra otra vez.
@@ -191,7 +193,35 @@ SYS-001. Se agregan estos:
 | QR-003 | El comercio no está activo |
 
 Una cuenta ajena se responde con **CTA-001**, igual que una inexistente, para no revelar qué cuentas existen.
-Si las monedas son distintas, la respuesta es MOV-004. Si el saldo no alcanza, MOV-002.
+Si las monedas son distintas, la respuesta es MOV-004. Si el saldo no alcanza, MOV-002. Un comprobante de otro
+cliente también responde CTA-001.
+
+### 4.4 Datos de respuesta (`RespuestaDto`)
+
+Implementado en `TG.2.1…/04. SERVIDOR/WS_EUREKA_NUBE_JAVA_SOAP` (paquete `vista`). Toda respuesta exitosa
+trae `estado=OK`, `codigo=OK-000` y `mensaje`. Además, cada operación llena **solo** sus campos; los demás
+llegan nulos y no aparecen en el XML. Las listas van envueltas: `<cuentas><cuenta>…</cuenta></cuentas>`.
+
+| Operación | Campos de la respuesta |
+|---|---|
+| `iniciarSesion` | `token`, `expiraEn` (ISO), `rol` (`CAJERO` o `CLIENTE`), `codigoCliente` (solo cliente), `codigoEmpleado` (`9999` para el cliente), `nombreEmpleado` (nombre del usuario), `codigoSucursal` y `sucursal` (solo cajero) |
+| `consultarCuenta` | `cuenta {codigo, titular, moneda, saldo, estado, sucursal, fechaCreacion}` |
+| `consultarMovimientos` | `movimientos/movimiento {numero, fecha, tipo, accion, importe, cuentaReferencia}` |
+| `listarMisCuentas` | `cuentas/cuenta {…igual que cuenta…}` y `totales/totalMoneda {moneda (ISO), total}` (solo cuentas activas) |
+| `depositar`, `retirar`, `transferir` | `nuevoSaldo`, `numeroMovimiento`, `numeroMovimientoDestino` (solo transferencia) |
+| `convertir` | `conversion {importe, monedaOrigen, monedaDestino, tasa, fechaTasa, importeConvertido, proveedor, desdeCache, advertencia}` y `advertencia` (si se usó una tasa anterior porque la API no respondió) |
+| `convertirSaldos` | `saldosConvertidos/cuentaConvertida {cuenta, moneda, saldo, monedaDestino, saldoConvertido, tasa}`, `totalConvertido`, `advertencia`. Si no hay tasa, `saldoConvertido` y `tasa` llegan nulos y hay advertencia |
+| `listarAgencias` | `agencias/agencia {codigo, nombre, direccion, ciudad, telefono, correo, latitud, longitud, horario, servicios}` (solo activas con coordenadas válidas) |
+| `calcularRuta` | `ruta {agencia, latitudOrigen, longitudOrigen, proveedor, indiceMasRapida, indiceMasCorta, alternativas/alternativa {distanciaMetros, duracionSegundos, puntos/punto {latitud, longitud}, pasos/paso {instruccion, distanciaMetros}}}`. Los índices empiezan en 0; las instrucciones van en español |
+| `listarEstablecimientos` | `establecimientos/establecimiento {id, nombre, ruc, direccion, telefono, correo, cuentaReceptora, moneda, estado, codigos/codigoQR {id, idEstablecimiento, token, contenido, estado, fechaCreacion, fechaExpiracion, expirado}}` |
+| `generarQR`, `cambiarEstadoQR` | `qr {…codigoQR…}` (`estado`: `ACTIVO` o `INACTIVO`) |
+| `obtenerImagenQR` | `imagenQR`: PNG de 300×300 en base64 |
+| `validarQR` | `qr {…}` y `establecimiento {…}` (el comercio a quien se paga) |
+| `pagarQR`, `consultarComprobante` | `pago {referencia, fechaPago, codigoCliente, cliente, cuentaOrigen, idEstablecimiento, nombreEstablecimiento, cuentaDestino, token, importe, moneda, estado, movDebito, movCredito}` |
+| `historialPagos` | `pagos/pago {…}` (el más reciente primero) |
+| `cobrosRecibidos` | `cobros {cantidad, total, establecimientos/establecimiento {…, cobros, totalCobrado}, pagos/pago {…}}`. El cajero ve todos los comercios; un cliente sin comercios recibe la lista vacía |
+
+Fechas y horas en ISO (`2026-12-07`, `2026-12-07T21:05:00`). Importes `BigDecimal` con 2 decimales.
 
 ---
 

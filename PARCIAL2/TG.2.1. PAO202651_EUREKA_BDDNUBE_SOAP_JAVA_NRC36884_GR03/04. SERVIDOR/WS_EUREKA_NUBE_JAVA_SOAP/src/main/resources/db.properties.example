@@ -1,0 +1,17 @@
+# Conexion a la base de datos en la nube (AWS RDS grupo03-mysql, MySQL 8.4).
+# Copiar este archivo como db.properties en la MISMA carpeta (src/main/resources). El real NO se
+# sube al repositorio (.gitignore: **/db.properties).
+#
+# Antes de desplegar, abrir el tunel SSM desde PARCIAL2/BDD_NUBE_AWS (dejar la ventana abierta):
+#   .\aws-bdd.ps1 encender mysql
+#   .\aws-bdd.ps1 tunel mysql        -> expone la RDS en 127.0.0.1:3307
+# La clave del usuario eureka se comparte por fuera del repositorio.
+db.url=jdbc:mysql://127.0.0.1:3307/eurekabank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil
+db.usuario=eureka
+db.clave=cambiar_eureka
+
+# Para desarrollar sin AWS: MySQL local en el 3306 con los scripts 01-03 y 05-07 de 03. BDD.
+#db.url=jdbc:mysql://127.0.0.1:3306/eurekabank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil
+
+# Conexiones maximas del pool HikariCP (opcional, por defecto 10)
+#db.pool.maximo=10

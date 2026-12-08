@@ -1,9 +1,26 @@
 EurekaBank SOAP Java con BDD en la nube (AWS) - Grupo 03 - TG.2.1
 ======================================================================
 
-Evolución de TG.1.1 (BDD local): la base de datos pasa a MySQL 8.4 en AWS RDS (instancia grupo03-mysql).
-Los servidores siguen corriendo en las PCs y llegan a la base por el túnel SSM (127.0.0.1:3307).
-Alcance: RF-01 a RF-07 (iniciar/cerrar sesión, consultar cuenta y movimientos, depósito, retiro, transferencia).
+EurekaBank v2: evolución de TG.1.1 (BDD local) + las funciones del Taller 2.3.
+  - La base de datos es MySQL 8.4 en AWS RDS (instancia grupo03-mysql, 15 tablas). El servidor corre en la PC
+    y llega a la base por el túnel SSM (127.0.0.1:3307). Ningún cliente se conecta a la base.
+  - Dos actores: CAJERO (ventanilla, tabla usuario) y CLIENTE (banca en línea, tabla usuario_cliente).
+    El login recibe el tipo; el token lleva el rol y cada operación lo comprueba (AUTH-005).
+  - El mashup se hace EN EL SERVIDOR: el núcleo llama a Frankfurter (tasas), OSRM (rutas) y genera los QR con
+    ZXing; los 4 clientes reciben el resultado por el mismo contrato SOAP.
+Alcance: RF-01 a RF-19 (sesión, cuentas, depósito, retiro, transferencia, mis cuentas, conversión, saldos
+convertidos, agencias, rutas, comercios y QR, imagen del QR, validar y pagar con QR, comprobante, historial y
+cobros). Contrato: sección 4 de PARCIAL2/README_EUREKABANK_JAVA_BDDNUBE.md.
+
+Servidor SOAP (Payara 7, puerto 8080)
+  http://localhost:8080/WS_EUREKA_NUBE_JAVA_SOAP/
+  WSDL: AutenticacionWS, CuentaWS, TransaccionWS, ConversionWS, AgenciaWS y PagoQRWS (?wsdl)
+  Compilar y desplegar: ver 04. SERVIDOR/README.txt
+
+Usuarios de prueba (clave MONSTER9)
+  Cajero : MONSTER
+  Cliente: alan, juan, eric, edgar, maria (y pedro, inactivo)
+  Dueños de comercio: losandes, laronda, elperno
 
 Cómo revisar
   SOAP_BDDNUBE_JAVA.sws    Espacio de trabajo de PowerDesigner. Al abrirlo se ven todos los diagramas
