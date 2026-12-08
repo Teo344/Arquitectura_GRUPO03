@@ -172,8 +172,25 @@ o en **`Authorization: Bearer`**. Todas las respuestas usan `RespuestaDto` (como
 - El **cliente** genera la `claveIdempotencia` (un UUID) al abrir la pantalla de confirmación y la **reutiliza**
   si se reintenta el envío. Si llega un segundo pago con la misma clave, el servidor devuelve **el mismo
   comprobante** y no cobra otra vez.
-- REST responde 401 para AUTH, 403 para AUTH-005, 404 para recursos inexistentes, 502/503 para EXT y 400 para el
-  resto. En SOAP, los errores son SOAP Fault con `ErrorServicio {codigo, mensaje}`, como en TG.1.1.
+- En SOAP, los errores son SOAP Fault con `ErrorServicio {codigo, mensaje}`, como en TG.1.1. En REST, el cuerpo
+  es `{estado: "ERROR", codigo, mensaje}` y el código HTTP es este (implementado en `MapeadorExcepciones`):
+
+| HTTP | Códigos |
+|---|---|
+| 401 | AUTH-001, AUTH-002, AUTH-003, AUTH-004 |
+| 403 | AUTH-005 |
+| 404 | CTA-001 (también la cuenta ajena), AGE-001, QR-001 y una ruta que no existe (`HTTP-404`) |
+| 503 | EXT-001, EXT-002 |
+| 500 | SYS-001 |
+| 400 | El resto: DATA-001 (también un JSON mal formado o un número mal escrito en la ruta o la query), CTA-002, MOV-001 a MOV-004, CNV-001, QR-002, QR-003 |
+
+- Cuerpos JSON de las peticiones REST (mismos nombres que los parámetros SOAP):
+  `login {tipo, usuario, clave, equipo}`, `depositos` y `retiros {cuenta, importe}`,
+  `transferencias {cuentaOrigen, cuentaDestino, importe}`, `PUT /qr/{idQr}/estado {estado}`,
+  `pagos/validar {contenido}` y `POST /pagos {tokenQR, cuentaOrigen, importe, claveIdempotencia}`.
+  `importe` va como número JSON. `cerrar-sesion` y `POST /comercios/{id}/qr` no llevan cuerpo.
+- Los clientes REST en Java deben usar **HTTP/1.1** (`HttpClient.Version.HTTP_1_1`): con la mejora a HTTP/2
+  (h2c), Payara pierde el cuerpo de algunos POST simultáneos.
 
 ### 4.3 Códigos de error
 
@@ -198,9 +215,16 @@ cliente también responde CTA-001.
 
 ### 4.4 Datos de respuesta (`RespuestaDto`)
 
-Implementado en `TG.2.1…/04. SERVIDOR/WS_EUREKA_NUBE_JAVA_SOAP` (paquete `vista`). Toda respuesta exitosa
-trae `estado=OK`, `codigo=OK-000` y `mensaje`. Además, cada operación llena **solo** sus campos; los demás
-llegan nulos y no aparecen en el XML. Las listas van envueltas: `<cuentas><cuenta>…</cuenta></cuentas>`.
+Implementado en el paquete `vista` de los dos servidores (`WS_EUREKA_NUBE_JAVA_SOAP` y
+`WS_EUREKA_NUBE_JAVA_REST`), con los mismos campos. Toda respuesta exitosa trae `estado=OK`, `codigo=OK-000` y
+`mensaje`. Además, cada operación llena **solo** sus campos; los demás llegan nulos y no aparecen ni en el XML
+ni en el JSON.
+
+- **SOAP:** las listas van envueltas, `<cuentas><cuenta>…</cuenta></cuentas>`; en la tabla se escribe
+  `lista/elemento`.
+- **REST:** las listas son arreglos JSON con el nombre de la lista, `"cuentas": [{…}]`; el nombre del elemento
+  (`cuenta`, `totalMoneda`…) no aparece. Ejemplo: `GET /cuentas/mias` →
+  `{"estado":"OK","codigo":"OK-000","mensaje":…,"cuentas":[…],"totales":[{"moneda":"PEN","total":…}]}`.
 
 | Operación | Campos de la respuesta |
 |---|---|
