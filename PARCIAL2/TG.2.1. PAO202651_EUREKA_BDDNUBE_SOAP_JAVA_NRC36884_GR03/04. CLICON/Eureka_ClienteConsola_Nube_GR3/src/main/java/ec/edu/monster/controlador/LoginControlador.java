@@ -4,7 +4,7 @@ import ec.edu.monster.modelo.LoginModelo;
 import ec.edu.monster.modelo.SesionModelo;
 import ec.edu.monster.servicio.ClienteWSEureka;
 
-/** Coordina el inicio (con tipo de usuario) y cierre de sesión y comparte el cliente SOAP con los demás controladores. */
+/** Coordina el inicio (con tipo de usuario) y cierre de sesión y comparte la capa de servicio con los demás controladores. */
 public class LoginControlador {
 
     private final ClienteWSEureka clienteWs;

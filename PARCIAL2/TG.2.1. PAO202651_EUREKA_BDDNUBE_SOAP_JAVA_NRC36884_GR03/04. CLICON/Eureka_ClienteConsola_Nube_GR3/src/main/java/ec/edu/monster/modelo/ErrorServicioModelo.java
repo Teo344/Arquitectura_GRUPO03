@@ -1,7 +1,7 @@
 package ec.edu.monster.modelo;
 
 /**
- * Error que devuelve el servidor en el detalle ErrorServicio del SOAP Fault
+ * Error que devuelve el servidor con ErrorServicio (en el SOAP Fault o en el JSON de error)
  * (codigo y mensaje), o un error de comunicación (sin codigo).
  */
 public class ErrorServicioModelo extends RuntimeException {

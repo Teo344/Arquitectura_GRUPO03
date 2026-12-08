@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <title>EurekaBank v2 - Servicios REST</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style>
+            body { font-family: Segoe UI, Arial, sans-serif; margin: 2rem; color: #0b2545; background: #fff; }
+            h1 { color: #13315c; }
+            table { border-collapse: collapse; }
+            th, td { border: 1px solid #8da9c4; padding: .35rem .6rem; text-align: left; }
+            th { background: #13315c; color: #fff; }
+            code { white-space: nowrap; }
+        </style>
+    </head>
+    <body>
+        <h1>EurekaBank v2 - Servicios REST con BD en la nube (Grupo 03)</h1>
+        <p>Base: <code>/WS_EUREKA_NUBE_JAVA_REST/api</code>. Todo salvo el login exige la cabecera
+            <code>Authorization: Bearer &lt;token&gt;</code>. Errores: JSON
+            <code>{estado, codigo, mensaje}</code> con 401 (AUTH), 403 (AUTH-005), 404 (CTA-001, AGE-001, QR-001),
+            503 (EXT), 500 (SYS-001) o 400.</p>
+        <table>
+            <tr><th>RF</th><th>Ruta</th><th>Cuerpo / parámetros</th><th>Rol</th></tr>
+            <tr><td>01</td><td><code>POST /autenticacion/login</code></td><td>{tipo, usuario, clave, equipo}</td><td>Público</td></tr>
+            <tr><td>02</td><td><code>POST /autenticacion/cerrar-sesion</code></td><td></td><td>Ambos</td></tr>
+            <tr><td>03</td><td><code>GET /cuentas/{cuenta}</code></td><td></td><td>Ambos</td></tr>
+            <tr><td>04</td><td><code>GET /cuentas/{cuenta}/movimientos</code></td><td></td><td>Ambos</td></tr>
+            <tr><td>08</td><td><code>GET /cuentas/mias</code></td><td></td><td>Cliente</td></tr>
+            <tr><td>05</td><td><code>POST /transacciones/depositos</code></td><td>{cuenta, importe}</td><td>Cajero</td></tr>
+            <tr><td>06</td><td><code>POST /transacciones/retiros</code></td><td>{cuenta, importe}</td><td>Cajero</td></tr>
+            <tr><td>07</td><td><code>POST /transacciones/transferencias</code></td><td>{cuentaOrigen, cuentaDestino, importe}</td><td>Ambos</td></tr>
+            <tr><td>09</td><td><code>GET /conversion</code></td><td>?importe=&amp;origen=&amp;destino=</td><td>Ambos</td></tr>
+            <tr><td>10</td><td><code>GET /conversion/saldos</code></td><td>?destino=</td><td>Cliente</td></tr>
+            <tr><td>11</td><td><code>GET /agencias</code></td><td></td><td>Ambos</td></tr>
+            <tr><td>12</td><td><code>GET /agencias/{codigo}/ruta</code></td><td>?lat=&amp;lon=</td><td>Ambos</td></tr>
+            <tr><td>13</td><td><code>GET /comercios</code></td><td></td><td>Cajero</td></tr>
+            <tr><td>13</td><td><code>POST /comercios/{id}/qr</code></td><td></td><td>Cajero</td></tr>
+            <tr><td>13</td><td><code>PUT /qr/{idQr}/estado</code></td><td>{estado}</td><td>Cajero</td></tr>
+            <tr><td>14</td><td><code>GET /qr/{idQr}/imagen</code></td><td>imagenQR en base64</td><td>Cajero</td></tr>
+            <tr><td>15</td><td><code>POST /pagos/validar</code></td><td>{contenido}</td><td>Cliente</td></tr>
+            <tr><td>16</td><td><code>POST /pagos</code></td><td>{tokenQR, cuentaOrigen, importe, claveIdempotencia}</td><td>Cliente</td></tr>
+            <tr><td>17</td><td><code>GET /pagos/{referencia}</code></td><td></td><td>Cliente</td></tr>
+            <tr><td>18</td><td><code>GET /pagos</code></td><td></td><td>Cliente</td></tr>
+            <tr><td>19</td><td><code>GET /cobros</code></td><td></td><td>Ambos</td></tr>
+        </table>
+    </body>
+</html>

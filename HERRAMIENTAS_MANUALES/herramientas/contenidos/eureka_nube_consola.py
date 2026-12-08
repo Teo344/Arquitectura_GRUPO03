@@ -20,17 +20,19 @@ def cliente_consola(d, estilo):
     d.p('La consola ofrece las mismas funciones que el escritorio, en modo texto. Solo consume el servidor '
         '(nunca se conecta a la base de datos) y respeta el MVC: modelo, servicio, controlador y vista.')
     d.paso_('Crear el proyecto')
-    d.p('Se copia la consola de ' + ('TG.1.1' if soap else 'TG.1.3') + ' y se renombra a ' + CONSOLA[estilo]
-        + '. ' + ('Usa Metro (jaxws-rt) para llamar a los servicios SOAP con un contrato escrito igual que el WSDL.'
-                  if soap else 'Usa java.net.http y Gson para llamar a los recursos REST.'))
+    d.p(('Se copia la consola de TG.1.1 y se renombra a ' + CONSOLA[estilo] + '. Usa Metro (jaxws-rt) para '
+         'llamar a los servicios SOAP con un contrato escrito igual que el WSDL.') if soap else
+        ('Se copia la consola v2 de TG.2.1 y se renombra a ' + CONSOLA[estilo] + '. El modelo, los '
+         'controladores y las vistas son los mismos; solo cambia la capa de servicio, que usa java.net.http '
+         '(HTTP/1.1) y Gson para llamar a los recursos REST.'))
     archivo(d, 'pom.xml (consola)', raiz / 'pom.xml')
     d.paso_('Configurar la URL del servidor')
     archivo(d, 'servidor.properties', raiz / 'src/main/resources/servidor.properties')
     d.paso_('Escribir la capa de servicio')
     d.p('La clase ' + SERVICIO[estilo] + ' es la única que conoce ' + estilo + ': envía el token, convierte las '
         'respuestas en modelos y los errores en ErrorServicioModelo con su código (AUTH-005, QR-002...).')
-    if soap:
-        archivo(d, 'ContratoWSEureka.java', j / 'servicio/ContratoWSEureka.java')
+    contrato = 'ContratoWSEureka' if soap else 'ContratoRESTEureka'
+    archivo(d, contrato + '.java', j / 'servicio' / (contrato + '.java'))
     archivo(d, SERVICIO[estilo] + '.java', j / 'servicio' / (SERVICIO[estilo] + '.java'))
     d.paso_('Armar el menú por rol')
     d.p('El login tiene un selector **1. Cajero / 2. Cliente**. Según el rol que devuelve el servidor se muestra '
@@ -52,6 +54,5 @@ def cliente_consola(d, estilo):
     d.figura_('Pago con QR en la consola', 'recuadro PAGO REALIZADO con la referencia PQR-...')
     d.figura_('Ruta a una agencia en la consola', 'tabla de alternativas e indicaciones paso a paso')
     d.paso_('Probar la consola')
-    d.p('La clase pruebas.PruebaConsolaSOAP recorre los flujos de los dos roles contra el servidor '
-        'desplegado y termina en PRUEBA APROBADA.' if soap else
-        'La clase de prueba de la consola REST recorre los mismos flujos que la SOAP.')
+    d.p('La clase pruebas.PruebaConsola' + estilo + ' recorre los flujos de los dos roles contra el servidor '
+        'desplegado y termina en PRUEBA APROBADA.')

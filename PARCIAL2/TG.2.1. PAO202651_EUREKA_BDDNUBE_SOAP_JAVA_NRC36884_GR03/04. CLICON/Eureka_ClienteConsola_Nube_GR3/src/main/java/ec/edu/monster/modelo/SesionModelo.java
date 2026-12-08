@@ -3,7 +3,7 @@ package ec.edu.monster.modelo;
 import java.time.Instant;
 
 /**
- * Sesión activa (RF-01). El token solo lo usa la capa de servicio para la cabecera SOAP; la vista
+ * Sesión activa (RF-01). El token solo lo usa la capa de servicio para la cabecera de cada petición; la vista
  * nunca lo muestra. rol: CAJERO (ventanilla) o CLIENTE (banca en línea); el menú depende de él.
  * codigoCliente solo existe para un CLIENTE.
  */
