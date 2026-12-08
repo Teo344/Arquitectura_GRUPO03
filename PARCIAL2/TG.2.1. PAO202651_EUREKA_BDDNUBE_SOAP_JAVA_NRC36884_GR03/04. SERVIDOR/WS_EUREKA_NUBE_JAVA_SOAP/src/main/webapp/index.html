@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <title>EurekaBank v2 - Servicios SOAP (BD en la nube)</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body>
+        <h1>EurekaBank v2 - Servicios SOAP con la BD en AWS RDS (Grupo 03)</h1>
+        <p>El token va en la cabecera SOAP &lt;token&gt;. Roles: CAJERO (ventanilla) y CLIENTE (banca en línea).</p>
+        <ul>
+            <li><a href="AutenticacionWS?wsdl">AutenticacionWS</a> (público): iniciarSesion(tipo, usuario, clave, equipo), cerrarSesion</li>
+            <li><a href="CuentaWS?wsdl">CuentaWS</a>: consultarCuenta, consultarMovimientos, listarMisCuentas</li>
+            <li><a href="TransaccionWS?wsdl">TransaccionWS</a>: depositar, retirar (cajero), transferir</li>
+            <li><a href="ConversionWS?wsdl">ConversionWS</a>: convertir, convertirSaldos (cliente)</li>
+            <li><a href="AgenciaWS?wsdl">AgenciaWS</a>: listarAgencias, calcularRuta</li>
+            <li><a href="PagoQRWS?wsdl">PagoQRWS</a>: comercios y QR (cajero), validarQR, pagarQR, comprobante, historial (cliente), cobrosRecibidos</li>
+        </ul>
+    </body>
+</html>
