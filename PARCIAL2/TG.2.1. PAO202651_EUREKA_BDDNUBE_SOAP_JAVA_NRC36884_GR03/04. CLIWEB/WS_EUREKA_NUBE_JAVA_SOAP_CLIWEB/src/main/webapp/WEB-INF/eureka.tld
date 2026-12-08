@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Funciones EL de la vista: formatos, fichas y datos del mapa (vista/Formato, vista/Fichas y vista/Mapa). -->
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <tlib-version>1.0</tlib-version>
+    <short-name>e</short-name>
+    <uri>http://monster.edu.ec/eureka</uri>
+
+    <function>
+        <description>Importe con separador de miles y dos decimales: 6,900.00</description>
+        <name>importe</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String importe(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <description>Hora local (HH:mm) de un instante</description>
+        <name>hora</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String hora(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <description>El valor, o "-" si no hay</description>
+        <name>valorO</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String valorO(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Filas del comprobante de una operación registrada</description>
+        <name>comprobante</name>
+        <function-class>ec.edu.monster.vista.Fichas</function-class>
+        <function-signature>java.util.List comprobante(ec.edu.monster.modelo.TransaccionModelo, ec.edu.monster.modelo.ResultadoTransaccionModelo)</function-signature>
+    </function>
+    <function>
+        <description>Filas del resumen de confirmación</description>
+        <name>resumen</name>
+        <function-class>ec.edu.monster.vista.Fichas</function-class>
+        <function-signature>java.util.List resumen(ec.edu.monster.modelo.TransaccionModelo)</function-signature>
+    </function>
+    <function>
+        <description>Fecha ISO del servidor con espacio en lugar de T</description>
+        <name>fecha</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String fecha(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Distancia de una ruta: 850 m o 3.4 km</description>
+        <name>distancia</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String distancia(double)</function-signature>
+    </function>
+    <function>
+        <description>Duración de una ruta: 12 min o 1 h 05 min</description>
+        <name>duracion</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String duracion(double)</function-signature>
+    </function>
+    <function>
+        <description>Tasa de cambio con hasta seis decimales</description>
+        <name>tasa</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String tasa(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <description>Filas del resumen antes de pagar con QR</description>
+        <name>resumenPago</name>
+        <function-class>ec.edu.monster.vista.Fichas</function-class>
+        <function-signature>java.util.List resumenPago(ec.edu.monster.modelo.PagoQRModelo)</function-signature>
+    </function>
+    <function>
+        <description>Filas del comprobante de un pago con QR</description>
+        <name>comprobantePago</name>
+        <function-class>ec.edu.monster.vista.Fichas</function-class>
+        <function-signature>java.util.List comprobantePago(ec.edu.monster.modelo.PagoModelo)</function-signature>
+    </function>
+    <function>
+        <description>JSON con las agencias y la ruta para el mapa Leaflet</description>
+        <name>datosMapa</name>
+        <function-class>ec.edu.monster.vista.Mapa</function-class>
+        <function-signature>java.lang.String datosMapa(java.util.List, ec.edu.monster.modelo.RutaModelo, int)</function-signature>
+    </function>
+</taglib>
