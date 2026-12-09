@@ -5,7 +5,7 @@
 <Workspace>
 	<Local Expanded="Yes" Name="RESTFUL_BDDNUBE_DOTNET">
 		<Folder Expanded="Yes" Name="01. CASOS DE USO">
-			<Model Expanded="Yes" ID="{A1A48776-D8AD-4F86-A105-864EE449EF4A}" Loaded="No" Name="CU_General_EurekaBank_REST_DotNet_Nube" Selected="Yes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_EurekaBank_REST_DotNet_Nube.oom"/>
+			<Model Expanded="Yes" ID="{A1A48776-D8AD-4F86-A105-864EE449EF4A}" Loaded="No" Name="CU_General_EurekaBank_REST_DotNet_Nube" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_EurekaBank_REST_DotNet_Nube.oom"/>
 			<Model Expanded="Yes" ID="{EFCC402D-5688-4857-8F55-6FBDD56B7AF6}" Loaded="No" Name="CU_General_Plataforma_Nube_REST_DotNet" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_Plataforma_Nube_REST_DotNet.oom"/>
 			<Model Expanded="Yes" ID="{BF1EE037-0D47-4BF2-8064-A23A7E3EFEEF}" Loaded="No" Name="CU_01_Iniciar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_01_Iniciar_Sesion.oom"/>
 			<Model Expanded="Yes" ID="{7CDBE760-856F-46AA-AAE7-A77C71F0B7C8}" Loaded="No" Name="CU_02_Cerrar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_02_Cerrar_Sesion.oom"/>
@@ -53,7 +53,39 @@
 			<Model Expanded="Yes" ID="{715B7B6C-1A39-4F27-A863-A54F53FA3F06}" Loaded="No" Name="CU_RC08_Configurar_La_Conexion_De_Produccion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_RC08_Configurar_La_Conexion_De_Produccion.oom"/>
 			<Model Expanded="Yes" ID="{5329D4E5-8ED4-49DD-86C6-AAA8B5991876}" Loaded="No" Name="CU_RC09_Gestionar_Falla_De_La_Infraestructura_En_La_Nube" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_RC09_Gestionar_Falla_De_La_Infraestructura_En_La_Nube.oom"/>
 		</Folder>
-		<Folder Name="02. ACTIVIDAD"/>
+		<Folder Expanded="Yes" Name="02. ACTIVIDAD">
+			<Model Expanded="Yes" ID="{F92355E9-18BA-4F48-AF48-45D8B0287DB5}" Loaded="No" Name="DA_01_Iniciar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_01_Iniciar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{77A6BE62-5BD2-47CA-A025-C9FB7BC64784}" Loaded="No" Name="DA_02_Cerrar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_02_Cerrar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{F87F1C1A-5A50-4E7A-B9AA-410A8D0644D4}" Loaded="No" Name="DA_03_Consultar_Cuenta" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_03_Consultar_Cuenta.oom"/>
+			<Model Expanded="Yes" ID="{F99D5A32-07AC-470E-837E-34CCE1438C7A}" Loaded="No" Name="DA_04_Consultar_Movimientos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_04_Consultar_Movimientos.oom"/>
+			<Model Expanded="Yes" ID="{8224BCFD-F5A9-4716-AD0F-3BAC4A717841}" Loaded="No" Name="DA_05_Registrar_Deposito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_05_Registrar_Deposito.oom"/>
+			<Model Expanded="Yes" ID="{946AED0B-DF04-45CB-A11A-29CE1C115DEF}" Loaded="No" Name="DA_06_Registrar_Retiro" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_06_Registrar_Retiro.oom"/>
+			<Model Expanded="Yes" ID="{FDF9FC84-B723-4353-B3EB-86B55A64C7E4}" Loaded="No" Name="DA_07_Registrar_Transferencia" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_07_Registrar_Transferencia.oom"/>
+			<Model Expanded="Yes" ID="{1AF2A2C8-E0C8-466A-AD6A-C7395B8E4BFA}" Loaded="No" Name="DA_08_Consultar_Mis_Cuentas" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_08_Consultar_Mis_Cuentas.oom"/>
+			<Model Expanded="Yes" ID="{8005B328-7637-4242-AB25-4C062D029DE5}" Loaded="No" Name="DA_09_Convertir_Moneda" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_09_Convertir_Moneda.oom"/>
+			<Model Expanded="Yes" ID="{2D85E941-A1DA-456C-B959-DDB6BCE56847}" Loaded="No" Name="DA_10_Convertir_Saldos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_10_Convertir_Saldos.oom"/>
+			<Model Expanded="Yes" ID="{B7E0760E-7DD7-49DA-9F6E-83C6A0322EC4}" Loaded="No" Name="DA_11_Consultar_Agencias" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_11_Consultar_Agencias.oom"/>
+			<Model Expanded="Yes" ID="{0B3A5DCE-8387-4C81-8443-86058CF7E6D0}" Loaded="No" Name="DA_12_Calcular_Ruta_A_Una_Agencia" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_12_Calcular_Ruta_A_Una_Agencia.oom"/>
+			<Model Expanded="Yes" ID="{38245ECD-23A8-48CA-B082-A2B649F89B0D}" Loaded="No" Name="DA_13_Recomendar_Agencia_Mas_Conveniente" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_13_Recomendar_Agencia_Mas_Conveniente.oom"/>
+			<Model Expanded="Yes" ID="{17CAF834-7D50-45BF-B6D5-9517D81EE3D3}" Loaded="No" Name="DA_14_Registrar_Cliente" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_14_Registrar_Cliente.oom"/>
+			<Model Expanded="Yes" ID="{10971456-F67A-437E-A583-196F4153846F}" Loaded="No" Name="DA_15_Consultar_Clientes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_15_Consultar_Clientes.oom"/>
+			<Model Expanded="Yes" ID="{3006A978-ED1C-4A71-A307-7495BE97216C}" Loaded="No" Name="DA_16_Administrar_Comercios" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_16_Administrar_Comercios.oom"/>
+			<Model Expanded="Yes" ID="{34D119CA-747E-42F7-8933-A55D4C097E08}" Loaded="No" Name="DA_17_Generar_Cobro_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_17_Generar_Cobro_Qr.oom"/>
+			<Model Expanded="Yes" ID="{BA3AF977-05DB-4D58-BBF0-CCEF6CC50B5D}" Loaded="No" Name="DA_18_Consultar_Cobro_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_18_Consultar_Cobro_Qr.oom"/>
+			<Model Expanded="Yes" ID="{AD396C44-F3C6-4FE1-8CEC-956CFA1E5D14}" Loaded="No" Name="DA_19_Pagar_Cobro_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_19_Pagar_Cobro_Qr.oom"/>
+			<Model Expanded="Yes" ID="{DBF4349D-8175-4D04-9C22-46B06EA1715B}" Loaded="No" Name="DA_20_Cancelar_Cobro_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_20_Cancelar_Cobro_Qr.oom"/>
+			<Model Expanded="Yes" ID="{17B9DB76-48C9-42B5-8718-B7030B45C996}" Loaded="No" Name="DA_21_Consultar_Comprobante_De_Pago" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_21_Consultar_Comprobante_De_Pago.oom"/>
+			<Model Expanded="Yes" ID="{69186B97-C7B2-4881-A748-F4C95B3092BF}" Loaded="No" Name="DA_22_Consultar_Historial_De_Pagos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_22_Consultar_Historial_De_Pagos.oom"/>
+			<Model Expanded="Yes" ID="{E2F3D194-0EC3-4722-927C-7C58C5C880C8}" Loaded="No" Name="DA_23_Consultar_Cobros_Del_Comercio" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_23_Consultar_Cobros_Del_Comercio.oom"/>
+			<Model Expanded="Yes" ID="{422760F0-C27E-4310-8EB4-370CF88115B5}" Loaded="No" Name="DA_RC01_Iniciar_Sesion_En_Aws" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC01_Iniciar_Sesion_En_Aws.oom"/>
+			<Model Expanded="Yes" ID="{4627E809-490F-4D20-AE79-308413E16F68}" Loaded="No" Name="DA_RC02_Consultar_Estado_De_La_Infraestructura" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC02_Consultar_Estado_De_La_Infraestructura.oom"/>
+			<Model Expanded="Yes" ID="{C1DB28DF-5196-44F1-8B37-179CB4D0C85D}" Loaded="No" Name="DA_RC03_Encender_Y_Apagar_La_Base_De_Datos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC03_Encender_Y_Apagar_La_Base_De_Datos.oom"/>
+			<Model Expanded="Yes" ID="{BC916528-094B-4ABD-B435-83DE92EED08E}" Loaded="No" Name="DA_RC04_Abrir_El_Tunel_Ssm" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC04_Abrir_El_Tunel_Ssm.oom"/>
+			<Model Expanded="Yes" ID="{F871F070-B0B9-4BDC-A093-3EB59E8377AE}" Loaded="No" Name="DA_RC05_Cargar_Y_Verificar_La_Base_De_Datos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC05_Cargar_Y_Verificar_La_Base_De_Datos.oom"/>
+			<Model Expanded="Yes" ID="{A5326BAB-EC2A-4A34-A15F-1C65C181B2F5}" Loaded="No" Name="DA_RC06_Configurar_La_Conexion_Del_Servidor" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC06_Configurar_La_Conexion_Del_Servidor.oom"/>
+			<Model Expanded="Yes" ID="{2538C8A4-3655-487D-A543-9C9FE9B05EF3}" Loaded="No" Name="DA_RC07_Publicar_En_Ec2_Con_Iis" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC07_Publicar_En_Ec2_Con_Iis.oom"/>
+			<Model Expanded="Yes" ID="{9CFAF4A5-988C-421A-A458-AF62D7E9E7E0}" Loaded="No" Name="DA_RC08_Configurar_La_Conexion_De_Produccion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_RC08_Configurar_La_Conexion_De_Produccion.oom"/>
+		</Folder>
 		<Folder Name="03. SECUENCIA"/>
 		<Folder Name="04. CLASES"/>
 		<Folder Name="05. ARQUITECTURA"/>

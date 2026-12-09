@@ -1,0 +1,88 @@
+# DA19: Pagar cobro QR
+AREA|15000|-133600
+CALLE|CLI|Cliente (Consola / Escritorio / Web MVC / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (ASP.NET Core Web API · .NET 10)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS SQL Server 2022)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir la cuenta de origen y confirmar (no se envía importe)
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar POST /api/pagos con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|El middleware de autenticación lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD24)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es CLIENTE? (ECUD24)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Cuenta de 8 dígitos y claveIdempotencia GUID? (ECUD25)
+ACT|N8|SRV|10000|-19800|15000|3600|Iniciar la transacción EF Core Serializable y buscar la claveIdempotencia
+ACT|N9|BD|30500|-19800|14000|3600|SELECT pagos_qr WHERE clave_idempotencia
+DEC|N10|SRV|10000|-25100|20000|4400|¿Base de datos disponible (RDS por el túnel o la VPC)?
+DEC|N11|SRV|10000|-30400|20000|4400|¿Es un pago nuevo? (RN-17)
+ACT|N12|SRV|10000|-35700|15000|3600|Bloquear el cobro y leer su comercio
+ACT|N13|BD|30500|-35700|14000|3600|SELECT solicitudes_qr WITH (UPDLOCK) JOIN establecimientos
+DEC|N14|SRV|10000|-41000|20000|4400|¿El cobro existe? (RQ02)
+DEC|N15|SRV|10000|-46300|20000|4400|¿El cobro está PENDIENTE? (RQ08)
+DEC|N16|SRV|10000|-51600|20000|4400|¿El cobro no venció? (RQ12)
+DEC|N17|SRV|10000|-56900|20000|4400|¿El comercio está ACTIVO? (RQ01)
+ACT|N18|SRV|10000|-62200|15000|3600|Bloquear las dos cuentas en orden de código (ECUD26)
+ACT|N19|BD|30500|-62200|14000|3600|SELECT cuenta WITH (UPDLOCK, ROWLOCK) (menor código primero)
+DEC|N20|SRV|10000|-67500|20000|4400|¿La cuenta de origen es del cliente? (RQ05)
+DEC|N21|SRV|10000|-72800|20000|4400|¿Origen distinto de la cuenta del comercio?
+DEC|N22|SRV|10000|-78100|20000|4400|¿Las dos cuentas están ACTIVAS? (RQ06)
+DEC|N23|SRV|10000|-83400|20000|4400|¿Las dos cuentas tienen la misma moneda?
+DEC|N24|SRV|10000|-88700|20000|4400|¿El saldo alcanza para el importe del cobro? (RQ03, RQ07)
+ACT|N25|SRV|10000|-94000|15000|3600|Débito 011 en el origen y crédito 012 en el comercio con el empleado 9999 (RQ09)
+ACT|N26|BD|30500|-94000|14000|3600|UPDATE de las dos cuentas e INSERT de los movimientos 011 y 012
+ACT|N27|SRV|10000|-99300|15000|3600|Marcar el cobro PAGADO y agregar el pago con referencia GUID (RQ10)
+ACT|N28|BD|30500|-99300|14000|3600|UPDATE solicitudes_qr e INSERT pagos_qr
+DEC|N29|SRV|10000|-104600|20000|4400|¿SaveChanges y Commit correctos? (si no, Rollback)
+ACT|N30|SRV|10000|-109900|15000|3600|Responder 200 con RespuestaDto OK-000 y el comprobante
+ACT|N31|SRV|-4500|-115200|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N32|CLI|-21000|-115200|15000|4400|Mostrar el mensaje de error con su código
+FIN|N33|CLI|-21000|-120500
+ACT|N34|CLI|-21000|-125800|15000|4400|Mostrar el comprobante (la web redirige después del POST)
+FIN|N35|CLI|-21000|-131100
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9||
+FLU|N9|N10||30500,-22450;10000,-22450
+FLU|N10|N11|Sí|
+FLU|N11|N12|Sí|
+FLU|N12|N13||
+FLU|N13|N14||30500,-38350;10000,-38350
+FLU|N14|N15|Sí|
+FLU|N15|N16|Sí|
+FLU|N16|N17|Sí|
+FLU|N17|N18|Sí|
+FLU|N18|N19||
+FLU|N19|N20||30500,-64850;10000,-64850
+FLU|N20|N21|Sí|
+FLU|N21|N22|Sí|
+FLU|N22|N23|Sí|
+FLU|N23|N24|Sí|
+FLU|N24|N25|Sí|
+FLU|N25|N26||
+FLU|N26|N27||30500,-96650;10000,-96650
+FLU|N27|N28||
+FLU|N28|N29||30500,-101950;10000,-101950
+FLU|N29|N30|Sí|
+FLU|N5|N31|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N31|No: AUTH-005 · 403|-4500,-9200
+FLU|N7|N31|No: DATA-001 · 400|-4500,-14500
+FLU|N10|N31|No: SYS-001 · 500|-4500,-25100
+FLU|N14|N31|No: QR-001 · 404|-4500,-41000
+FLU|N15|N31|No: QR-004 · 409|-4500,-46300
+FLU|N16|N31|No: QR-002 · 400|-4500,-51600
+FLU|N17|N31|No: QR-003 · 400|-4500,-56900
+FLU|N20|N31|No: CTA-001 · 404|-4500,-67500
+FLU|N21|N31|No: MOV-003 · 400|-4500,-72800
+FLU|N22|N31|No: CTA-002 · 400|-4500,-78100
+FLU|N23|N31|No: MOV-004 · 400|-4500,-83400
+FLU|N24|N31|No: MOV-002 · 400|-4500,-88700
+FLU|N29|N31|No: SYS-001 · 500|-4500,-104600
+FLU|N31|N32||
+FLU|N32|N33||
+FLU|N30|N34||10000,-125800
+FLU|N34|N35||
+FLU|N11|N30|No: mismo comprobante|-1000,-30400;-1000,-109900

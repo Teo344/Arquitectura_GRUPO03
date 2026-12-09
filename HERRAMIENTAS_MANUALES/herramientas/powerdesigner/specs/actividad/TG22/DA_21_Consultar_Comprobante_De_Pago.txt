@@ -1,0 +1,39 @@
+# DA21: Consultar comprobante de pago
+AREA|15000|-54100
+CALLE|CLI|Cliente (Consola / Escritorio / Web MVC / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (CoreWCF · .NET 10)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS SQL Server 2022)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir un pago del historial o de los cobros
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar PagoQRWS.consultarComprobante(referencia) con el <token> SOAP
+ACT|N4|SRV|10000|1400|15000|3600|IDispatchMessageInspector (CoreWCF) lee el <token> SOAP
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD24)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Referencia con formato válido? (ECUD25)
+ACT|N7|SRV|10000|-14500|15000|3600|Buscar el pago con su cobro y su comercio
+ACT|N8|BD|30500|-14500|14000|3600|SELECT pagos_qr JOIN solicitudes_qr y establecimientos
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible (RDS por el túnel o la VPC)?
+DEC|N10|SRV|10000|-25100|20000|4400|¿El pago existe y el usuario es el pagador, el dueño o ADMINISTRADOR? (RN-18)
+ACT|N11|SRV|10000|-30400|15000|3600|Responder RespuestaDto OK-000 con el comprobante con la cuenta enmascarada (****0002)
+ACT|N12|SRV|-4500|-35700|12000|3600|Rollback (si aplica) y FaultException<ErrorServicio>
+ACT|N13|CLI|-21000|-35700|15000|4400|Mostrar el mensaje de error con su código
+FIN|N14|CLI|-21000|-41000
+ACT|N15|CLI|-21000|-46300|15000|4400|Mostrar o imprimir el comprobante
+FIN|N16|CLI|-21000|-51600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N5|N12|No: AUTH-003|-4500,-3900
+FLU|N6|N12|No: DATA-001|-4500,-9200
+FLU|N9|N12|No: SYS-001|-4500,-19800
+FLU|N10|N12|No: CTA-001|-4500,-25100
+FLU|N12|N13||
+FLU|N13|N14||
+FLU|N11|N15||10000,-46300
+FLU|N15|N16||

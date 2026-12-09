@@ -1,0 +1,40 @@
+# DA23: Consultar cobros del comercio
+AREA|15000|-54100
+CALLE|CLI|Cliente (Consola / Escritorio / Web MVC / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (ASP.NET Core Web API · .NET 10)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS SQL Server 2022)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir Cobros del comercio (opcionalmente uno de sus comercios)
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/cobros con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|El middleware de autenticación lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD24)
+ACT|N6|SRV|10000|-9200|15000|3600|Elegir los comercios: los del cliente dueño o, si es administrador, todos o el indicado
+ACT|N7|BD|30500|-9200|14000|3600|SELECT establecimientos (dueño = cliente de la sesión)
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible (RDS por el túnel o la VPC)?
+DEC|N9|SRV|10000|-19800|20000|4400|¿Es ADMINISTRADOR o dueño de los comercios pedidos? (ECUD24)
+ACT|N10|SRV|10000|-25100|15000|3600|Obtener los cobros (calculando EXPIRADO) y los pagos COMPLETADOS y sumar el total
+ACT|N11|BD|30500|-25100|14000|3600|SELECT solicitudes_qr y pagos_qr de esos comercios
+ACT|N12|SRV|10000|-30400|15000|3600|Responder 200 con RespuestaDto OK-000 y cantidad, total, cobros y pagos
+ACT|N13|SRV|-4500|-35700|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N14|CLI|-21000|-35700|15000|4400|Mostrar el mensaje de error con su código
+FIN|N15|CLI|-21000|-41000
+ACT|N16|CLI|-21000|-46300|15000|4400|Mostrar los cobros y el total (puede cancelar un cobro o abrir un comprobante)
+FIN|N17|CLI|-21000|-51600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N10|N11||
+FLU|N11|N12||30500,-27750;10000,-27750
+FLU|N5|N13|No: AUTH-003 · 401|-4500,-3900
+FLU|N8|N13|No: SYS-001 · 500|-4500,-14500
+FLU|N9|N13|No: AUTH-005 · 403|-4500,-19800
+FLU|N13|N14||
+FLU|N14|N15||
+FLU|N12|N16||10000,-46300
+FLU|N16|N17||

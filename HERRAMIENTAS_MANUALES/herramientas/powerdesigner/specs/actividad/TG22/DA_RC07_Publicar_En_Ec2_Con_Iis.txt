@@ -1,0 +1,54 @@
+# DA_RC07: Publicar en EC2 con IIS
+AREA|15000|-75300
+CALLE|CLI|Operador de la nube|-30000|-12000
+CALLE|SRV|Equipo del operador (AWS CLI · dotnet · RDP)|-12000|22000
+CALLE|BD|EC2 grupo03-iis (Windows Server · IIS)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Encender la EC2 grupo03-iis y conectarse por RDP
+ACT|N3|SRV|10000|6700|15000|3600|Iniciar la instancia (aws ec2 start-instances)
+ACT|N4|BD|30500|6700|14000|3600|EC2 grupo03-iis running
+DEC|N5|SRV|10000|1400|20000|4400|¿La EC2 inició y responde?
+ACT|N6|SRV|10000|-3900|15000|3600|Abrir el escritorio remoto de Windows Server (IIS y .NET 10 Hosting Bundle)
+ACT|N7|SRV|-4500|-9200|12000|3600|AWS o IIS muestran el error (ECUD_RC09; 500.19: instalar el Hosting Bundle)
+ACT|N8|CLI|-21000|-9200|15000|4400|Aplicar la acción indicada y repetir el paso
+FIN|N9|CLI|-21000|-14500
+ACT|N10|CLI|-21000|-19800|15000|4400|Publicar en Release, copiar a la EC2 y crear las aplicaciones en IIS
+ACT|N11|SRV|10000|-19800|15000|3600|dotnet publish -c Release genera las carpetas con web.config
+ACT|N12|BD|30500|-19800|14000|3600|IIS crea un grupo de aplicaciones sin código administrado por aplicación
+ACT|N13|SRV|10000|-25100|15000|3600|Asociar el certificado al enlace HTTPS (443)
+ACT|N14|SRV|10000|-30400|15000|3600|Configurar la conexión de producción (ECUD_RC08)
+ACT|N15|SRV|10000|-35700|15000|3600|Informar las aplicaciones creadas e iniciadas en IIS
+ACT|N16|CLI|-21000|-41000|15000|4400|Abrir el servicio y la web desde otro equipo
+ACT|N17|SRV|10000|-41000|15000|3600|Enviar la petición HTTPS a la EC2
+ACT|N18|BD|30500|-41000|14000|3600|IIS inicia la aplicación ASP.NET Core
+DEC|N19|SRV|10000|-46300|20000|4400|¿Responde sin HTTP 500.19 (Hosting Bundle instalado)?
+ACT|N20|SRV|10000|-51600|15000|3600|Mostrar el WSDL de cada servicio y la página de inicio de sesión de la web
+ACT|N21|SRV|-4500|-56900|12000|3600|AWS o IIS muestran el error (ECUD_RC09; 500.19: instalar el Hosting Bundle) (2.ª petición)
+ACT|N22|CLI|-21000|-56900|15000|4400|Aplicar la acción indicada y repetir el paso (2.ª petición)
+FIN|N23|CLI|-21000|-62200
+ACT|N24|CLI|-21000|-67500|15000|4400|Probar el pago QR desde un celular de otra red
+FIN|N25|CLI|-21000|-72800
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||30500,4050;10000,4050
+FLU|N5|N6|Sí|
+FLU|N5|N7|No: ECUD_RC09|-4500,1400
+FLU|N7|N8||
+FLU|N8|N9||
+FLU|N6|N10||10000,-17150;-21000,-17150
+FLU|N10|N11||
+FLU|N11|N12||
+FLU|N12|N13||30500,-22450;10000,-22450
+FLU|N13|N14||
+FLU|N14|N15||
+FLU|N15|N16||10000,-38350;-21000,-38350
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N18|N19||30500,-43650;10000,-43650
+FLU|N19|N20|Sí|
+FLU|N19|N21|No: HTTP 500.19|-4500,-46300
+FLU|N21|N22||
+FLU|N22|N23||
+FLU|N20|N24||10000,-67500
+FLU|N24|N25||

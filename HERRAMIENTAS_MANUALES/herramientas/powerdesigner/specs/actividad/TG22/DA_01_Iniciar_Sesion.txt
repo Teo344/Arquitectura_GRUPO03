@@ -1,0 +1,50 @@
+# DA1: Iniciar sesión
+AREA|15000|-75300
+CALLE|CLI|Cliente (Consola / Escritorio / Web MVC / Móvil)|-30000|-12000
+CALLE|SRV|Servidor SOAP (CoreWCF · .NET 10)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS SQL Server 2022)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir el tipo (Empleado / Cliente) y escribir usuario y clave
+ACT|N3|CLI|-21000|1400|15000|4400|Invocar AutenticacionWS.iniciarSesion(tipo, usuario, clave, equipo)
+ACT|N4|SRV|10000|1400|15000|3600|El servicio de autenticación recibe tipo, usuario, clave y equipo
+DEC|N5|SRV|10000|-3900|20000|4400|¿Datos completos y tipo EMPLEADO o CLIENTE? (ECUD25)
+ACT|N6|SRV|10000|-9200|15000|3600|Buscar con LINQ según el tipo: usuario (SHA-256) o usuario_cliente (BCrypt)
+ACT|N7|BD|30500|-9200|14000|3600|SELECT usuario o usuario_cliente
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible (RDS por el túnel o la VPC)?
+DEC|N9|SRV|10000|-19800|20000|4400|¿El cliente no está bloqueado (menos de 5 fallos)?
+DEC|N10|SRV|10000|-25100|20000|4400|¿Clave correcta? (si no, suma un fallo al cliente)
+DEC|N11|SRV|10000|-30400|20000|4400|¿Usuario ACTIVO?
+ACT|N12|SRV|10000|-35700|15000|3600|Tomar el rol: usuario.rol (ADMINISTRADOR o CAJERO) o CLIENTE
+ACT|N13|SRV|10000|-41000|15000|3600|Registrar el acceso y reiniciar el contador de fallos (SaveChanges)
+ACT|N14|BD|30500|-41000|14000|3600|INSERT logsession (empleado) o UPDATE ultimo_acceso (cliente)
+ACT|N15|SRV|10000|-46300|15000|3600|Generar el token de 30 minutos con el rol
+ACT|N16|SRV|10000|-51600|15000|3600|Responder RespuestaDto OK-000 con token, expiración, rol y datos del usuario
+ACT|N17|SRV|-4500|-56900|12000|3600|Rollback (si aplica) y FaultException<ErrorServicio>
+ACT|N18|CLI|-21000|-56900|15000|4400|Mostrar el mensaje de error con su código
+FIN|N19|CLI|-21000|-62200
+ACT|N20|CLI|-21000|-67500|15000|4400|Guardar el token (la web en su cookie) y mostrar el menú del rol
+FIN|N21|CLI|-21000|-72800
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12|Sí|
+FLU|N12|N13||
+FLU|N13|N14||
+FLU|N14|N15||30500,-43650;10000,-43650
+FLU|N15|N16||
+FLU|N5|N17|No: DATA-001|-4500,-3900
+FLU|N8|N17|No: SYS-001|-4500,-14500
+FLU|N9|N17|No: AUTH-004|-4500,-19800
+FLU|N10|N17|No: AUTH-001|-4500,-25100
+FLU|N11|N17|No: AUTH-002|-4500,-30400
+FLU|N17|N18||
+FLU|N18|N19||
+FLU|N16|N20||10000,-67500
+FLU|N20|N21||

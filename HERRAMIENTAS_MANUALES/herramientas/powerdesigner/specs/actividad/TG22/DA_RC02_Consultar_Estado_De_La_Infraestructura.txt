@@ -1,0 +1,30 @@
+# DA_RC02: Consultar estado de la infraestructura
+AREA|15000|-32900
+CALLE|CLI|Operador de la nube|-30000|-12000
+CALLE|SRV|aws-bdd.ps1 · AWS CLI|-12000|22000
+CALLE|BD|AWS (EC2 · RDS · SSM)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Ejecutar .\aws-bdd.ps1 estado
+ACT|N3|SRV|10000|6700|15000|3600|aws ec2 describe-instances
+ACT|N4|BD|30500|6700|14000|3600|EC2 grupo03-puente-bdd y grupo03-iis
+ACT|N5|SRV|10000|1400|15000|3600|aws rds describe-db-instances
+ACT|N6|BD|30500|1400|14000|3600|RDS grupo03-mssql
+DEC|N7|SRV|10000|-3900|20000|4400|¿AWS respondió (credenciales y región válidas)?
+ACT|N8|SRV|10000|-9200|15000|3600|Mostrar cada recurso con su estado y color
+ACT|N9|SRV|-4500|-14500|12000|3600|aws-bdd.ps1 muestra la causa y el comando que la resuelve (ECUD_RC09)
+ACT|N10|CLI|-21000|-14500|15000|4400|Aplicar la acción indicada y repetir el paso
+FIN|N11|CLI|-21000|-19800
+ACT|N12|CLI|-21000|-25100|15000|4400|Decidir si hay que encender la base
+FIN|N13|CLI|-21000|-30400
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||30500,4050;10000,4050
+FLU|N5|N6||
+FLU|N6|N7||30500,-1250;10000,-1250
+FLU|N7|N8|Sí|
+FLU|N7|N9|No: ECUD_RC09|-4500,-3900
+FLU|N9|N10||
+FLU|N10|N11||
+FLU|N8|N12||10000,-25100
+FLU|N12|N13||

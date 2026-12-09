@@ -110,12 +110,16 @@ def construir(titulo, pasos, calles, error_srv, error_cli):
         else:
             w, h = TAM['C' if tipo == 'CE' else tipo]
             out.append('%s|%s|%s|%d|%d|%d|%d|%s' % ('DEC' if tipo == 'D' else 'ACT', cod, calle[col], cx[col], y(f), w, h, txt))
+    filas_srv = {pos[cod][2] for _, cod, col, _, _ in nodos if col == 'M'}
     for o, d, et, modo in flujos:
-        to, xo, yo = pos[o]; _, xd, yd = pos[d]; pts = ''
+        to, xo, yo = pos[o]; td, xd, yd = pos[d]; pts = ''
         if modo == 'salto':
             pts = '%d,%d;%d,%d' % (desvio, yo, desvio, yd)
         elif to in ('B', 'K') and xo != xd:
             pts = '%d,%d;%d,%d' % (xo, yo - 2650, xd, yo - 2650)   # regreso de la BD o la API por el hueco entre filas
+        elif td == 'C' and to in ('R', 'S') and xo != xd and yd in filas_srv:
+            # el paso del cliente tiene al lado la acción del servidor que dispara: bajar por el hueco entre filas
+            pts = '%d,%d;%d,%d' % (xo, yd + 2650, xd, yd + 2650)
         elif xo != xd and yo != yd:
             pts = '%d,%d' % (xd, yo) if to == 'D' else '%d,%d' % (xo, yd)
         out.append('FLU|%s|%s|%s|%s' % (o, d, et, pts))
