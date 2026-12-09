@@ -235,6 +235,21 @@ Los nombres de los parámetros son los mismos en SOAP y en REST. El token va en 
   responde, cae a la distancia en línea recta (Haversine) y lo indica en `advertencia`.
 - REST responde 401 para AUTH, 403 para AUTH-005, 404 para recursos inexistentes, 409 para QR-004 y CLI-002,
   502/503 para EXT y 400 para el resto. En SOAP, los errores son `FaultException<ErrorServicio> {codigo, mensaje}`.
+- **SOAP en .NET (implementado en `WS_EUREKA_NUBE_DOTNET_SOAP`):**
+  - Cada servicio está en `http://localhost:8196/<Servicio>.svc` y su WSDL en `?wsdl`.
+  - Como en TG.1.2 (WCF), los parámetros de las operaciones van **calificados** con el namespace del contrato.
+    Un cliente generado desde el WSDL ya lo hace; si se arma el sobre a mano, se escribe
+    `<pagarCobro xmlns="http://wservicios.controladores.monster.edu.ec/">` y los hijos lo heredan.
+  - El token **no** aparece en el WSDL: el cliente agrega la cabecera `<token>` (en .NET, con
+    `OperationContextScope` y `MessageHeader.CreateHeader("token", ns, token)`, como `ClienteWSEureka` de la
+    consola).
+  - Para generar el cliente: `dotnet-svcutil http://localhost:8196/PagoQRWS.svc?wsdl`. La versión 8 pide .NET 9;
+    con solo .NET 10 instalado, antes se pone `$env:DOTNET_ROLL_FORWARD = "Major"`.
+- **Cobros de prueba con token fijo** (script 06), para probar los clientes sin generar nada:
+  - `COBRO-PRUEBA-PENDIENTE`: 15.75 USD a Supermercado Los Andes; se paga una sola vez.
+  - `COBRO-PRUEBA-VENCIDO`: responde QR-002.
+  - `COBRO-PRUEBA-CANCELADO` y `RONDA-PAGADO-1` a `4`: responden QR-004.
+  - `COBRO-PRUEBA-INACTIVO`: comercio inactivo, responde QR-003.
 
 ### 4.3 Códigos de error
 
@@ -260,14 +275,14 @@ Igual que en Java (`estado=OK`, `codigo=OK-000`, `mensaje`; cada operación llen
 | Operación | Campos de la respuesta |
 |---|---|
 | `iniciarSesion` | `token`, `expiraEn`, `rol` (`ADMINISTRADOR`, `CAJERO` o `CLIENTE`), `codigoCliente` (solo cliente), `codigoEmpleado`, `nombreEmpleado`, `codigoSucursal` y `sucursal` (solo empleados) |
-| `agenciaMasConveniente` | `recomendacion {agencia {…}, distanciaMetros, duracionSegundos, metodo (OSRM o LINEA_RECTA)}`, `comparacion/agencia {codigo, nombre, distanciaMetros, duracionSegundos}` ordenada por duración, `advertencia` |
-| `registrarCliente`, `consultarCliente` | `cliente {codigo, cedula, nombres, apellidoPaterno, apellidoMaterno, ciudad, direccion, telefono, correo, usuario, estado, cuentas/cuenta {…}}`. Al registrar se envía además `usuario` y `clave` (BCrypt en el servidor; nunca vuelve) |
+| `agenciaMasConveniente` | `recomendacion {agencia {…}, distanciaMetros, duracionSegundos, metodo (OSRM o LINEA_RECTA)}`, `comparacion/agenciaDistancia {codigo, nombre, distanciaMetros, duracionSegundos}` ordenada por duración (el elemento se llama `agenciaDistancia` para no chocar con el tipo `agencia` en el WSDL), `advertencia` |
+| `registrarCliente`, `consultarCliente` | `cliente {codigo, cedula, nombres, apellidoPaterno, apellidoMaterno, ciudad, direccion, telefono, correo, usuario, estado, cuentas/cuenta {…}}`. Al registrar se envía además `usuario` y `clave` (BCrypt en el servidor; nunca vuelve). `estado`: `ACTIVO`, `INACTIVO` o `SIN_USUARIO`. La cédula es ecuatoriana (10 dígitos, módulo 10); el script 05 amplía `cliente.chr_cliedni` a `VARCHAR(10)` |
 | `listarClientes` | `clientes/cliente {…}` sin cuentas |
 | `listarEstablecimientos`, `registrarEstablecimiento` | `establecimiento {id, nombre, ruc, direccion, telefono, correo, codigoClienteDueno, cuentaReceptora, moneda, estado}` |
 | `generarCobro`, `consultarCobro`, `cancelarCobro` | `cobro {tokenQR, contenido, idEstablecimiento, nombreEstablecimiento, importe, moneda, concepto, fechaCreacion, fechaExpiracion, estado}` (estado calculado, incluido `EXPIRADO`) |
 | `obtenerImagenCobro` | `imagenQR`: PNG de 300×300 en base64 (QRCoder) |
 | `pagarCobro`, `consultarComprobante`, `historialPagos` | `pago {referencia, fechaPago, codigoCliente, cliente, cuentaOrigen, idEstablecimiento, nombreEstablecimiento, cuentaDestino, tokenQR, importe, moneda, estado, movDebito, movCredito}` |
-| `cobrosRecibidos` | `cobros {cantidad, total, cobros/cobro {…}, pagos/pago {…}}` |
+| `cobrosRecibidos` | `cobros {cantidad, total, cobros/cobro {…}, pagos/pago {…}}`: `cantidad` y `total` son de los pagos recibidos; `cobros` trae todos los cobros generados, del más reciente al más antiguo |
 
 El resto (`cuenta`, `movimientos`, `conversion`, `saldosConvertidos`, `agencias`, `ruta`) es **idéntico al de Java**
 (sección 4.4 de `README_EUREKABANK_JAVA_BDDNUBE.md`). Fechas en ISO, importes `decimal` con 2 decimales.
