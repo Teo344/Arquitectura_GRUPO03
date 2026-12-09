@@ -8,6 +8,12 @@
     <Project Path="04. CLICON/Eureka_ClienteConsola_Nube_GR3/Eureka_ClienteConsola_Nube_GR3.csproj" />
   </Folder>
   <Folder Name="/04. CLIESC/" />
-  <Folder Name="/04. CLIMOV/" />
-  <Folder Name="/04. CLIWEB/" />
+  <Folder Name="/04. CLIMOV/">
+    <Project Path="04. CLIMOV/EurekaNube.Mobile/EurekaNube.Mobile.csproj">
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/04. CLIWEB/">
+    <Project Path="04. CLIWEB/EurekaNube.Web/EurekaNube.Web.csproj" />
+  </Folder>
 </Solution>
