@@ -1,0 +1,18 @@
+#|CU_04_Consultar_Movimientos|Caso de uso Consultar movimientos|ECUD4: CONSULTAR MOVIMIENTOS – REST .NET BDD NUBE
+CU|ECUD4: Consultar movimientos|ECUD4|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|48739|23247|30000
+CU|ECUD25: Validar datos de la operación|ECUD25|53406|7981|30000
+CU|ECUD30: Gestionar cuenta inexistente, ajena o inactiva|ECUD30|53406|-7981|32000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|48739|-23247|30000
+DEP|ECUD4|ECUD24|include
+DEP|ECUD4|ECUD25|include
+DEP|ECUD30|ECUD4|extend
+DEP|ECUD36|ECUD4|extend
+ACTOR|Administrador|Administrador|-42000|14000
+ASOC|Administrador|ECUD4
+ACTOR|Cajero|Cajero|-42000|0
+ASOC|Cajero|ECUD4
+ACTOR|Cliente|Cliente|-42000|-14000
+ASOC|Cliente|ECUD4
+RECT|-19000|33047|73406|-29047
+TITULO|-17000|32547|71406|28547

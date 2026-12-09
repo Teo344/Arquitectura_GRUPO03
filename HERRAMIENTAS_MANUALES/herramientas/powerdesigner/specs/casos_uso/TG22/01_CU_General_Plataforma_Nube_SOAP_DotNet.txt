@@ -1,0 +1,30 @@
+#|CU_General_Plataforma_Nube_SOAP_DotNet|Casos de uso de la plataforma en la nube|PLATAFORMA AWS – SOAP .NET BDD NUBE
+ACTOR|Operador de la nube|Operador|-46000|0
+CU|ECUD_RC01: Iniciar sesión en AWS|RC01|-11884|39244|30000
+ASOC|Operador|RC01
+CU|ECUD_RC02: Consultar estado de la infraestructura|RC02|-3404|29825|30000
+ASOC|Operador|RC02
+CU|ECUD_RC03: Encender y apagar la base de datos|RC03|2546|18635|30000
+ASOC|Operador|RC03
+CU|ECUD_RC04: Abrir el túnel SSM|RC04|5612|6337|30000
+ASOC|Operador|RC04
+CU|ECUD_RC05: Cargar y verificar la base de datos|RC05|5612|-6337|30000
+ASOC|Operador|RC05
+CU|ECUD_RC06: Configurar la conexión del servidor|RC06|2546|-18635|30000
+ASOC|Operador|RC06
+CU|ECUD_RC07: Publicar en EC2 con IIS|RC07|-3404|-29825|30000
+ASOC|Operador|RC07
+CU|ECUD_RC08: Configurar la conexión de producción|RC08|-11884|-39244|30000
+ASOC|Operador|RC08
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|110000|0|32000
+DEP|RC09|RC01|extend
+DEP|RC09|RC02|extend
+DEP|RC09|RC03|extend
+DEP|RC09|RC04|extend
+DEP|RC09|RC05|extend
+DEP|RC09|RC06|extend
+DEP|RC09|RC07|extend
+DEP|RC09|RC08|extend
+DEP|RC07|RC08|include
+RECT|-30884|49044|130000|-45044
+TITULO|-28884|48544|128000|44544

@@ -1,0 +1,6 @@
+#|CU_34_Gestionar_Datos_De_Cliente_Invalidos|Caso de uso Gestionar datos de cliente inválidos|ECUD34: GESTIONAR DATOS DE CLIENTE INVÁLIDOS – SOAP .NET BDD NUBE
+CU|ECUD34: Gestionar datos de cliente inválidos|ECUD34|0|0|30000
+CU|ECUD14: Registrar cliente|ECUD14|-56000|0|30000
+DEP|ECUD34|ECUD14|extend
+RECT|-75000|9800|19000|-5800
+TITULO|-73000|9300|17000|5300

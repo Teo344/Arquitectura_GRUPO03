@@ -1,0 +1,37 @@
+# DA_RC08: Configurar la conexión de producción
+AREA|15000|-54100
+CALLE|CLI|Operador de la nube|-30000|-12000
+CALLE|SRV|Aplicación publicada en IIS|-12000|22000
+CALLE|BD|RDS grupo03-mssql (endpoint privado)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Definir ConnectionStrings__Eureka en el grupo de aplicaciones de IIS
+ACT|N3|CLI|-21000|1400|15000|4400|Configurar Qr:UrlBase con la dirección HTTPS de la web publicada
+ACT|N4|CLI|-21000|-3900|15000|4400|Reciclar el grupo de aplicaciones y probar el inicio de sesión
+ACT|N5|SRV|10000|-3900|15000|3600|Leer la cadena de la variable de entorno (reemplaza a conexion.json)
+DEC|N6|SRV|10000|-9200|20000|4400|¿La variable existe y está bien escrita?
+ACT|N7|SRV|10000|-14500|15000|3600|Conectarse al endpoint privado grupo03-mssql…,1433 con el usuario eureka
+ACT|N8|BD|30500|-14500|14000|3600|El grupo de seguridad admite el 1433 solo desde la EC2
+DEC|N9|SRV|10000|-19800|20000|4400|¿La conexión no agotó el tiempo?
+ACT|N10|SRV|10000|-25100|15000|3600|Responder OK-000 al inicio de sesión
+ACT|N11|SRV|-4500|-30400|12000|3600|La aplicación responde SYS-001 y lo registra con ILogger
+ACT|N12|CLI|-21000|-30400|15000|4400|Aplicar la acción indicada y repetir el paso
+FIN|N13|CLI|-21000|-35700
+ACT|N14|CLI|-21000|-41000|15000|4400|Cambiar Servidor:Url en la consola, el escritorio y el móvil
+ACT|N15|CLI|-21000|-46300|15000|4400|Agregar la EC2 al grupo grupo03-apagado-nocturno
+FIN|N16|CLI|-21000|-51600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6||
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N6|N11|No: SYS-001 (ECUD36)|-4500,-9200
+FLU|N9|N11|No: corregir regla 1433|-4500,-19800
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-41000
+FLU|N14|N15||
+FLU|N15|N16||

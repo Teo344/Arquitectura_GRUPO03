@@ -1,0 +1,14 @@
+#|CU_11_Consultar_Agencias|Caso de uso Consultar agencias|ECUD11: CONSULTAR AGENCIAS – SOAP .NET BDD NUBE
+CU|ECUD11: Consultar agencias|ECUD11|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|47472|7094|30000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|47472|-7094|30000
+DEP|ECUD11|ECUD24|include
+DEP|ECUD36|ECUD11|extend
+ACTOR|Administrador|Administrador|-42000|14000
+ASOC|Administrador|ECUD11
+ACTOR|Cajero|Cajero|-42000|0
+ASOC|Cajero|ECUD11
+ACTOR|Cliente|Cliente|-42000|-14000
+ASOC|Cliente|ECUD11
+RECT|-19000|16894|66472|-12894
+TITULO|-17000|16394|64472|12394

@@ -1,0 +1,20 @@
+#|CU_06_Registrar_Retiro|Caso de uso Registrar retiro|ECUD6: REGISTRAR RETIRO – SOAP .NET BDD NUBE
+CU|ECUD6: Registrar retiro|ECUD6|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|33983|41965|30000
+CU|ECUD25: Validar datos de la operación|ECUD25|44768|30196|30000
+CU|ECUD26: Registrar movimiento transaccional|ECUD26|51640|15788|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|54000|0|32000
+CU|ECUD30: Gestionar cuenta inexistente, ajena o inactiva|ECUD30|51640|-15788|32000
+CU|ECUD31: Gestionar fondos insuficientes|ECUD31|44768|-30196|30000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|33983|-41965|30000
+DEP|ECUD6|ECUD24|include
+DEP|ECUD6|ECUD25|include
+DEP|ECUD6|ECUD26|include
+DEP|ECUD29|ECUD6|extend
+DEP|ECUD30|ECUD6|extend
+DEP|ECUD31|ECUD6|extend
+DEP|ECUD36|ECUD6|extend
+ACTOR|Cajero|Cajero|-42000|0
+ASOC|Cajero|ECUD6
+RECT|-19000|51765|74000|-47765
+TITULO|-17000|51265|72000|47265

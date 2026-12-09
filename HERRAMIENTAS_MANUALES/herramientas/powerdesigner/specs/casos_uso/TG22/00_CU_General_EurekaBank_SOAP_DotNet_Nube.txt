@@ -1,0 +1,75 @@
+#|CU_General_EurekaBank_SOAP_DotNet_Nube|Casos de uso generales de EurekaBank|EUREKABANK – SOAP .NET BDD NUBE
+ACTOR|Usuario|Usuario|-16000|72500
+ACTOR|Administrador|Administrador|0|-91000
+GEN|Administrador|Usuario
+ACTOR|Cajero|Cajero|0|24300
+GEN|Cajero|Usuario
+ACTOR|Cliente|Cliente|0|-6600
+GEN|Cliente|Usuario
+ACTOR|Cliente Consola|ClienteConsola|-46000|89000
+GEN|ClienteConsola|Usuario
+ACTOR|Cliente Escritorio|ClienteEscritorio|-46000|78000
+GEN|ClienteEscritorio|Usuario
+ACTOR|Cliente Web|ClienteWeb|-46000|67000
+GEN|ClienteWeb|Usuario
+ACTOR|Cliente Móvil Android|ClienteMovil|-46000|56000
+GEN|ClienteMovil|Usuario
+CU|ECUD1: Iniciar sesión|ECUD1|75000|98400|30000
+ASOC|Usuario|ECUD1
+CU|ECUD2: Cerrar sesión|ECUD2|75000|91000|30000
+ASOC|Usuario|ECUD2
+CU|ECUD3: Consultar cuenta|ECUD3|75000|83600|30000
+ASOC|Usuario|ECUD3
+CU|ECUD4: Consultar movimientos|ECUD4|75000|76200|30000
+ASOC|Usuario|ECUD4
+CU|ECUD11: Consultar agencias|ECUD11|75000|68800|30000
+ASOC|Usuario|ECUD11
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|75000|61400|30000
+ASOC|Usuario|ECUD12
+CU|ECUD13: Recomendar agencia más conveniente|ECUD13|75000|54000|30000
+ASOC|Usuario|ECUD13
+CU|ECUD9: Convertir moneda|ECUD9|75000|46600|30000
+ASOC|Usuario|ECUD9
+CU|ECUD5: Registrar depósito|ECUD5|75000|34200|30000
+ASOC|Cajero|ECUD5
+CU|ECUD6: Registrar retiro|ECUD6|75000|26800|30000
+ASOC|Cajero|ECUD6
+CU|ECUD7: Registrar transferencia|ECUD7|75000|14400|30000
+ASOC|Cajero|ECUD7
+ASOC|Cliente|ECUD7
+CU|ECUD10: Convertir saldos|ECUD10|75000|2000|30000
+ASOC|Cliente|ECUD10
+CU|ECUD8: Consultar mis cuentas|ECUD8|75000|-5400|30000
+ASOC|Cliente|ECUD8
+CU|ECUD18: Consultar cobro QR|ECUD18|75000|-12800|30000
+ASOC|Cliente|ECUD18
+CU|ECUD19: Pagar cobro QR|ECUD19|75000|-20200|30000
+ASOC|Cliente|ECUD19
+CU|ECUD22: Consultar historial de pagos|ECUD22|75000|-27600|30000
+ASOC|Cliente|ECUD22
+CU|ECUD17: Generar cobro QR|ECUD17|21000|-55600|30000
+ASOC|Administrador|ECUD17
+ASOC|Cliente|ECUD17
+CU|ECUD20: Cancelar cobro QR|ECUD20|57000|-55600|30000
+ASOC|Administrador|ECUD20
+ASOC|Cliente|ECUD20
+CU|ECUD23: Consultar cobros del comercio|ECUD23|93000|-55600|30000
+ASOC|Administrador|ECUD23
+ASOC|Cliente|ECUD23
+CU|ECUD21: Consultar comprobante de pago|ECUD21|129000|-55600|30000
+ASOC|Administrador|ECUD21
+ASOC|Cliente|ECUD21
+CU|ECUD14: Registrar cliente|ECUD14|75000|-83600|30000
+ASOC|Administrador|ECUD14
+CU|ECUD15: Consultar clientes|ECUD15|75000|-91000|30000
+ASOC|Administrador|ECUD15
+CU|ECUD16: Administrar comercios|ECUD16|75000|-98400|30000
+ASOC|Administrador|ECUD16
+ACTOR|Frankfurter|Frankfurter|162000|24300|sistema
+ASOC|Frankfurter|ECUD9
+ASOC|Frankfurter|ECUD10
+ACTOR|OSRM|OSRM|162000|57700|sistema
+ASOC|OSRM|ECUD12
+ASOC|OSRM|ECUD13
+RECT|2000|108200|148000|-104200
+TITULO|4000|107700|146000|103700

@@ -1,0 +1,6 @@
+#|CU_28_Gestionar_Credenciales_Incorrectas|Caso de uso Gestionar credenciales incorrectas|ECUD28: GESTIONAR CREDENCIALES INCORRECTAS – SOAP .NET BDD NUBE
+CU|ECUD28: Gestionar credenciales incorrectas|ECUD28|0|0|30000
+CU|ECUD1: Iniciar sesión|ECUD1|-56000|0|30000
+DEP|ECUD28|ECUD1|extend
+RECT|-75000|9800|19000|-5800
+TITULO|-73000|9300|17000|5300

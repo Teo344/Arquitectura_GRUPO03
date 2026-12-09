@@ -1,0 +1,18 @@
+#|CU_27_Consultar_Servicio_Externo|Caso de uso Consultar servicio externo|ECUD27: CONSULTAR SERVICIO EXTERNO – SOAP .NET BDD NUBE
+CU|ECUD27: Consultar servicio externo|ECUD27|0|0|30000
+CU|ECUD9: Convertir moneda|ECUD9|-49896|25423|30000
+CU|ECUD10: Convertir saldos|ECUD10|-55310|8760|30000
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|-55310|-8760|30000
+CU|ECUD13: Recomendar agencia más conveniente|ECUD13|-49896|-25423|30000
+CU|ECUD35: Gestionar servicio externo no disponible|ECUD35|48000|0|30000
+DEP|ECUD9|ECUD27|include
+DEP|ECUD10|ECUD27|include
+DEP|ECUD12|ECUD27|include
+DEP|ECUD13|ECUD27|include
+DEP|ECUD35|ECUD27|extend
+ACTOR|Frankfurter|Frankfurter|81000|14000|sistema
+ASOC|Frankfurter|ECUD27
+ACTOR|OSRM|OSRM|81000|-14000|sistema
+ASOC|OSRM|ECUD27
+RECT|-74310|35223|67000|-31223
+TITULO|-72310|34723|65000|30723

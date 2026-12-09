@@ -1,0 +1,14 @@
+#|CU_18_Consultar_Cobro_Qr|Caso de uso Consultar cobro QR|ECUD18: CONSULTAR COBRO QR – REST .NET BDD NUBE
+CU|ECUD18: Consultar cobro QR|ECUD18|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|48739|23247|30000
+CU|ECUD25: Validar datos de la operación|ECUD25|53406|7981|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|53406|-7981|32000
+CU|ECUD33: Gestionar cobro QR inválido|ECUD33|48739|-23247|30000
+DEP|ECUD18|ECUD24|include
+DEP|ECUD18|ECUD25|include
+DEP|ECUD29|ECUD18|extend
+DEP|ECUD33|ECUD18|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD18
+RECT|-19000|33047|73406|-29047
+TITULO|-17000|32547|71406|28547

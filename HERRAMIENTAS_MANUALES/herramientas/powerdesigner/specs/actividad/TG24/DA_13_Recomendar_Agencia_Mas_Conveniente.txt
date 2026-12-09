@@ -1,0 +1,51 @@
+# DA13: Recomendar agencia más conveniente
+AREA|15000|-75300
+CALLE|CLI|Cliente (Consola / Escritorio / Web MVC / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (ASP.NET Core Web API · .NET 10)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS SQL Server 2022)|22000|39000
+CALLE|EXT|OSRM (API de rutas)|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir Agencia más conveniente e indicar la ubicación
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/agencias/mas-conveniente con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|El middleware de autenticación lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD24)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Latitud y longitud dentro de rango? (ECUD25)
+ACT|N7|SRV|10000|-14500|15000|3600|Obtener las agencias ACTIVAS con coordenadas válidas
+ACT|N8|BD|30500|-14500|14000|3600|SELECT agencias WHERE estado = 'ACTIVA'
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible (RDS por el túnel o la VPC)?
+DEC|N10|SRV|10000|-25100|20000|4400|¿Hay al menos una agencia activa?
+ACT|N11|SRV|10000|-30400|15000|3600|El cliente OSRM pide la matriz de duraciones en una sola consulta (ECUD27)
+ACT|N12|EXT|47500|-30400|14000|3600|GET /table/v1/driving/…?sources=0 (OSRM)
+DEC|N13|SRV|10000|-35700|20000|4400|¿OSRM respondió a tiempo?
+ACT|N14|SRV|10000|-41000|15000|3600|Tomar la duración y la distancia de cada agencia (método OSRM)
+ACT|N15|SRV|10000|-46300|15000|3600|Elegir la agencia de menor duración (o distancia) y ordenar las demás
+ACT|N16|SRV|10000|-51600|15000|3600|Responder 200 con RespuestaDto OK-000 y la agencia recomendada, el método y la comparación
+ACT|N17|SRV|-4500|-56900|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N18|CLI|-21000|-56900|15000|4400|Mostrar el mensaje de error con su código
+FIN|N19|CLI|-21000|-62200
+ACT|N20|CLI|-21000|-67500|15000|4400|Resaltar la agencia en el mapa y ofrecer la ruta (ECUD12)
+FIN|N21|CLI|-21000|-72800
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12||
+FLU|N12|N13||47500,-33050;10000,-33050
+FLU|N13|N14|Sí|
+FLU|N14|N15||
+FLU|N15|N16||
+FLU|N5|N17|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N17|No: DATA-001 · 400|-4500,-9200
+FLU|N9|N17|No: SYS-001 · 500|-4500,-19800
+FLU|N10|N17|No: AGE-001 · 404|-4500,-25100
+FLU|N17|N18||
+FLU|N18|N19||
+FLU|N16|N20||10000,-67500
+FLU|N20|N21||
+FLU|N13|N15|No: Haversine con aviso|-1000,-35700;-1000,-46300

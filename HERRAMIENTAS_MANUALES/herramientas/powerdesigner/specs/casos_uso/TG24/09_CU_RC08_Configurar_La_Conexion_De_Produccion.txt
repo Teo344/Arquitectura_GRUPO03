@@ -1,0 +1,10 @@
+#|CU_RC08_Configurar_La_Conexion_De_Produccion|Caso de uso Configurar la conexión de producción|ECUD_RC08: CONFIGURAR LA CONEXIÓN DE PRODUCCIÓN – REST .NET BDD NUBE
+CU|ECUD_RC08: Configurar la conexión de producción|RC08|0|0|30000
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|47472|7094|32000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|47472|-7094|30000
+DEP|RC09|RC08|extend
+DEP|ECUD36|RC08|extend
+ACTOR|Operador de la nube|Operador|-42000|0
+ASOC|Operador|RC08
+RECT|-19000|16894|67472|-12894
+TITULO|-17000|16394|65472|12394

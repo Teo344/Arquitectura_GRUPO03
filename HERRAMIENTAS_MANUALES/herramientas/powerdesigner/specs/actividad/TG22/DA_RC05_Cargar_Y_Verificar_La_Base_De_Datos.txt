@@ -1,0 +1,44 @@
+# DA_RC05: Cargar y verificar la base de datos
+AREA|15000|-54100
+CALLE|CLI|Operador de la nube|-30000|-12000
+CALLE|SRV|SSMS / DBeaver (cliente SQL)|-12000|22000
+CALLE|BD|RDS SQL Server 2022 (eurekabank)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Abrir la conexión AWS SQL Server (127.0.0.1,1434, administrador)
+ACT|N3|SRV|10000|6700|15000|3600|Conectarse por el túnel y consultar el servidor
+ACT|N4|BD|30500|6700|14000|3600|SELECT @@SERVERNAME, @@VERSION y GETDATE()
+DEC|N5|SRV|10000|1400|20000|4400|¿Conectado a SQL Server 2022 en la RDS?
+DEC|N6|SRV|10000|-3900|20000|4400|¿Faltan los scripts de la versión 2?
+ACT|N7|SRV|10000|-9200|15000|3600|Ejecutar 05_roles_usuarios_cliente
+ACT|N8|BD|30500|-9200|14000|3600|usuario.rol, usuario ADMIN, usuario_cliente (BCrypt) y empleado 9999
+ACT|N9|SRV|10000|-14500|15000|3600|Ejecutar 06_pagos_qr y 07_agencias
+ACT|N10|BD|30500|-14500|14000|3600|establecimientos, solicitudes_qr, pagos_qr y agencias con datos de prueba
+ACT|N11|SRV|10000|-19800|15000|3600|Ejecutar 04_consultas y 08_consultas_v2
+ACT|N12|BD|30500|-19800|14000|3600|Conteos por tabla y cuadre de cuentas, cobros y pagos
+DEC|N13|SRV|10000|-25100|20000|4400|¿El cuadre es correcto en cuentas, cobros y pagos?
+ACT|N14|SRV|10000|-30400|15000|3600|Mostrar 15 tablas y el cuadre correcto
+ACT|N15|SRV|-4500|-35700|12000|3600|El cliente SQL muestra el error (ECUD_RC09)
+ACT|N16|CLI|-21000|-35700|15000|4400|Aplicar la acción indicada y repetir el paso
+FIN|N17|CLI|-21000|-41000
+ACT|N18|CLI|-21000|-46300|15000|4400|Dejar la base lista para el servidor
+FIN|N19|CLI|-21000|-51600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||30500,4050;10000,4050
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-11850;10000,-11850
+FLU|N9|N10||
+FLU|N10|N11||30500,-17150;10000,-17150
+FLU|N11|N12||
+FLU|N12|N13||30500,-22450;10000,-22450
+FLU|N13|N14|Sí|
+FLU|N5|N15|No: ECUD_RC09|-4500,1400
+FLU|N13|N15|No: avisar al grupo|-4500,-25100
+FLU|N15|N16||
+FLU|N16|N17||
+FLU|N14|N18||10000,-46300
+FLU|N18|N19||
+FLU|N6|N11|No: solo verificar|-1000,-3900;-1000,-19800

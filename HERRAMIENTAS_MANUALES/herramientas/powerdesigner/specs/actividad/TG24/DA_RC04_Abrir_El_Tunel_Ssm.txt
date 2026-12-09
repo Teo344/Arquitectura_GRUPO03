@@ -1,0 +1,33 @@
+# DA_RC04: Abrir el túnel SSM
+AREA|15000|-38200
+CALLE|CLI|Operador de la nube|-30000|-12000
+CALLE|SRV|aws-bdd.ps1 · AWS CLI|-12000|22000
+CALLE|BD|AWS (EC2 · RDS · SSM)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Ejecutar .\aws-bdd.ps1 tunel sqlserver en otra ventana
+ACT|N3|SRV|10000|6700|15000|3600|Comprobar el estado de la EC2 y la RDS
+ACT|N4|BD|30500|6700|14000|3600|describe EC2 y RDS
+DEC|N5|SRV|10000|1400|20000|4400|¿EC2 running y RDS available?
+DEC|N6|SRV|10000|-3900|20000|4400|¿El puerto 1434 está libre?
+ACT|N7|SRV|10000|-9200|15000|3600|Iniciar Session Manager con reenvío de puerto hacia la RDS (1433)
+ACT|N8|BD|30500|-9200|14000|3600|Sesión SSM en la EC2 hacia el endpoint privado de la RDS
+ACT|N9|SRV|10000|-14500|15000|3600|Publicar 127.0.0.1,1434 y mostrar Waiting for connections…
+ACT|N10|SRV|-4500|-19800|12000|3600|aws-bdd.ps1 muestra la causa y el comando que la resuelve (ECUD_RC09)
+ACT|N11|CLI|-21000|-19800|15000|4400|Aplicar la acción indicada y repetir el paso
+FIN|N12|CLI|-21000|-25100
+ACT|N13|CLI|-21000|-30400|15000|4400|Dejar la ventana abierta mientras trabaja
+FIN|N14|CLI|-21000|-35700
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||30500,4050;10000,4050
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-11850;10000,-11850
+FLU|N5|N10|No: ECUD_RC09|-4500,1400
+FLU|N6|N10|No: puerto ocupado|-4500,-3900
+FLU|N10|N11||
+FLU|N11|N12||
+FLU|N9|N13||10000,-30400
+FLU|N13|N14||

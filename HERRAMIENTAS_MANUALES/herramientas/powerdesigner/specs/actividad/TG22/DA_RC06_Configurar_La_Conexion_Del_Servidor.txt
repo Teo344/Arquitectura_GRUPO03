@@ -1,0 +1,34 @@
+# DA_RC06: Configurar la conexión del servidor
+AREA|15000|-43500
+CALLE|CLI|Operador de la nube|-30000|-12000
+CALLE|SRV|Servidor .NET 10 (EF Core · EurekaBankContext)|-12000|22000
+CALLE|BD|RDS SQL Server 2022 (túnel 127.0.0.1,1434)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Copiar conexion.json.example como conexion.json y escribir la clave de eureka
+ACT|N3|CLI|-21000|1400|15000|4400|Ejecutar la prueba de conexión
+ACT|N4|SRV|10000|1400|15000|3600|Leer la cadena Data Source=127.0.0.1,1434; Initial Catalog=eurekabank; User ID=eureka
+ACT|N5|SRV|10000|-3900|15000|3600|Crear EurekaBankContext (UseSqlServer) y abrir la conexión
+ACT|N6|BD|30500|-3900|14000|3600|Conectar como eureka a la base eurekabank (Encrypt=True)
+DEC|N7|SRV|10000|-9200|20000|4400|¿Conexión abierta (clave y túnel correctos)?
+ACT|N8|SRV|10000|-14500|15000|3600|Consultar versión, base y hora
+ACT|N9|BD|30500|-14500|14000|3600|SELECT @@VERSION, DB_NAME(), GETDATE()
+ACT|N10|SRV|10000|-19800|15000|3600|Mostrar SQL Server 2022, eurekabank y la hora de Ecuador
+ACT|N11|SRV|-4500|-25100|12000|3600|La prueba muestra el error de conexión
+ACT|N12|CLI|-21000|-25100|15000|4400|Aplicar la acción indicada y repetir el paso
+FIN|N13|CLI|-21000|-30400
+ACT|N14|CLI|-21000|-35700|15000|4400|Ejecutar el servidor con Kestrel en el puerto 8196
+FIN|N15|CLI|-21000|-41000
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6||
+FLU|N6|N7||30500,-6550;10000,-6550
+FLU|N7|N8|Sí|
+FLU|N8|N9||
+FLU|N9|N10||30500,-17150;10000,-17150
+FLU|N7|N11|No: SYS-001 / ECUD_RC09|-4500,-9200
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-35700
+FLU|N14|N15||

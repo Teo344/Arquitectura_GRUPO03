@@ -1,0 +1,24 @@
+#|CU_19_Pagar_Cobro_Qr|Caso de uso Pagar cobro QR|ECUD19: PAGAR COBRO QR – REST .NET BDD NUBE
+CU|ECUD19: Pagar cobro QR|ECUD19|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|64156|28000|30000
+CU|ECUD25: Validar datos de la operación|ECUD25|66775|21000|30000
+CU|ECUD26: Registrar movimiento transaccional|ECUD26|68585|14000|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|69649|7000|32000
+CU|ECUD30: Gestionar cuenta inexistente, ajena o inactiva|ECUD30|70000|0|32000
+CU|ECUD31: Gestionar fondos insuficientes|ECUD31|69649|-7000|30000
+CU|ECUD32: Gestionar transferencia o pago inválido|ECUD32|68585|-14000|30000
+CU|ECUD33: Gestionar cobro QR inválido|ECUD33|66775|-21000|30000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|64156|-28000|30000
+DEP|ECUD19|ECUD24|include
+DEP|ECUD19|ECUD25|include
+DEP|ECUD19|ECUD26|include
+DEP|ECUD29|ECUD19|extend
+DEP|ECUD30|ECUD19|extend
+DEP|ECUD31|ECUD19|extend
+DEP|ECUD32|ECUD19|extend
+DEP|ECUD33|ECUD19|extend
+DEP|ECUD36|ECUD19|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD19
+RECT|-19000|37800|90000|-33800
+TITULO|-17000|37300|88000|33300

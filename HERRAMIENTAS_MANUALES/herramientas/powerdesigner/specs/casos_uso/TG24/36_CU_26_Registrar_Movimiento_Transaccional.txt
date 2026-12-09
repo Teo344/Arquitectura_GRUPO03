@@ -1,0 +1,22 @@
+#|CU_26_Registrar_Movimiento_Transaccional|Caso de uso Registrar movimiento transaccional|ECUD26: REGISTRAR MOVIMIENTO TRANSACCIONAL – REST .NET BDD NUBE
+CU|ECUD26: Registrar movimiento transaccional|ECUD26|0|0|30000
+CU|ECUD5: Registrar depósito|ECUD5|-49896|25423|30000
+CU|ECUD6: Registrar retiro|ECUD6|-55310|8760|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-55310|-8760|30000
+CU|ECUD19: Pagar cobro QR|ECUD19|-49896|-25423|30000
+CU|ECUD30: Gestionar cuenta inexistente, ajena o inactiva|ECUD30|44768|30196|32000
+CU|ECUD31: Gestionar fondos insuficientes|ECUD31|51640|15788|30000
+CU|ECUD32: Gestionar transferencia o pago inválido|ECUD32|54000|0|30000
+CU|ECUD33: Gestionar cobro QR inválido|ECUD33|51640|-15788|30000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|44768|-30196|30000
+DEP|ECUD5|ECUD26|include
+DEP|ECUD6|ECUD26|include
+DEP|ECUD7|ECUD26|include
+DEP|ECUD19|ECUD26|include
+DEP|ECUD30|ECUD26|extend
+DEP|ECUD31|ECUD26|extend
+DEP|ECUD32|ECUD26|extend
+DEP|ECUD33|ECUD26|extend
+DEP|ECUD36|ECUD26|extend
+RECT|-74310|39996|73000|-35996
+TITULO|-72310|39496|71000|35496

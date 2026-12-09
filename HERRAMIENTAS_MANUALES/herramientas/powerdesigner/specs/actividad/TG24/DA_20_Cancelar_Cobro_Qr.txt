@@ -1,0 +1,46 @@
+# DA20: Cancelar cobro QR
+AREA|15000|-64700
+CALLE|CLI|Cliente (Consola / Escritorio / Web MVC / Móvil)|-30000|-12000
+CALLE|SRV|Servidor REST (ASP.NET Core Web API · .NET 10)|-12000|22000
+CALLE|BD|BD eurekabank (AWS RDS SQL Server 2022)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir un cobro PENDIENTE y pulsar Cancelar
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar PUT /api/cobros/{tokenQR}/cancelar con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|El middleware de autenticación lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD24)
+ACT|N6|SRV|10000|-9200|15000|3600|Buscar el cobro con su comercio
+ACT|N7|BD|30500|-9200|14000|3600|SELECT solicitudes_qr JOIN establecimientos
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible (RDS por el túnel o la VPC)?
+DEC|N9|SRV|10000|-19800|20000|4400|¿El cobro existe?
+DEC|N10|SRV|10000|-25100|20000|4400|¿El usuario es el dueño del comercio o ADMINISTRADOR? (ECUD24)
+DEC|N11|SRV|10000|-30400|20000|4400|¿El cobro está PENDIENTE?
+ACT|N12|SRV|10000|-35700|15000|3600|Cambiar el estado a CANCELADO sin borrar el registro (RQ11)
+ACT|N13|BD|30500|-35700|14000|3600|UPDATE solicitudes_qr SET estado = 'CANCELADO'
+ACT|N14|SRV|10000|-41000|15000|3600|Responder 200 con RespuestaDto OK-000 y el cobro y su nuevo estado
+ACT|N15|SRV|-4500|-46300|12000|3600|Rollback (si aplica) y JSON ErrorServicio con estado HTTP
+ACT|N16|CLI|-21000|-46300|15000|4400|Mostrar el mensaje de error con su código
+FIN|N17|CLI|-21000|-51600
+ACT|N18|CLI|-21000|-56900|15000|4400|Actualizar la lista de cobros
+FIN|N19|CLI|-21000|-62200
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12|Sí|
+FLU|N12|N13||
+FLU|N13|N14||30500,-38350;10000,-38350
+FLU|N5|N15|No: AUTH-003 · 401|-4500,-3900
+FLU|N8|N15|No: SYS-001 · 500|-4500,-14500
+FLU|N9|N15|No: QR-001 · 404|-4500,-19800
+FLU|N10|N15|No: AUTH-005 · 403|-4500,-25100
+FLU|N11|N15|No: QR-004 · 409|-4500,-30400
+FLU|N15|N16||
+FLU|N16|N17||
+FLU|N14|N18||10000,-56900
+FLU|N18|N19||

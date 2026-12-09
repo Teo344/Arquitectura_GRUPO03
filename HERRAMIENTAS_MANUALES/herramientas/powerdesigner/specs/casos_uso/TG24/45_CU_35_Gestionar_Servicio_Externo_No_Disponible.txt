@@ -1,0 +1,14 @@
+#|CU_35_Gestionar_Servicio_Externo_No_Disponible|Caso de uso Gestionar servicio externo no disponible|ECUD35: GESTIONAR SERVICIO EXTERNO NO DISPONIBLE – REST .NET BDD NUBE
+CU|ECUD35: Gestionar servicio externo no disponible|ECUD35|0|0|30000
+CU|ECUD9: Convertir moneda|ECUD9|-45304|32915|30000
+CU|ECUD10: Convertir saldos|ECUD10|-53259|17304|30000
+CU|ECUD12: Calcular ruta a una agencia|ECUD12|-56000|0|30000
+CU|ECUD13: Recomendar agencia más conveniente|ECUD13|-53259|-17304|30000
+CU|ECUD27: Consultar servicio externo|ECUD27|-45304|-32915|30000
+DEP|ECUD35|ECUD9|extend
+DEP|ECUD35|ECUD10|extend
+DEP|ECUD35|ECUD12|extend
+DEP|ECUD35|ECUD13|extend
+DEP|ECUD35|ECUD27|extend
+RECT|-75000|42715|19000|-38715
+TITULO|-73000|42215|17000|38215
