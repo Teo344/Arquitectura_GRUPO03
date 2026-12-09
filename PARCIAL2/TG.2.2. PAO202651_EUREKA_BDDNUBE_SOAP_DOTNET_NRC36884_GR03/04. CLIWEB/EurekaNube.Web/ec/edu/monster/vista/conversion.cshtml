@@ -1,0 +1,98 @@
+@model ConversionPantalla
+@* Conversión de monedas (RF-09) y saldos del cliente en otra moneda (RF-10). La tasa la obtiene el servidor;
+   si la API externa no respondió, el servidor usa la última tasa conocida y envía un aviso, que se muestra aquí. *@
+@{
+    bool cliente = Model.Sesion!.EsCliente;
+    ViewData["Titulo"] = "Convertir moneda";
+    ViewData["Subtitulo"] = "Tasa del día obtenida por el servidor";
+    ViewData["Volver"] = "~/Menu";
+}
+<main class="contenido dos-columnas columnas-42">
+    <form class="tarjeta pila" method="get" action="~/Conversion">
+        <input type="hidden" name="modo" value="@(Model.EsImporte ? "importe" : "saldos")">
+        <p class="sobretitulo">Conversión</p>
+        <h2 class="titulo espacio-xxs">@(Model.EsImporte ? "Convertir un importe" : "Mis saldos en otra moneda")</h2>
+        @if (cliente)
+        {
+            <nav class="selector espacio-m" aria-label="Tipo de conversión">
+                <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Conversion?modo=importe"), "Un importe", "CONVERSION", Model.EsImporte))" />
+                <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Conversion?modo=saldos"), "Mis saldos", "CUENTA", !Model.EsImporte))" />
+            </nav>
+        }
+        @if (Model.EsImporte)
+        {
+            <div class="espacio-m">
+                <partial name="_Campo" model="@(new CampoVista("importe", "Importe", Model.Importe, "100.00", "Cero o mayor", ModoEntrada: "decimal", Enfocar: true))" />
+            </div>
+            <div class="espacio-m">
+                <partial name="_Campo" model="@(new CampoVista("origen", "Moneda de origen", Model.Origen ?? "USD", "USD", "Código de 3 letras: USD, PEN, EUR...", Maximo: 3))" />
+            </div>
+        }
+        <div class="espacio-m">
+            <partial name="_Campo" model="@(new CampoVista("destino", "Moneda de destino", Model.Destino ?? (Model.EsImporte ? "PEN" : "USD"), "PEN",
+                "Código de 3 letras: USD, PEN, EUR...", Enfocar: !Model.EsImporte, Maximo: 3))" />
+        </div>
+        <div class="fila-chips">
+            @foreach (string m in Model.Monedas)
+            {
+                <partial name="_Chip" model="@(new ChipVista(m))" />
+            }
+        </div>
+        <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+            @Iconos.Svg("CONVERSION", 18)
+            <span class="boton-texto-contenido">@(Model.EsImporte ? "Convertir" : "Ver mis saldos convertidos")</span>
+        </button>
+        <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+    </form>
+
+    <div class="resultado">
+        @if (Model.EsImporte && Model.Conversion != null)
+        {
+            ConversionModelo c = Model.Conversion;
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("CONVERSION", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo">@Formato.Importe(c.Importe) @c.MonedaOrigen equivalen a</p>
+                        <h2 class="titular-mediano texto-azul-oscuro">@Formato.Importe(c.ImporteConvertido)</h2>
+                        <p class="boton-letra texto-cian">@c.MonedaDestino</p>
+                    </div>
+                </div>
+                <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(c.Advertencia, false))" /></div>
+                <hr class="divisor">
+                <dl class="ficha">
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Tasa", $"1 {c.MonedaOrigen} = {Formato.Tasa(c.Tasa)} {c.MonedaDestino}"))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Fecha de la tasa", c.FechaTasa))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Proveedor", c.Proveedor))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Origen de la tasa", c.DesdeCache ? "Guardada (caché de 30 min)" : "Consultada ahora"))" />
+                </dl>
+            </section>
+        }
+        else if (!Model.EsImporte && Model.Saldos != null)
+        {
+            SaldosConvertidosModelo s = Model.Saldos;
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <div class="crece">
+                        <p class="sobretitulo">Total de tus cuentas activas en @s.MonedaDestino</p>
+                        <h2 class="titular-mediano texto-azul-oscuro">@Formato.Importe(s.Total)</h2>
+                    </div>
+                    <partial name="_Chip" model="@(new ChipVista(s.Saldos.Count + " cuentas"))" />
+                </div>
+                <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(s.Advertencia, false))" /></div>
+                <dl class="ficha">
+                    @foreach (SaldoConvertidoModelo fila in s.Saldos)
+                    {
+                        <partial name="_FilaDato" model="@(new FilaDatoVista($"{fila.Cuenta} · {Formato.Importe(fila.Saldo)} {fila.Moneda}",
+                            fila.SaldoConvertido == null ? "Sin tasa" : Formato.Importe(fila.SaldoConvertido, fila.MonedaDestino)))" />
+                    }
+                </dl>
+            </section>
+        }
+        else
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("CONVERSION", "Sin conversión",
+                Model.EsImporte ? "Escribe un importe y las monedas para ver su equivalencia." : "Elige la moneda para ver cuánto suman tus cuentas en ella."))" />
+        }
+    </div>
+</main>

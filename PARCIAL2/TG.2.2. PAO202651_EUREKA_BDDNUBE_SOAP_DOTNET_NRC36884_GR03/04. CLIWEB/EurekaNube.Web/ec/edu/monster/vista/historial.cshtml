@@ -1,0 +1,36 @@
+@model HistorialPantalla
+@* Historial de pagos con QR del cliente (RF-22), el más reciente primero; cada referencia abre su comprobante. *@
+@{
+    ViewData["Titulo"] = "Historial de pagos";
+    ViewData["Subtitulo"] = "Tus pagos con QR";
+    ViewData["Volver"] = "~/Menu";
+}
+@section Accion {
+    <a class="boton boton-primario boton-auto" href="~/PagosQR">@Iconos.Svg("QR", 18)Nuevo pago</a>
+}
+<main class="contenido">
+    <partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" />
+    @if (Model.Pagos.Count == 0 && string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <partial name="_EstadoVacio" model="@(new EstadoVacioVista("HISTORIAL", "Todavía no tienes pagos", "Cuando pagues con un código QR, tus pagos aparecerán aquí."))" />
+    }
+    else if (Model.Pagos.Count > 0)
+    {
+        <section class="tarjeta">
+            <div class="encabezado">
+                <div class="crece">
+                    <p class="sobretitulo">Pagos con QR</p>
+                    <h2 class="titulo">Del más reciente al más antiguo</h2>
+                </div>
+                <partial name="_Chip" model="@(new ChipVista(Model.Pagos.Count + " pagos"))" />
+            </div>
+            <p class="leyenda secundario espacio-xs">Toca una referencia para ver su comprobante.</p>
+            <ul class="movimientos">
+                @foreach (PagoModelo p in Model.Pagos)
+                {
+                    <partial name="_ItemPago" model="@(new ItemPagoVista(p, Url.Content("~/PagosQR/Comprobante?referencia=" + Uri.EscapeDataString(p.Referencia ?? "")), false))" />
+                }
+            </ul>
+        </section>
+    }
+</main>

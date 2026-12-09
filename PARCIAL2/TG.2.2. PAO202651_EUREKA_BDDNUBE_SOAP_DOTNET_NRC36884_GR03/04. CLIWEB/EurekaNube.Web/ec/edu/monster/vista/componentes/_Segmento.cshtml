@@ -1,0 +1,9 @@
+@model SegmentoVista
+@* Opción del selector segmentado: la elegida se marca con fondo blanco, borde y negrita, no solo con color. *@
+<a class="segmento@(Model.Elegido ? " elegido" : "")" href="@Model.Href" aria-current="@(Model.Elegido ? "page" : null)">
+    @if (Model.Icono != null)
+    {
+        @Iconos.Svg(Model.Icono, 18)
+    }
+    <span>@Model.Texto</span>
+</a>

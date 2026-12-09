@@ -1,0 +1,272 @@
+@page "/clientes"
+@page "/clientes/{ModoRuta}"
+@implements IDisposable
+@inject ClienteSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Clientes (RF-14 y RF-15, solo administrador): búsqueda con la lista y el detalle, o el registro de un cliente nuevo. *@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Clientes" Subtitulo="Registro y consulta de clientes del banco" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--cuenta">
+                <div>
+                    <Tarjeta>
+                        <SelectorSegmentado T="Modo" Opciones="modos" Seleccionada="modo" SeleccionadaChanged="CambiarModo"
+                                            Texto="EtiquetaDe" Icono="IconoDe" Habilitado="!cargando" />
+                        @if (modo == Modo.Consultar)
+                        {
+                            <div class="eb-sobretitulo eb-espacio-m">Buscar</div>
+                            <div class="eb-h4 eb-espacio-xxs">Consultar clientes</div>
+                            <div class="eb-espacio-m">
+                                <CampoTexto Etiqueta="Cédula, nombre o apellido" @bind-Valor="filtro" Marcador="Ej. 1712345678 o Pérez"
+                                            Ayuda="Vacío muestra todos los clientes" AlConfirmar="Buscar" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-espacio-l">
+                                <Boton Texto="Buscar clientes" IconoBoton="NombreIcono.Buscar" Cargando="cargando" AlPulsar="Buscar" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="eb-sobretitulo eb-espacio-m">Nuevo cliente</div>
+                            <div class="eb-h4 eb-espacio-xxs">Registrar cliente</div>
+                            <p class="eb-cuerpo eb-texto-secundario">Podrá ingresar a la banca en línea con el usuario y la contraseña que escribas.</p>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Cédula" @bind-Valor="cedula" Marcador="1712345678" Ayuda="10 dígitos" ModoTeclado="numeric" Habilitado="!cargando" /></div>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Nombres" @bind-Valor="nombres" Marcador="Juan Carlos" Habilitado="!cargando" /></div>
+                            <div class="eb-fila-campos eb-espacio-m">
+                                <CampoTexto Etiqueta="Apellido paterno" @bind-Valor="apellidoPaterno" Marcador="Pérez" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Apellido materno" @bind-Valor="apellidoMaterno" Marcador="López" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-fila-campos eb-espacio-m">
+                                <CampoTexto Etiqueta="Ciudad" @bind-Valor="ciudad" Marcador="Quito" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Teléfono" @bind-Valor="telefono" Marcador="0991234567" ModoTeclado="tel" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Dirección" @bind-Valor="direccion" Marcador="Av. Amazonas N24-03" Habilitado="!cargando" /></div>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Correo" @bind-Valor="correo" Marcador="cliente@correo.com" ModoTeclado="email" Habilitado="!cargando" /></div>
+                            <div class="eb-etiqueta eb-espacio-m">Banca en línea</div>
+                            <div class="eb-espacio-xs"><CampoTexto Etiqueta="Usuario" @bind-Valor="usuario" Marcador="juanperez" Habilitado="!cargando" /></div>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Contraseña" @bind-Valor="clave" EsClave="true" Ayuda="Mínimo 8 caracteres" Habilitado="!cargando" /></div>
+                            <div class="eb-espacio-l">
+                                <Boton Texto="Registrar cliente" IconoBoton="NombreIcono.Agregar" Cargando="cargando" AlPulsar="Registrar" />
+                            </div>
+                        }
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+
+                    @if (modo == Modo.Consultar && clientes != null)
+                    {
+                        <Tarjeta Clase="eb-espacio-m">
+                            <div class="eb-encabezado">
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Resultado</div>
+                                    <div class="eb-h4">Clientes</div>
+                                </div>
+                                <Chip Texto="@($"{clientes.Count} clientes")" />
+                            </div>
+                            @if (clientes.Count == 0)
+                            {
+                                <p class="eb-cuerpo eb-texto-secundario eb-espacio-m">Ningún cliente coincide con la búsqueda.</p>
+                            }
+                            @foreach (ClienteModelo c in clientes)
+                            {
+                                <div class="eb-item">
+                                    <IconoEnCaja IconoCaja="NombreIcono.Clientes" Estilo="@(c.Codigo == detalle?.Codigo ? "cian" : "azul")" Tamano="36" TamanoIcono="18" />
+                                    <div class="eb-item__textos">
+                                        <div class="eb-item__titulo">@c.NombreCompleto</div>
+                                        <div class="eb-item__detalle">Código @c.Codigo · Cédula @Formato.ValorO(c.Cedula)</div>
+                                    </div>
+                                    <Boton Texto="Ver" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Ver" Clase="eb-boton--compacto"
+                                           Habilitado="!cargando" AlPulsar="() => controlador.VerAsync(c.Codigo)" />
+                                </div>
+                            }
+                        </Tarjeta>
+                    }
+                </div>
+
+                <div>
+                    @if (detalle != null)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Clientes" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Cliente @detalle.Codigo</div>
+                                    <div class="eb-h4">@detalle.NombreCompleto</div>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(detalle.Estado))
+                                {
+                                    <ChipEstado Estado="@detalle.Estado" />
+                                }
+                            </div>
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Cédula" Valor="@Formato.ValorO(detalle.Cedula)" />
+                            <FilaDato Etiqueta="Ciudad" Valor="@Formato.ValorO(detalle.Ciudad)" />
+                            <FilaDato Etiqueta="Dirección" Valor="@Formato.ValorO(detalle.Direccion)" />
+                            <FilaDato Etiqueta="Teléfono" Valor="@Formato.ValorO(detalle.Telefono)" />
+                            <FilaDato Etiqueta="Correo" Valor="@Formato.ValorO(detalle.Correo)" />
+                            <FilaDato Etiqueta="Usuario de banca en línea" Valor="@Formato.ValorO(detalle.Usuario)" />
+                            <div class="eb-sobretitulo eb-espacio-l">Cuentas (@detalle.Cuentas.Count)</div>
+                            @if (detalle.Cuentas.Count == 0)
+                            {
+                                <p class="eb-cuerpo eb-texto-secundario eb-espacio-xs">El cliente todavía no tiene cuentas.</p>
+                            }
+                            @foreach (CuentaModelo c in detalle.Cuentas)
+                            {
+                                <div class="eb-item">
+                                    <IconoEnCaja IconoCaja="NombreIcono.Cuenta" Tamano="36" TamanoIcono="18" />
+                                    <div class="eb-item__textos">
+                                        <div class="eb-item__titulo">@c.Codigo · @Formato.Importe(c.Saldo, c.Moneda)</div>
+                                        <div class="eb-item__detalle">Sucursal @Formato.ValorO(c.Sucursal)</div>
+                                    </div>
+                                    <ChipEstado Estado="@c.Estado" />
+                                </div>
+                                <div class="eb-item__acciones">
+                                    <Boton Texto="Ver movimientos" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Movimientos"
+                                           AlPulsar="@(() => Navegacion.NavigateTo("cuenta/movimientos/" + c.Codigo))" />
+                                </div>
+                            }
+                        </Tarjeta>
+                    }
+                    else
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Clientes" Titulo="Ningún cliente elegido"
+                                     Texto="Busca y pulsa Ver en un cliente para ver sus datos y cuentas, o registra un cliente nuevo." />
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private enum Modo { Consultar, Registrar }
+
+    private static readonly IReadOnlyList<Modo> modos = [Modo.Consultar, Modo.Registrar];
+
+    [Parameter] public string? ModoRuta { get; set; }
+
+    private ClienteControlador? controlador;
+    private Modo modo;
+    private string? filtro;
+    private IReadOnlyList<ClienteModelo>? clientes;
+    private ClienteModelo? detalle;
+    private string? cedula, nombres, apellidoPaterno, apellidoMaterno, ciudad, direccion, telefono, correo, usuario, clave;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        modo = ModoRuta == "nuevo" ? Modo.Registrar : Modo.Consultar;
+        controlador = new ClienteControlador(this, Servicio, sesion);
+        if (modo == Modo.Consultar)
+        {
+            await controlador.BuscarAsync(null);
+        }
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarClientes(IReadOnlyList<ClienteModelo> lista)
+    {
+        clientes = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarDetalle(ClienteModelo cliente)
+    {
+        detalle = cliente;
+        StateHasChanged();
+    }
+
+    public void MostrarRegistrado(ClienteModelo registrado)
+    {
+        detalle = registrado;
+        cedula = nombres = apellidoPaterno = apellidoMaterno = ciudad = direccion = telefono = correo = usuario = clave = null;
+        MostrarMensaje($"Cliente {registrado.NombreCompleto} registrado con el código {registrado.Codigo}. "
+            + $"Ya puede ingresar a la banca en línea con el usuario {registrado.Usuario}.", false);
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Buscar()
+    {
+        return controlador!.BuscarAsync(filtro);
+    }
+
+    private Task Registrar()
+    {
+        return controlador!.RegistrarAsync(new ClienteModelo
+        {
+            Cedula = cedula, Nombres = nombres, ApellidoPaterno = apellidoPaterno, ApellidoMaterno = apellidoMaterno,
+            Ciudad = ciudad, Direccion = direccion, Telefono = telefono, Correo = correo, Usuario = usuario, Clave = clave
+        });
+    }
+
+    private async Task CambiarModo(Modo nuevo)
+    {
+        modo = nuevo;
+        mensaje = null;
+        if (modo == Modo.Consultar && clientes == null)
+        {
+            await controlador!.BuscarAsync(null);
+        }
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+
+    private static string EtiquetaDe(Modo m)
+    {
+        return m == Modo.Consultar ? "Consultar" : "Registrar";
+    }
+
+    private static NombreIcono IconoDe(Modo m)
+    {
+        return m == Modo.Consultar ? NombreIcono.Buscar : NombreIcono.Agregar;
+    }
+}

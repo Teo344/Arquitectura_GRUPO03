@@ -1,0 +1,45 @@
+@typeparam T
+@*
+    Lista desplegable con el mismo diseño del CampoTexto: etiqueta encima, caja de 48 de alto y
+    ayuda debajo. Se usa para elegir una cuenta propia, una agencia o una moneda.
+*@
+<div class="eb-campo">
+    <label class="eb-campo__etiqueta" for="@id">@Etiqueta</label>
+    <div class="eb-campo__caja @(Habilitado ? "" : "eb-campo__caja--deshabilitada")">
+        <select id="@id" class="eb-campo__entrada eb-campo__lista" disabled="@(!Habilitado)" @onchange="Cambiar">
+            @if (TextoVacio != null)
+            {
+                <option value="" selected="@(Seleccionada == null)">@TextoVacio</option>
+            }
+            @for (int i = 0; i < Opciones.Count; i++)
+            {
+                <option value="@i" selected="@(EqualityComparer<T>.Default.Equals(Opciones[i], Seleccionada))">@Texto(Opciones[i])</option>
+            }
+        </select>
+    </div>
+    @if (Ayuda != null)
+    {
+        <div class="eb-campo__ayuda">@Ayuda</div>
+    }
+</div>
+
+@code {
+    private static int contador;
+
+    private readonly string id = "lista-" + Interlocked.Increment(ref contador);
+
+    [Parameter, EditorRequired] public string Etiqueta { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<T> Opciones { get; set; } = Array.Empty<T>();
+    [Parameter] public T? Seleccionada { get; set; }
+    [Parameter] public EventCallback<T?> SeleccionadaChanged { get; set; }
+    [Parameter, EditorRequired] public Func<T, string> Texto { get; set; } = o => o?.ToString() ?? "";
+    [Parameter] public string? TextoVacio { get; set; }
+    [Parameter] public string? Ayuda { get; set; }
+    [Parameter] public bool Habilitado { get; set; } = true;
+
+    private Task Cambiar(ChangeEventArgs e)
+    {
+        Seleccionada = int.TryParse(e.Value?.ToString(), out int i) && i >= 0 && i < Opciones.Count ? Opciones[i] : default;
+        return SeleccionadaChanged.InvokeAsync(Seleccionada);
+    }
+}

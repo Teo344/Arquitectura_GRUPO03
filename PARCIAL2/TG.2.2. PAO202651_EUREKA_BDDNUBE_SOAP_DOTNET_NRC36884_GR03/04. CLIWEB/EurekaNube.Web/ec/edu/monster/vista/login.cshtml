@@ -1,0 +1,56 @@
+@model LoginPantalla
+@* Vista de acceso (RF-01): foto con la marca a la izquierda y el formulario a la derecha. Primero se elige el tipo de usuario. *@
+@{
+    ViewData["Pestana"] = "Iniciar sesión";
+    bool esCliente = Model.Tipo == TipoUsuario.Cliente;
+    string volver = string.IsNullOrEmpty(Model.Volver) ? "" : "&volver=" + Uri.EscapeDataString(Model.Volver);
+}
+<main class="login">
+    <section class="login-marca" style="background-image: url('@Url.Content("~/img/fotoLogin.jpg")')">
+        <div class="login-marca-logo">
+            <span class="icono-caja icono-caja-36 icono-caja-accion">@Iconos.Svg("BANCO")</span>
+            <span class="sobretitulo texto-blanco">EurekaBank</span>
+        </div>
+        <div class="login-marca-textos">
+            <h1 class="titular-mediano texto-blanco">Tu banco en la nube,<br>simple y seguro</h1>
+            <p class="cuerpo texto-borde-suave">Cuentas, transferencias, conversión de monedas, agencias con ruta, clientes, comercios y pagos con código QR.</p>
+            <div class="fila-chips">
+                <partial name="_Chip" model="@(new ChipVista("SOAP", "cian-oscuro"))" />
+                <partial name="_Chip" model="@(new ChipVista(".NET"))" />
+                <partial name="_Chip" model="@(new ChipVista("BD en la nube"))" />
+                <partial name="_Chip" model="@(new ChipVista("Grupo 03"))" />
+            </div>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-contenido">
+            <form class="tarjeta pila" method="post" action="~/Login" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="tipo" value="@(esCliente ? "CLIENTE" : "EMPLEADO")">
+                <input type="hidden" name="volver" value="@Model.Volver">
+                <p class="sobretitulo">@(esCliente ? "Banca en línea" : "Acceso de empleados")</p>
+                <h2 class="titular-pequeno espacio-xs">Iniciar sesión</h2>
+                <p class="cuerpo secundario">Elige cómo vas a ingresar.</p>
+                <nav class="selector espacio-m" aria-label="Tipo de usuario">
+                    <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Login?tipo=EMPLEADO" + volver), "Soy empleado", "BANCO", !esCliente))" />
+                    <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Login?tipo=CLIENTE" + volver), "Soy cliente", "CUENTA", esCliente))" />
+                </nav>
+                <div class="espacio-l">
+                    <partial name="_Campo" model="@(new CampoVista("usuario", "Usuario", Model.Usuario, esCliente ? "Ej. juanperez" : "Ej. MONSTER o ADMIN",
+                        Ayuda: esCliente ? null : "Cajero o administrador: el rol lo asigna el banco.", Autocompletar: "username", Enfocar: string.IsNullOrEmpty(Model.Usuario)))" />
+                </div>
+                <div class="espacio-m">
+                    <partial name="_Campo" model="@(new CampoVista("clave", "Contraseña", Clave: true, Autocompletar: "current-password", Enfocar: !string.IsNullOrEmpty(Model.Usuario),
+                        Ayuda: esCliente ? "Después de 5 intentos fallidos el acceso se bloquea 5 minutos." : null))" />
+                </div>
+                <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                    @Iconos.Svg(esCliente ? "CUENTA" : "BANCO", 18)
+                    <span class="boton-texto-contenido">@(esCliente ? "Ingresar a mi banca" : "Ingresar")</span>
+                </button>
+                <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+            </form>
+            <p class="leyenda secundario centrado espacio-m">Cliente web · EurekaBank SOAP .NET · BD en la nube · Grupo 03</p>
+        </div>
+    </section>
+</main>

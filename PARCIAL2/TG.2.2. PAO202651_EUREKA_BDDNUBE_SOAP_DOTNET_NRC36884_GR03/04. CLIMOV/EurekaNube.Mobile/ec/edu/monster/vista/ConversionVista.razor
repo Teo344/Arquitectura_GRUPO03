@@ -1,0 +1,217 @@
+@page "/conversion"
+@page "/conversion/{ModoRuta}"
+@implements IDisposable
+@inject ConversionSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Conversión de monedas (RF-09) y saldos del cliente en otra moneda (RF-10); delega al ConversionControlador. *@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Convertir moneda" Subtitulo="Tasa del día obtenida por el servidor" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--cuenta">
+                <div>
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Conversión</div>
+                        <div class="eb-h4 eb-espacio-xxs">@(modo == Modo.Importe ? "Convertir un importe" : "Mis saldos en otra moneda")</div>
+                        @if (sesion!.EsCliente)
+                        {
+                            <div class="eb-espacio-m">
+                                <SelectorSegmentado T="Modo" Opciones="modos" Seleccionada="modo" SeleccionadaChanged="CambiarModo"
+                                                    Texto="EtiquetaDe" Icono="IconoDe" Habilitado="!cargando" />
+                            </div>
+                        }
+                        @if (modo == Modo.Importe)
+                        {
+                            <div class="eb-espacio-m">
+                                <CampoTexto Etiqueta="Importe" @bind-Valor="importe" Ayuda="Cero o mayor" Marcador="100.00"
+                                            ModoTeclado="decimal" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-espacio-m">
+                                <CampoLista T="string" Etiqueta="Moneda de origen" Opciones="Validacion.Monedas" Seleccionada="origen"
+                                            SeleccionadaChanged="m => origen = m" Texto="m => m" Habilitado="!cargando" />
+                            </div>
+                        }
+                        <div class="eb-espacio-m">
+                            <CampoLista T="string" Etiqueta="Moneda de destino" Opciones="Validacion.Monedas" Seleccionada="destino"
+                                        SeleccionadaChanged="m => destino = m" Texto="m => m" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-espacio-l">
+                            <Boton Texto="@(modo == Modo.Importe ? "Convertir" : "Ver mis saldos convertidos")" IconoBoton="NombreIcono.Conversion"
+                                   Cargando="cargando" AlPulsar="Convertir" />
+                        </div>
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+                </div>
+
+                <div>
+                    @if (modo == Modo.Importe && conversion != null)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Conversion" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">@Formato.Importe(conversion.Importe) @conversion.MonedaOrigen equivalen a</div>
+                                    <div class="eb-h2 eb-texto-oscuro">@Formato.Importe(conversion.ImporteConvertido)</div>
+                                    <div class="eb-etiqueta eb-texto-cian">@conversion.MonedaDestino</div>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(conversion.Advertencia))
+                            {
+                                <div class="eb-espacio-m"><Alerta Mensaje="@conversion.Advertencia" /></div>
+                            }
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Tasa" Valor="@($"1 {conversion.MonedaOrigen} = {Formato.Tasa(conversion.Tasa)} {conversion.MonedaDestino}")" />
+                            <FilaDato Etiqueta="Fecha de la tasa" Valor="@Formato.ValorO(conversion.FechaTasa)" />
+                            <FilaDato Etiqueta="Proveedor" Valor="@Formato.ValorO(conversion.Proveedor)" />
+                            <FilaDato Etiqueta="Origen de la tasa" Valor="@(conversion.DesdeCache ? "Guardada (caché de 30 min)" : "Consultada ahora")" />
+                        </Tarjeta>
+                    }
+                    else if (modo == Modo.Saldos && saldos != null)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Total de tus cuentas activas en @saldos.MonedaDestino</div>
+                                    <div class="eb-h2 eb-texto-oscuro">@Formato.Importe(saldos.Total)</div>
+                                </div>
+                                <Chip Texto="@($"{saldos.Saldos.Count} cuentas")" />
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(saldos.Advertencia))
+                            {
+                                <div class="eb-espacio-m"><Alerta Mensaje="@saldos.Advertencia" /></div>
+                            }
+                            <hr class="eb-divisor eb-espacio-m" />
+                            @foreach (SaldoConvertidoModelo fila in saldos.Saldos)
+                            {
+                                <FilaDato Etiqueta="@($"{fila.Cuenta} · {Formato.Importe(fila.Saldo)} {fila.Moneda}")"
+                                          Valor="@(fila.SaldoConvertido == null ? "Sin tasa" : Formato.Importe(fila.SaldoConvertido, fila.MonedaDestino))" />
+                            }
+                        </Tarjeta>
+                    }
+                    else
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Conversion" Titulo="Sin conversión"
+                                     Texto="@(modo == Modo.Importe ? "Escribe un importe y elige las monedas para ver su equivalencia." : "Elige la moneda para ver cuánto suman tus cuentas en ella.")" />
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private enum Modo { Importe, Saldos }
+
+    private static readonly IReadOnlyList<Modo> modos = [Modo.Importe, Modo.Saldos];
+
+    [Parameter] public string? ModoRuta { get; set; }
+
+    private ConversionControlador? controlador;
+    private SesionModelo? sesion;
+    private Modo modo;
+    private string? importe;
+    private string? origen = "USD";
+    private string? destino = "PEN";
+    private ConversionModelo? conversion;
+    private SaldosConvertidosModelo? saldos;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        modo = ModoRuta == "saldos" && sesion.EsCliente ? Modo.Saldos : Modo.Importe;
+        if (modo == Modo.Saldos)
+        {
+            destino = "USD";
+        }
+        controlador = new ConversionControlador(this, Servicio, sesion);
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarConversion(ConversionModelo resultado)
+    {
+        conversion = resultado;
+        StateHasChanged();
+    }
+
+    public void MostrarSaldos(SaldosConvertidosModelo resultado)
+    {
+        saldos = resultado;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Convertir()
+    {
+        return modo == Modo.Importe
+            ? controlador!.ConvertirAsync(importe, origen, destino)
+            : controlador!.ConvertirSaldosAsync(destino);
+    }
+
+    private void CambiarModo(Modo nuevo)
+    {
+        modo = nuevo;
+        mensaje = null;
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+
+    private static string EtiquetaDe(Modo m)
+    {
+        return m == Modo.Importe ? "Un importe" : "Mis saldos";
+    }
+
+    private static NombreIcono IconoDe(Modo m)
+    {
+        return m == Modo.Importe ? NombreIcono.Conversion : NombreIcono.Cuenta;
+    }
+}

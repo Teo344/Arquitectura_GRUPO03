@@ -1,0 +1,142 @@
+@page "/miscuentas"
+@implements IDisposable
+@inject CuentaSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Mis cuentas (RF-08, cliente): total por moneda de las cuentas activas y la lista de todas sus cuentas. *@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Mis cuentas" Subtitulo="Saldos y total por moneda" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+                @if (cargando && mias == null)
+                {
+                    <EstadoVacio IconoVacio="NombreIcono.Cuenta" Titulo="Cargando" Texto="Consultando tus cuentas en el servidor..." />
+                }
+                @if (mias != null)
+                {
+                    <TituloSeccion Sobretitulo="Total disponible" Titulo="Suma de tus cuentas activas" />
+                    <div class="eb-resumen">
+                        @foreach (TotalMonedaModelo total in mias.Totales)
+                        {
+                            <div class="eb-resumen__dato">
+                                <div class="eb-cuerpo eb-texto-secundario">Total en @total.Moneda</div>
+                                <div class="eb-resumen__cifra">@Formato.Importe(total.Total)</div>
+                            </div>
+                        }
+                    </div>
+                    <div class="eb-chips">
+                        <Boton Texto="Mis saldos en otra moneda" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Conversion"
+                               AlPulsar="@(() => Navegacion.NavigateTo("conversion/saldos"))" />
+                        <Boton Texto="Transferir" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Transferencia"
+                               AlPulsar="@(() => Navegacion.NavigateTo("transaccion/transferencia"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Cuentas" Titulo="@($"{mias.Cuentas.Count} cuentas a tu nombre")" />
+                    @if (mias.Cuentas.Count == 0)
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Cuenta" Titulo="Sin cuentas" Texto="No tienes cuentas registradas. Acércate a una agencia para abrir una." />
+                    }
+                    <div class="eb-cuadricula">
+                        @foreach (CuentaModelo c in mias.Cuentas)
+                        {
+                            <Tarjeta>
+                                <div class="eb-encabezado">
+                                    <IconoEnCaja IconoCaja="NombreIcono.Cuenta" Tamano="44" />
+                                    <div class="eb-encabezado__textos">
+                                        <div class="eb-sobretitulo">@c.Moneda</div>
+                                        <div class="eb-h4">@c.Codigo</div>
+                                    </div>
+                                    <ChipEstado Estado="@c.Estado" />
+                                </div>
+                                <div class="eb-h3 eb-texto-oscuro eb-espacio-m">@Formato.Importe(c.Saldo)</div>
+                                <div class="eb-leyenda eb-texto-secundario">Sucursal @Formato.ValorO(c.Sucursal)</div>
+                                <div class="eb-espacio-m">
+                                    <Boton Texto="Ver movimientos" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Movimientos"
+                                           AlPulsar="@(() => controlador.VerMovimientos(c.Codigo))" />
+                                </div>
+                            </Tarjeta>
+                        }
+                    </div>
+                }
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private MisCuentasControlador? controlador;
+    private MisCuentasModelo? mias;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new MisCuentasControlador(this, Servicio, sesion);
+        await controlador.CargarAsync();
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarCuentas(MisCuentasModelo modelo)
+    {
+        mias = modelo;
+        StateHasChanged();
+    }
+
+    public void AbrirMovimientos(string cuenta)
+    {
+        Navegacion.NavigateTo("cuenta/movimientos/" + cuenta);
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

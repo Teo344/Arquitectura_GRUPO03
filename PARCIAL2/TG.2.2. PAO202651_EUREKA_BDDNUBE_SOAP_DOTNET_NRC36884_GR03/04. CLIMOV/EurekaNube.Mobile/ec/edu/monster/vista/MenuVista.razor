@@ -1,0 +1,182 @@
+@page "/menu"
+@implements IDisposable
+@inject AutenticacionSoapService Autenticacion
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Vista del menú principal: muestra la sesión y las opciones del rol (administrador, cajero o cliente); delega al MenuControlador. *@
+@if (sesion != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="@($"Hola, {sesion.NombreEmpleado ?? "usuario"}")"
+                       Subtitulo="@(sesion.EsCliente ? $"Cliente {Formato.ValorO(sesion.CodigoCliente)} · Banca en línea" : $"{sesion.RolVisible} · Sucursal {Formato.ValorO(sesion.CodigoSucursal)} · {Formato.ValorO(sesion.Sucursal)}")">
+            <Accion>
+                <Boton Texto="Salir" Estilo="Boton.EstiloBoton.Peligro" IconoBoton="NombreIcono.Salir"
+                       Cargando="cargando" AlPulsar="controlador.CerrarSesionAsync" />
+            </Accion>
+        </BarraSuperior>
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                <div>
+                    <div class="eb-sobretitulo">@(sesion.EsCliente ? "Mi banca en línea" : sesion.EsCajero ? "Panel de ventanilla" : "Panel de administración")</div>
+                    <h1 class="eb-h3">¿Qué deseas hacer hoy?</h1>
+                </div>
+                <div>
+                    <Chip Texto="@($"Sesión activa hasta las {Formato.HoraLocal(sesion.ExpiraEn)} · se renueva con cada operación")"
+                          Estilo="cian" IconoChip="NombreIcono.Info" />
+                </div>
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+
+                @if (sesion.EsCajero)
+                {
+                    <TituloSeccion Sobretitulo="Consultas" Titulo="Información de cuentas" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Consultar cuenta" Descripcion="Titular, moneda, saldo y estado de una cuenta."
+                                       IconoAccion="NombreIcono.Cuenta" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cuenta"))" />
+                        <TarjetaAccion Titulo="Movimientos" Descripcion="Historial de ingresos y salidas de una cuenta."
+                                       IconoAccion="NombreIcono.Movimientos" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cuenta/movimientos"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Transacciones" Titulo="Registrar una operación" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Depósito" Descripcion="Suma un importe al saldo de una cuenta."
+                                       IconoAccion="NombreIcono.Deposito" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("transaccion/deposito"))" />
+                        <TarjetaAccion Titulo="Retiro" Descripcion="Descuenta un importe con saldo suficiente."
+                                       IconoAccion="NombreIcono.Retiro" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("transaccion/retiro"))" />
+                        <TarjetaAccion Titulo="Transferencia" Descripcion="Mueve fondos entre cuentas de la misma moneda."
+                                       IconoAccion="NombreIcono.Transferencia" Acento="true" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("transaccion/transferencia"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Servicios" Titulo="Monedas y agencias" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Convertir moneda" Descripcion="Equivalencia de un importe con la tasa del día."
+                                       IconoAccion="NombreIcono.Conversion" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("conversion"))" />
+                        <TarjetaAccion Titulo="Agencias y ruta" Descripcion="Mapa, cómo llegar y la agencia más conveniente."
+                                       IconoAccion="NombreIcono.Agencia" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("agencias"))" />
+                    </div>
+                }
+                else if (sesion.EsAdministrador)
+                {
+                    <TituloSeccion Sobretitulo="Clientes" Titulo="Clientes del banco" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Registrar cliente" Descripcion="Datos del cliente y su usuario de banca en línea."
+                                       IconoAccion="NombreIcono.Agregar" Acento="true" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("clientes/nuevo"))" />
+                        <TarjetaAccion Titulo="Consultar clientes" Descripcion="Busca por cédula o nombre y mira sus cuentas."
+                                       IconoAccion="NombreIcono.Clientes" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("clientes"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Comercios y pagos con QR" Titulo="Administrar comercios" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Comercios y cobros QR" Descripcion="Registra, activa o desactiva comercios y genera cobros."
+                                       IconoAccion="NombreIcono.Comercio" Acento="true" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("comercios"))" />
+                        <TarjetaAccion Titulo="Cobros de los comercios" Descripcion="Cobros generados y pagos recibidos por todos."
+                                       IconoAccion="NombreIcono.Cobros" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cobros"))" />
+                        <TarjetaAccion Titulo="Ver un comprobante" Descripcion="Busca un pago con QR por su referencia."
+                                       IconoAccion="NombreIcono.Movimientos" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("comprobante"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Consultas y servicios" Titulo="Cuentas, monedas y agencias" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Consultar cuenta" Descripcion="Titular, moneda, saldo y estado de una cuenta."
+                                       IconoAccion="NombreIcono.Cuenta" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cuenta"))" />
+                        <TarjetaAccion Titulo="Movimientos" Descripcion="Historial de ingresos y salidas de una cuenta."
+                                       IconoAccion="NombreIcono.Movimientos" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cuenta/movimientos"))" />
+                        <TarjetaAccion Titulo="Convertir moneda" Descripcion="Equivalencia de un importe con la tasa del día."
+                                       IconoAccion="NombreIcono.Conversion" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("conversion"))" />
+                        <TarjetaAccion Titulo="Agencias y ruta" Descripcion="Mapa, cómo llegar y la agencia más conveniente."
+                                       IconoAccion="NombreIcono.Agencia" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("agencias"))" />
+                    </div>
+                }
+                else
+                {
+                    <TituloSeccion Sobretitulo="Mis cuentas" Titulo="Saldos y movimientos" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Mis cuentas y saldos" Descripcion="Todas tus cuentas y el total por moneda."
+                                       IconoAccion="NombreIcono.Cuenta" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("miscuentas"))" />
+                        <TarjetaAccion Titulo="Movimientos" Descripcion="Historial de ingresos y salidas de una cuenta tuya."
+                                       IconoAccion="NombreIcono.Movimientos" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cuenta/movimientos"))" />
+                        <TarjetaAccion Titulo="Transferir" Descripcion="Envía dinero desde una de tus cuentas."
+                                       IconoAccion="NombreIcono.Transferencia" Acento="true" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("transaccion/transferencia"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Pagos con QR" Titulo="Paga en comercios" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Pagar con QR" Descripcion="Escanea el código del comercio, revisa el importe y paga."
+                                       IconoAccion="NombreIcono.Qr" Acento="true" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("pagoqr"))" />
+                        <TarjetaAccion Titulo="Historial de pagos" Descripcion="Tus pagos con QR, del más reciente al más antiguo."
+                                       IconoAccion="NombreIcono.Historial" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("historial"))" />
+                        <TarjetaAccion Titulo="Ver un comprobante" Descripcion="Busca un pago por su referencia."
+                                       IconoAccion="NombreIcono.Movimientos" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("comprobante"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Mis comercios" Titulo="Cobra con QR" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Generar cobro QR" Descripcion="Si tienes un comercio, crea un cobro con importe y vigencia."
+                                       IconoAccion="NombreIcono.Comercio" Acento="true" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("comercios"))" />
+                        <TarjetaAccion Titulo="Cobros recibidos" Descripcion="Cobros generados y pagos recibidos en tus comercios."
+                                       IconoAccion="NombreIcono.Cobros" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("cobros"))" />
+                    </div>
+
+                    <TituloSeccion Sobretitulo="Servicios" Titulo="Monedas y agencias" />
+                    <div class="eb-cuadricula">
+                        <TarjetaAccion Titulo="Convertir moneda" Descripcion="Equivalencia de un importe con la tasa del día."
+                                       IconoAccion="NombreIcono.Conversion" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("conversion"))" />
+                        <TarjetaAccion Titulo="Mis saldos en otra moneda" Descripcion="Cuánto suman tus cuentas en USD, EUR, PEN..."
+                                       IconoAccion="NombreIcono.Conversion" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("conversion/saldos"))" />
+                        <TarjetaAccion Titulo="Agencias y ruta" Descripcion="Mapa, cómo llegar y la agencia más conveniente."
+                                       IconoAccion="NombreIcono.Agencia" Habilitado="!cargando" AlPulsar="@(() => controlador.Abrir("agencias"))" />
+                    </div>
+                }
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private MenuControlador controlador = default!;
+    private SesionModelo? sesion;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            VolverAlLogin("Inicia sesión para continuar.", true);
+            return;
+        }
+        (mensaje, mensajeEsError) = Estado.TomarMensaje();
+        controlador = new MenuControlador(this, Autenticacion, sesion);
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        StateHasChanged();
+    }
+
+    public void MostrarPantalla(string ruta)
+    {
+        Navegacion.NavigateTo(ruta);
+    }
+
+    /// <summary>Cierra las pantallas de la sesión y vuelve al login, opcionalmente con un mensaje.</summary>
+    public void VolverAlLogin(string mensaje, bool esError)
+    {
+        Estado.Terminar(mensaje, esError);
+        Navegacion.NavigateTo("", replace: true);
+    }
+}

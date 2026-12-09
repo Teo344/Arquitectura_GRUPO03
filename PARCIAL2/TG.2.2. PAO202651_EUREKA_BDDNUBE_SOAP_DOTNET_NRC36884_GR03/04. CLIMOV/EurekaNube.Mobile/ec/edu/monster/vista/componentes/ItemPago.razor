@@ -1,0 +1,24 @@
+@*
+    Pago con QR en una lista, con el mismo diseño del movimiento: comercio (o cliente, si es un
+    cobro recibido), referencia, fecha e importe. Al pulsarlo se abre su comprobante.
+*@
+<button type="button" class="eb-movimiento eb-movimiento--boton" disabled="@(!AlPulsar.HasDelegate)" @onclick="AlPulsar">
+    <span class="eb-movimiento__circulo @(Ingreso ? "eb-movimiento__circulo--ingreso" : "eb-movimiento__circulo--salida")"
+          title="@(Ingreso ? "Cobro" : "Pago")">
+        <Icono Nombre="NombreIcono.Qr" Tamano="20" />
+    </span>
+    <span class="eb-movimiento__datos">
+        <span class="eb-movimiento__tipo">@(Ingreso ? Formato.ValorO(Pago.Cliente) : Formato.ValorO(Pago.NombreEstablecimiento))</span>
+        <span class="eb-movimiento__detalle">@Pago.Referencia  ·  @Formato.Fecha(Pago.FechaPago)</span>
+    </span>
+    <span class="eb-movimiento__importe">
+        <span class="@(Ingreso ? "eb-texto-exito" : "eb-texto-error")">@(Ingreso ? "+ " : "− ")@Formato.Importe(Pago.Importe, Pago.Moneda)</span>
+        <span class="eb-movimiento__accion">@Pago.Estado</span>
+    </span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public PagoModelo Pago { get; set; } = default!;
+    [Parameter] public bool Ingreso { get; set; }
+    [Parameter] public EventCallback AlPulsar { get; set; }
+}
