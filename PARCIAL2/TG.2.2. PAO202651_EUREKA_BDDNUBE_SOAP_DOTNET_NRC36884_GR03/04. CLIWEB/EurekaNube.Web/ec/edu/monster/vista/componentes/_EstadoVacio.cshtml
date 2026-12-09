@@ -1,0 +1,7 @@
+@model EstadoVacioVista
+@* Estado vacío: mensaje centrado que dice qué hacer cuando todavía no hay datos. *@
+<div class="estado-vacio">
+    <span class="icono-caja icono-caja-56 icono-caja-azul">@Iconos.Svg(Model.Icono, 28)</span>
+    <h3 class="titulo">@Model.Titulo</h3>
+    <p class="cuerpo secundario">@Model.Texto</p>
+</div>

@@ -1,0 +1,9 @@
+@model ChipVista
+@* Chip: etiqueta pequeña con radio 6. *@
+<span class="chip chip-@Model.Variante">
+    @if (Model.Icono != null)
+    {
+        @Iconos.Svg(Model.Icono, 14)
+    }
+    @Model.Texto
+</span>

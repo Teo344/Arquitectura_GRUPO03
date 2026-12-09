@@ -1,0 +1,8 @@
+@model string?
+@* ChipEstado: ACTIVO, PAGADO o COMPLETADO en verde con check; PENDIENTE en cian; cualquier otro estado en ámbar con advertencia. *@
+@{
+    string estado = string.IsNullOrWhiteSpace(Model) ? "SIN ESTADO" : Model;
+    bool bueno = estado is "ACTIVO" or "PAGADO" or "COMPLETADO";
+    bool pendiente = estado == "PENDIENTE";
+}
+<partial name="_Chip" model="@(new ChipVista(estado, bueno ? "exito" : pendiente ? "cian" : "advertencia", bueno ? "EXITO" : pendiente ? "INFO" : "ADVERTENCIA"))" />

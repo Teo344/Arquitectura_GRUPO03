@@ -1,0 +1,90 @@
+@model TransaccionPantalla
+@* Transacciones (RF-05 a RF-07): formulario, confirmación y comprobante. El cajero registra depósitos,
+   retiros y transferencias; el cliente solo transfiere y elige la cuenta de origen entre sus cuentas activas. *@
+@{
+    bool cliente = Model.Sesion!.EsCliente;
+    bool transferencia = Model.Tipo == TipoTransaccion.Transferencia;
+    string tipo = Model.Tipo.ToString().ToLowerInvariant();
+    string icono = Model.Tipo.ToString().ToUpperInvariant() == "DEPOSITO" ? "DEPOSITO" : transferencia ? "TRANSFERENCIA" : "RETIRO";
+    ViewData["Titulo"] = cliente ? "Transferir" : "Transacciones";
+    ViewData["Subtitulo"] = cliente ? "Desde una de tus cuentas" : "Depósitos, retiros y transferencias";
+    ViewData["Volver"] = "~/Menu";
+}
+<main class="contenido dos-columnas columnas-45">
+    <form class="tarjeta pila" method="post" action="~/Transacciones/Revisar" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="tipo" value="@tipo">
+        <p class="sobretitulo">Nueva operación</p>
+        <h2 class="titulo espacio-xxs">Registrar @Model.Tipo.NombreVisible().ToLowerInvariant()</h2>
+        @if (Model.Tipos.Count > 1)
+        {
+            <nav class="selector espacio-m" aria-label="Tipo de transacción">
+                @foreach (TipoTransaccion t in Model.Tipos)
+                {
+                    <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Transacciones?tipo=" + t.ToString().ToLowerInvariant()), t.NombreVisible(), t.ToString().ToUpperInvariant(), t == Model.Tipo))" />
+                }
+            </nav>
+        }
+        <div class="espacio-m">
+            @if (cliente)
+            {
+                <div class="campo">
+                    <label for="cuenta">Cuenta de origen</label>
+                    <div class="campo-caja">
+                        <select id="cuenta" name="cuenta" aria-describedby="cuenta-ayuda">
+                            @foreach (CuentaModelo c in Model.CuentasPropias)
+                            {
+                                <option value="@c.Codigo" selected="@(c.Codigo == Model.Cuenta)">@c.Codigo · @c.Moneda · saldo @Formato.Importe(c.Saldo)</option>
+                            }
+                        </select>
+                    </div>
+                    <p class="campo-ayuda" id="cuenta-ayuda">Solo aparecen tus cuentas activas</p>
+                </div>
+            }
+            else
+            {
+                <partial name="_Campo" model="@(new CampoVista("cuenta", transferencia ? "Cuenta de origen" : "Número de cuenta", Model.Cuenta, "00100001",
+                    "8 dígitos, por ejemplo 00100001", ModoEntrada: "numeric", Enfocar: Model.Pendiente == null, Maximo: 8))" />
+            }
+        </div>
+        @if (transferencia)
+        {
+            <div class="espacio-m">
+                <partial name="_Campo" model="@(new CampoVista("cuentaDestino", "Cuenta de destino", Model.CuentaDestino, "00200002",
+                    "Debe ser distinta de la de origen y de la misma moneda", ModoEntrada: "numeric", Enfocar: cliente && Model.Pendiente == null, Maximo: 8))" />
+            </div>
+        }
+        <div class="espacio-m">
+            <partial name="_Campo" model="@(new CampoVista("importe", "Importe", Model.Importe, "150.00", "Mayor que cero y con máximo dos decimales", ModoEntrada: "decimal"))" />
+        </div>
+        <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+            @Iconos.Svg(icono, 18)<span class="boton-texto-contenido">Revisar y confirmar</span>
+        </button>
+        <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+    </form>
+
+    <div class="resultado">
+        @if (Model.Comprobante == null)
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("MOVIMIENTOS", "Sin operaciones registradas", "Completa el formulario y confirma para ver aquí el comprobante con el nuevo saldo."))" />
+        }
+        else
+        {
+            <partial name="_Comprobante" model="Model.Comprobante" />
+        }
+    </div>
+</main>
+
+@if (Model.Pendiente != null)
+{
+    TransaccionModelo p = Model.Pendiente;
+    List<string[]> filas = new() { new[] { "Operación", p.Tipo.NombreVisible() }, new[] { transferencia ? "Cuenta de origen" : "Cuenta", p.Cuenta ?? "-" } };
+    if (transferencia)
+    {
+        filas.Add(new[] { "Cuenta de destino", p.CuentaDestino ?? "-" });
+    }
+    filas.Add(new[] { "Importe", Formato.Importe(p.Importe) });
+    <partial name="_Confirmacion" model="@(new ConfirmacionVista("Confirmar " + p.Tipo.NombreVisible().ToLowerInvariant(), filas,
+        Url.Content("~/Transacciones/Registrar"), Url.Content("~/Transacciones?tipo=" + tipo), "Registrar",
+        new Dictionary<string, string?> { ["tipo"] = tipo, ["cuenta"] = p.Cuenta, ["cuentaDestino"] = p.CuentaDestino, ["importe"] = p.Importe?.ToString(CultureInfo.InvariantCulture) }))" />
+}

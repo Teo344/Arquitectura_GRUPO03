@@ -1,0 +1,188 @@
+@model ComerciosPantalla
+@* Comercios y cobros QR (RF-16, RF-17 y RF-20). A la izquierda los comercios, el elegido con el formulario para
+   cobrar y sus cobros; a la derecha la imagen del QR del cobro, lista para que el cliente la escanee. El
+   administrador además registra comercios y los activa o desactiva. *@
+@{
+    bool admin = Model.Sesion!.EsAdministrador;
+    ViewData["Titulo"] = admin ? "Comercios y cobros QR" : "Mis comercios";
+    ViewData["Subtitulo"] = admin ? "Registra comercios y genera cobros con QR" : "Genera cobros con QR en tus comercios";
+    ViewData["Volver"] = "~/Menu";
+    EstablecimientoModelo? e = Model.Elegido;
+    EstablecimientoModelo n = Model.Nuevo;
+}
+@section Accion {
+    @if (admin)
+    {
+        <a class="boton boton-primario boton-auto" href="~/Comercios?nuevo=1">@Iconos.Svg("AGREGAR", 18)Registrar comercio</a>
+    }
+}
+<main class="contenido dos-columnas columnas-60">
+    <div class="pila">
+        <partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" />
+        @if (Model.Establecimientos.Count == 0 && !Model.Registrando)
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("COMERCIO", "Sin comercios",
+                admin ? "No hay comercios registrados. Pulsa Registrar comercio para crear el primero." : "No tienes comercios registrados. Pide al banco que registre tu comercio para cobrar con QR."))" />
+        }
+        @if (Model.Establecimientos.Count > 1)
+        {
+            <nav class="selector" aria-label="Comercios">
+                @foreach (EstablecimientoModelo est in Model.Establecimientos)
+                {
+                    <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Comercios?id=" + est.Id), est.Nombre ?? "Comercio", "COMERCIO", est.Id == e?.Id))" />
+                }
+            </nav>
+        }
+        @if (e != null)
+        {
+            <section class="tarjeta espacio-m">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("COMERCIO", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo">RUC @Formato.ValorO(e.Ruc)</p>
+                        <h2 class="titulo">@e.Nombre</h2>
+                        <p class="leyenda secundario">Cobra en la cuenta @Formato.ValorO(e.CuentaReceptora) (@Formato.ValorO(e.Moneda)) · dueño @Formato.ValorO(e.CodigoClienteDueno)</p>
+                    </div>
+                    <partial name="_ChipEstado" model="e.Estado" />
+                </div>
+                <dl class="ficha">
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Dirección", e.Direccion))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Teléfono", e.Telefono))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Correo", e.Correo))" />
+                </dl>
+                @if (admin)
+                {
+                    <form method="post" action="~/Comercios/Estado" class="espacio-m">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@e.Id">
+                        <input type="hidden" name="estado" value="@(e.Activo ? "INACTIVO" : "ACTIVO")">
+                        <button type="submit" class="boton @(e.Activo ? "boton-peligro" : "boton-secundario")" data-cargando>
+                            @Iconos.Svg(e.Activo ? "CANCELAR" : "EXITO", 18)
+                            <span class="boton-texto-contenido">@(e.Activo ? "Desactivar comercio" : "Activar comercio")</span>
+                        </button>
+                    </form>
+                }
+                <hr class="divisor">
+                @if (e.Activo)
+                {
+                    <form method="post" action="~/Comercios/GenerarCobro" class="pila" novalidate>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@e.Id">
+                        <p class="sobretitulo espacio-m">Nuevo cobro</p>
+                        <h3 class="titulo espacio-xxs">Cobrar con QR</h3>
+                        <div class="fila-campos espacio-m">
+                            <partial name="_Campo" model="@(new CampoVista("importe", "Importe (" + Formato.ValorO(e.Moneda) + ")", Model.Importe, "15.75", "Mayor que cero, dos decimales", ModoEntrada: "decimal"))" />
+                            <partial name="_Campo" model="@(new CampoVista("minutos", "Vigencia (minutos)", Model.Minutos, "15", "De 1 a 60", ModoEntrada: "numeric", Maximo: 2))" />
+                        </div>
+                        <div class="espacio-m">
+                            <partial name="_Campo" model="@(new CampoVista("concepto", "Concepto (opcional)", Model.Concepto, "Almuerzo ejecutivo", Maximo: 150))" />
+                        </div>
+                        <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                            @Iconos.Svg("QR", 18)<span class="boton-texto-contenido">Generar cobro QR</span>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista("El comercio está inactivo: no puede generar cobros. (QR-003)", true))" /></div>
+                }
+                <hr class="divisor espacio-m">
+                <div class="encabezado espacio-m">
+                    <div class="crece">
+                        <p class="sobretitulo">Cobros</p>
+                        <h3 class="titulo">Cobros generados</h3>
+                    </div>
+                    <a class="boton boton-texto boton-pequeno" href="@Url.Content("~/Cobros?comercio=" + e.Id)">@Iconos.Svg("COBROS", 16)Ver pagos recibidos</a>
+                </div>
+                @if (Model.Cobros.Count == 0)
+                {
+                    <p class="cuerpo secundario espacio-xs">Este comercio todavía no tiene cobros.</p>
+                }
+                <ul class="lista-qr">
+                    @foreach (CobroModelo c in Model.Cobros)
+                    {
+                        <li>
+                            <partial name="_ItemCobro" model="c" />
+                            @if (c.EsPendiente)
+                            {
+                                <a class="boton boton-secundario boton-pequeno" href="@Url.Content($"~/Comercios?id={e.Id}&cobro={Uri.EscapeDataString(c.TokenQR ?? "")}")">
+                                    @Iconos.Svg("VER", 16)Ver QR
+                                </a>
+                                <form method="post" action="~/Comercios/CancelarCobro">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@e.Id">
+                                    <input type="hidden" name="tokenQR" value="@c.TokenQR">
+                                    <button type="submit" class="boton boton-texto boton-pequeno" data-cargando>
+                                        <span class="boton-texto-contenido">Cancelar cobro</span>
+                                    </button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+
+    <div class="resultado pegajoso">
+        @if (Model.Registrando)
+        {
+            <form class="tarjeta pila" method="post" action="~/Comercios/Registrar" novalidate>
+                @Html.AntiForgeryToken()
+                <p class="sobretitulo">Nuevo comercio</p>
+                <h2 class="titulo espacio-xxs">Registrar comercio</h2>
+                <p class="cuerpo secundario">El dueño es un cliente del banco y la cuenta receptora debe ser suya y estar activa.</p>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("nombre", "Nombre", n.Nombre, "Restaurante Los Andes", Enfocar: true))" /></div>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("ruc", "RUC", n.Ruc, "1790012345001", "13 dígitos, termina en 001", ModoEntrada: "numeric", Maximo: 13))" /></div>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("direccion", "Dirección (opcional)", n.Direccion, "Av. 10 de Agosto N22-10"))" /></div>
+                <div class="fila-campos espacio-m">
+                    <partial name="_Campo" model="@(new CampoVista("telefono", "Teléfono (opcional)", n.Telefono, "022345678", ModoEntrada: "tel"))" />
+                    <partial name="_Campo" model="@(new CampoVista("correo", "Correo (opcional)", n.Correo, "comercio@correo.com", ModoEntrada: "email"))" />
+                </div>
+                <div class="fila-campos espacio-m">
+                    <partial name="_Campo" model="@(new CampoVista("codigoClienteDueno", "Código del dueño", n.CodigoClienteDueno, "00001", "5 dígitos", ModoEntrada: "numeric", Maximo: 5))" />
+                    <partial name="_Campo" model="@(new CampoVista("cuentaReceptora", "Cuenta receptora", n.CuentaReceptora, "00100001", "8 dígitos", ModoEntrada: "numeric", Maximo: 8))" />
+                </div>
+                <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                    @Iconos.Svg("AGREGAR", 18)<span class="boton-texto-contenido">Registrar comercio</span>
+                </button>
+                <a class="boton boton-texto espacio-xs" href="~/Comercios">Cancelar</a>
+            </form>
+        }
+        else if (Model.CobroVisible != null && Model.ImagenQR != null)
+        {
+            CobroModelo c = Model.CobroVisible;
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <div class="crece">
+                        <p class="sobretitulo">Código para cobrar</p>
+                        <h2 class="titulo">@Formato.Importe(c.Importe, c.Moneda)</h2>
+                    </div>
+                    <partial name="_ChipEstado" model="c.Estado" />
+                </div>
+                <img class="imagen-qr" src="data:image/png;base64,@Model.ImagenQR" alt="Código QR del cobro de @Formato.Importe(c.Importe, c.Moneda)">
+                <p class="cuerpo secundario centrado espacio-xs">El cliente lo escanea en "Pagar con QR". Vence a las @Formato.HoraLocal(c.FechaExpiracion).</p>
+                <hr class="divisor">
+                <dl class="ficha">
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Comercio", c.NombreEstablecimiento))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Concepto", c.Concepto))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Creado", Formato.Fecha(c.FechaCreacion)))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Vence", Formato.Fecha(c.FechaExpiracion)))" />
+                </dl>
+                <p class="leyenda secundario espacio-m">Contenido (para pegarlo si no hay cámara):</p>
+                <p class="texto-codigo espacio-xxs">@c.Contenido</p>
+                <a class="boton boton-secundario espacio-m" href="@Url.Content($"~/Comercios?id={e?.Id}&cobro={Uri.EscapeDataString(c.TokenQR ?? "")}")">
+                    @Iconos.Svg("HISTORIAL", 18)<span class="boton-texto-contenido">Actualizar estado del cobro</span>
+                </a>
+            </section>
+        }
+        else if (Model.CobroVisible != null)
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("QR", "Cobro " + Model.CobroVisible.Estado, "Este cobro ya no está pendiente, por eso su QR no se muestra."))" />
+        }
+        else
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("QR", "Ningún cobro elegido", "Genera un cobro o pulsa Ver QR en un cobro pendiente para mostrar aquí la imagen que escanea el cliente."))" />
+        }
+    </div>
+</main>

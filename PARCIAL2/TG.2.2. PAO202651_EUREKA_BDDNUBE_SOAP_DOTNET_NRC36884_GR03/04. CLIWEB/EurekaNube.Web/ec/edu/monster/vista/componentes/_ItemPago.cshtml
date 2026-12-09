@@ -1,0 +1,28 @@
+@model ItemPagoVista
+@* Pago con QR en una lista, con el mismo diseño del movimiento: comercio o cliente, referencia, fecha e importe. *@
+@{
+    PagoModelo p = Model.Pago;
+    bool ingreso = Model.Ingreso;
+}
+<li class="movimiento">
+    <span class="movimiento-circulo @(ingreso ? "ingreso" : "salida")" title="@(ingreso ? "Cobro" : "Pago")">@Iconos.Svg("QR")</span>
+    <span class="movimiento-textos">
+        <span class="cuerpo-grande-seminegrita">@(ingreso ? Formato.ValorO(p.Cliente) : Formato.ValorO(p.NombreEstablecimiento))</span>
+        <span class="leyenda secundario">
+            @if (Model.Enlace != null)
+            {
+                <a class="texto-cian" href="@Model.Enlace">@p.Referencia</a>
+            }
+            else
+            {
+                @p.Referencia
+            }
+            · @Formato.Fecha(p.FechaPago)
+            @(ingreso ? " · " + Formato.ValorO(p.NombreEstablecimiento) : " · Cuenta " + Formato.ValorO(p.CuentaOrigen))
+        </span>
+    </span>
+    <span class="movimiento-importe">
+        <span class="cuerpo-grande-negrita @(ingreso ? "texto-exito" : "texto-error")">@(ingreso ? "+ " : "− ")@Formato.Importe(p.Importe, p.Moneda)</span>
+        <span class="leyenda secundario">@p.Estado</span>
+    </span>
+</li>

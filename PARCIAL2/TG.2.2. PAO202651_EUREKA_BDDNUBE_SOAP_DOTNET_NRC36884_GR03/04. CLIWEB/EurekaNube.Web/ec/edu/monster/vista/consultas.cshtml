@@ -1,0 +1,109 @@
+@model ConsultaPantalla
+@* Consultas (RF-03 y RF-04): búsqueda a la izquierda y resultado a la derecha. El cliente solo ve sus propias cuentas. *@
+@{
+    bool cliente = Model.Sesion!.EsCliente;
+    ViewData["Titulo"] = "Consultas";
+    ViewData["Subtitulo"] = cliente ? "Tus cuentas y movimientos" : "Cuentas y movimientos";
+    ViewData["Volver"] = "~/Menu";
+}
+<main class="contenido dos-columnas columnas-42">
+    <form class="tarjeta pila" method="get" action="~/Consultas">
+        <input type="hidden" name="modo" value="@(Model.EsCuenta ? "cuenta" : "movimientos")">
+        <p class="sobretitulo">Consulta</p>
+        <h2 class="titulo espacio-xxs">Buscar una cuenta</h2>
+        <nav class="selector espacio-m" aria-label="Tipo de consulta">
+            <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Consultas?modo=cuenta&cuenta=" + Model.Cuenta), "Datos de la cuenta", "CUENTA", Model.EsCuenta))" />
+            <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Consultas?modo=movimientos&cuenta=" + Model.Cuenta), "Movimientos", "MOVIMIENTOS", !Model.EsCuenta))" />
+        </nav>
+        @if (cliente && Model.CuentasPropias.Count > 0)
+        {
+            <div class="campo espacio-m">
+                <label for="cuenta">Cuenta</label>
+                <div class="campo-caja">
+                    <select id="cuenta" name="cuenta" aria-describedby="cuenta-ayuda">
+                        @foreach (CuentaModelo c in Model.CuentasPropias)
+                        {
+                            <option value="@c.Codigo" selected="@(c.Codigo == Model.Cuenta)">@c.Codigo · @c.Moneda · saldo @Formato.Importe(c.Saldo)</option>
+                        }
+                    </select>
+                </div>
+                <p class="campo-ayuda" id="cuenta-ayuda">Solo aparecen tus cuentas.</p>
+            </div>
+        }
+        else
+        {
+            <div class="espacio-m">
+                <partial name="_Campo" model="@(new CampoVista("cuenta", "Número de cuenta", Model.Cuenta, cliente ? "00400001" : "00100001",
+                    cliente ? "8 dígitos. Solo puedes consultar tus propias cuentas." : "8 dígitos, por ejemplo 00100001", ModoEntrada: "numeric", Enfocar: true, Maximo: 8))" />
+            </div>
+        }
+        <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+            @Iconos.Svg(Model.EsCuenta ? "CUENTA" : "MOVIMIENTOS", 18)
+            <span class="boton-texto-contenido">@(Model.EsCuenta ? "Consultar cuenta" : "Ver movimientos")</span>
+        </button>
+        @if (cliente)
+        {
+            <a class="boton boton-texto espacio-xs" href="~/MisCuentas">@Iconos.Svg("CUENTA", 18)Ver la lista de mis cuentas</a>
+        }
+        <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+    </form>
+
+    <div class="resultado">
+        @if (Model.EsCuenta && Model.DatosCuenta == null)
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("CUENTA", "Sin consulta", "Escribe o elige un número de cuenta para ver su titular, saldo y estado."))" />
+        }
+        else if (Model.EsCuenta)
+        {
+            CuentaModelo c = Model.DatosCuenta!;
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("CUENTA", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo">Cuenta</p>
+                        <h2 class="titulo">@Formato.ValorO(c.Codigo)</h2>
+                    </div>
+                    <partial name="_ChipEstado" model="c.Estado" />
+                </div>
+                <p class="cuerpo secundario espacio-l">Saldo disponible</p>
+                <p class="titular-mediano texto-azul-oscuro">@Formato.Importe(c.Saldo)</p>
+                <p class="boton-letra texto-cian">@c.Moneda</p>
+                <hr class="divisor espacio-m">
+                <dl class="ficha">
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Titular", c.Titular))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Sucursal", c.Sucursal))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Fecha de creación", c.FechaCreacion))" />
+                </dl>
+                <a class="boton boton-secundario espacio-l" href="@Url.Content("~/Consultas?modo=movimientos&cuenta=" + c.Codigo)">
+                    @Iconos.Svg("MOVIMIENTOS", 18)<span class="boton-texto-contenido">Ver movimientos de esta cuenta</span>
+                </a>
+            </section>
+        }
+        else if (Model.Movimientos == null)
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("MOVIMIENTOS", "Sin consulta", "Escribe o elige un número de cuenta para ver su historial de movimientos."))" />
+        }
+        else if (Model.Movimientos.Count == 0)
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("INFO", "Cuenta " + Model.Cuenta, "La cuenta no registra movimientos."))" />
+        }
+        else
+        {
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <div class="crece">
+                        <p class="sobretitulo">Cuenta @Model.Cuenta</p>
+                        <h2 class="titulo">Historial de movimientos</h2>
+                    </div>
+                    <partial name="_Chip" model="@(new ChipVista(Model.Movimientos.Count + " movimientos"))" />
+                </div>
+                <ul class="movimientos">
+                    @foreach (MovimientoModelo m in Model.Movimientos)
+                    {
+                        <partial name="_ItemMovimiento" model="m" />
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</main>

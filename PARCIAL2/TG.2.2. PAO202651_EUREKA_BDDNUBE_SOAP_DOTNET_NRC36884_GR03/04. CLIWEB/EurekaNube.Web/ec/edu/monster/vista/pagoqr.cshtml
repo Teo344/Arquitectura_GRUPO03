@@ -1,0 +1,135 @@
+@model PagoQRPantalla
+@* Pago con QR dinámico (RF-18 y RF-19) en tres pasos: 1) leer el QR con la cámara, desde una imagen o pegando su
+   contenido; 2) ver el cobro y elegir la cuenta; 3) confirmar. El importe lo fija el comercio. Si la comunicación
+   falla al pagar, el reintento usa la misma clave de idempotencia y el servidor no cobra dos veces. *@
+@{
+    int paso = Model.Paso;
+    CobroModelo? cobro = Model.Cobro;
+    ViewData["Titulo"] = "Pagar con QR";
+    ViewData["Subtitulo"] = "Paga en comercios desde tus cuentas";
+    ViewData["Volver"] = "~/Menu";
+    ViewData["LectorQR"] = cobro == null;
+}
+<main class="contenido dos-columnas columnas-45">
+    <div class="tarjeta pila">
+        <ol class="flujo" aria-label="Pasos del pago">
+            <li class="@(paso == 1 ? "actual" : "hecho")"><span class="flujo-numero">1</span>Leer el QR</li>
+            <li class="@(paso == 2 ? "actual" : paso > 2 ? "hecho" : "")"><span class="flujo-numero">2</span>Datos del pago</li>
+            <li class="@(paso == 3 ? "actual" : "")"><span class="flujo-numero">3</span>Confirmar</li>
+        </ol>
+        <hr class="divisor">
+
+        @if (cobro == null)
+        {
+            <h2 class="titulo espacio-m">Lee el código QR del comercio</h2>
+            <p class="cuerpo secundario espacio-xxs">Apunta la cámara al código o elige una foto del QR. Se valida solo al leerlo.</p>
+            <div id="lector" class="lector espacio-m"></div>
+            <div class="fila-botones espacio-m">
+                <button type="button" class="boton boton-secundario" id="abrir-camara">
+                    @Iconos.Svg("CAMARA", 18)<span class="boton-texto-contenido">Abrir cámara</span>
+                </button>
+                <label class="boton boton-secundario" for="imagen-qr">
+                    @Iconos.Svg("QR", 18)<span class="boton-texto-contenido">Leer desde imagen</span>
+                </label>
+            </div>
+            <input type="file" id="imagen-qr" accept="image/*" class="visualmente-oculto">
+            <p class="campo-ayuda" id="estado-lector"></p>
+            <p class="separador espacio-l">o pega el código</p>
+            <form method="post" action="~/PagosQR/Consultar" class="pila" id="formulario-qr" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="espacio-m">
+                    <partial name="_Campo" model="@(new CampoVista("contenido", "Contenido del QR o token", Model.Contenido, "http://localhost:8198/PagosQR/Resolver/...",
+                        "Pega el enlace que trae el QR o solo su token."))" />
+                </div>
+                <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                    @Iconos.Svg("EXITO", 18)<span class="boton-texto-contenido">Validar código</span>
+                </button>
+            </form>
+        }
+        else
+        {
+            <h2 class="titulo espacio-m">¿Desde qué cuenta pagas?</h2>
+            <p class="cuerpo secundario espacio-xxs">Pagas <strong>@Formato.Importe(cobro.Importe, cobro.Moneda)</strong> a <strong>@cobro.NombreEstablecimiento</strong>.</p>
+            @if (cobro.EsPendiente)
+            {
+                <form method="post" action="~/PagosQR/Revisar" class="pila" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="tokenQR" value="@cobro.TokenQR">
+                    <div class="campo espacio-m">
+                        <label for="cuenta">Pagar desde la cuenta</label>
+                        <div class="campo-caja">
+                            <select id="cuenta" name="cuenta" aria-describedby="cuenta-ayuda">
+                                @foreach (CuentaModelo c in Model.CuentasPropias)
+                                {
+                                    <option value="@c.Codigo" selected="@(c.Codigo == Model.Cuenta)">@c.Codigo · @c.Moneda · saldo @Formato.Importe(c.Saldo)</option>
+                                }
+                            </select>
+                        </div>
+                        <p class="campo-ayuda" id="cuenta-ayuda">Debe ser de la misma moneda del cobro (@cobro.Moneda) y tener saldo suficiente</p>
+                    </div>
+                    <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                        @Iconos.Svg("QR", 18)<span class="boton-texto-contenido">Revisar y pagar</span>
+                    </button>
+                </form>
+            }
+            <a class="boton boton-texto espacio-xs" href="~/PagosQR">Leer otro código QR</a>
+        }
+        <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+    </div>
+
+    <div class="resultado">
+        @if (cobro != null)
+        {
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 @(cobro.EsPendiente ? "icono-caja-exito" : "icono-caja-azul")">@Iconos.Svg(cobro.EsPendiente ? "EXITO" : "ADVERTENCIA", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo @(cobro.EsPendiente ? "texto-exito" : "")">@(cobro.EsPendiente ? "Cobro válido" : "Cobro no disponible")</p>
+                        <h2 class="titulo">@cobro.NombreEstablecimiento</h2>
+                    </div>
+                    <partial name="_ChipEstado" model="cobro.Estado" />
+                </div>
+                <p class="cuerpo secundario espacio-l">Importe a pagar</p>
+                <p class="titular-mediano texto-azul-oscuro">@Formato.Importe(cobro.Importe)</p>
+                <p class="boton-letra texto-cian">@cobro.Moneda</p>
+                <hr class="divisor espacio-m">
+                <dl class="ficha">
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Concepto", cobro.Concepto))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Creado", Formato.Fecha(cobro.FechaCreacion)))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Vence a las", Formato.HoraLocal(cobro.FechaExpiracion)))" />
+                </dl>
+            </section>
+        }
+        else
+        {
+            <section class="tarjeta">
+                <p class="sobretitulo">Cómo funciona</p>
+                <h2 class="titulo espacio-xxs">Pagar con QR es fácil</h2>
+                <ol class="pasos">
+                    <li class="cuerpo">Lee el código QR que te muestra el comercio.</li>
+                    <li class="cuerpo">Revisa el importe y elige tu cuenta.</li>
+                    <li class="cuerpo">Confirma: recibes tu comprobante al instante.</li>
+                </ol>
+                <div class="fila-chips">
+                    <a class="boton boton-texto boton-pequeno" href="~/PagosQR/Historial">@Iconos.Svg("HISTORIAL", 16)Mis pagos</a>
+                    <a class="boton boton-texto boton-pequeno" href="~/PagosQR/Comprobante">@Iconos.Svg("MOVIMIENTOS", 16)Buscar comprobante</a>
+                </div>
+            </section>
+        }
+    </div>
+</main>
+
+@if (Model.Confirmando && cobro != null)
+{
+    List<string[]> filas = new()
+    {
+        new[] { "Comercio", cobro.NombreEstablecimiento ?? "-" },
+        new[] { "Concepto", Formato.ValorO(cobro.Concepto) },
+        new[] { "Cuenta de origen", Model.Cuenta ?? "-" },
+        new[] { "Importe", Formato.Importe(cobro.Importe, cobro.Moneda) }
+    };
+    <partial name="_Confirmacion" model="@(new ConfirmacionVista("Confirmar pago con QR", filas, Url.Content("~/PagosQR/Pagar"),
+        Url.Content("~/PagosQR/Resolver/" + cobro.TokenQR), "Pagar",
+        new Dictionary<string, string?> { ["tokenQR"] = cobro.TokenQR, ["cuenta"] = Model.Cuenta, ["claveIdempotencia"] = Model.ClaveIdempotencia },
+        "Revisa los datos antes de pagar. El importe lo fijó el comercio."))" />
+}
