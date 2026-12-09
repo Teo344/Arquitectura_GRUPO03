@@ -1,0 +1,10 @@
+#|CU_RC06_Configurar_La_Conexion_Del_Servidor|Caso de uso Configurar la conexión del servidor|ECUD_RC06: CONFIGURAR LA CONEXIÓN DEL SERVIDOR – SOAP .NET BDD NUBE
+CU|ECUD_RC06: Configurar la conexión del servidor|RC06|0|0|30000
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|47472|7094|32000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|47472|-7094|30000
+DEP|RC09|RC06|extend
+DEP|ECUD36|RC06|extend
+ACTOR|Operador de la nube|Operador|-42000|0
+ASOC|Operador|RC06
+RECT|-19000|16894|67472|-12894
+TITULO|-17000|16394|65472|12394

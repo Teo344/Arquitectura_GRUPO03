@@ -1,0 +1,8 @@
+#|CU_RC01_Iniciar_Sesion_En_Aws|Caso de uso Iniciar sesión en AWS|ECUD_RC01: INICIAR SESIÓN EN AWS – REST .NET BDD NUBE
+CU|ECUD_RC01: Iniciar sesión en AWS|RC01|0|0|30000
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|48000|0|32000
+DEP|RC09|RC01|extend
+ACTOR|Operador de la nube|Operador|-42000|0
+ASOC|Operador|RC01
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

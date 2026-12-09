@@ -1,0 +1,12 @@
+#|CU_02_Cerrar_Sesion|Caso de uso Cerrar sesión|ECUD2: CERRAR SESIÓN – SOAP .NET BDD NUBE
+CU|ECUD2: Cerrar sesión|ECUD2|0|0|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|48000|0|32000
+DEP|ECUD29|ECUD2|extend
+ACTOR|Administrador|Administrador|-42000|14000
+ASOC|Administrador|ECUD2
+ACTOR|Cajero|Cajero|-42000|0
+ASOC|Cajero|ECUD2
+ACTOR|Cliente|Cliente|-42000|-14000
+ASOC|Cliente|ECUD2
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

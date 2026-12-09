@@ -1,0 +1,10 @@
+#|CU_32_Gestionar_Transferencia_O_Pago_Invalido|Caso de uso Gestionar transferencia o pago inválido|ECUD32: GESTIONAR TRANSFERENCIA O PAGO INVÁLIDO – SOAP .NET BDD NUBE
+CU|ECUD32: Gestionar transferencia o pago inválido|ECUD32|0|0|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-53259|17304|30000
+CU|ECUD19: Pagar cobro QR|ECUD19|-56000|0|30000
+CU|ECUD26: Registrar movimiento transaccional|ECUD26|-53259|-17304|30000
+DEP|ECUD32|ECUD7|extend
+DEP|ECUD32|ECUD19|extend
+DEP|ECUD32|ECUD26|extend
+RECT|-75000|27104|19000|-23104
+TITULO|-73000|26604|17000|22604

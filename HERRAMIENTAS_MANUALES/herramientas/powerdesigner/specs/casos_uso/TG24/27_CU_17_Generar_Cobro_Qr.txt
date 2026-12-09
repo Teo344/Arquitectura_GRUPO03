@@ -1,0 +1,18 @@
+#|CU_17_Generar_Cobro_Qr|Caso de uso Generar cobro QR|ECUD17: GENERAR COBRO QR – REST .NET BDD NUBE
+CU|ECUD17: Generar cobro QR|ECUD17|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|44768|30196|30000
+CU|ECUD25: Validar datos de la operación|ECUD25|51640|15788|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|54000|0|32000
+CU|ECUD33: Gestionar cobro QR inválido|ECUD33|51640|-15788|30000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|44768|-30196|30000
+DEP|ECUD17|ECUD24|include
+DEP|ECUD17|ECUD25|include
+DEP|ECUD29|ECUD17|extend
+DEP|ECUD33|ECUD17|extend
+DEP|ECUD36|ECUD17|extend
+ACTOR|Administrador|Administrador|-42000|10000
+ASOC|Administrador|ECUD17
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD17
+RECT|-19000|39996|74000|-35996
+TITULO|-17000|39496|72000|35496

@@ -1,0 +1,8 @@
+#|CU_RC05_Cargar_Y_Verificar_La_Base_De_Datos|Caso de uso Cargar y verificar la base de datos|ECUD_RC05: CARGAR Y VERIFICAR LA BASE DE DATOS – SOAP .NET BDD NUBE
+CU|ECUD_RC05: Cargar y verificar la base de datos|RC05|0|0|30000
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|48000|0|32000
+DEP|RC09|RC05|extend
+ACTOR|Operador de la nube|Operador|-42000|0
+ASOC|Operador|RC05
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

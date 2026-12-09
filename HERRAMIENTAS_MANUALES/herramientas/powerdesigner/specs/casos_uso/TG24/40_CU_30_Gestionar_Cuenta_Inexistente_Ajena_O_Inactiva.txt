@@ -1,0 +1,22 @@
+#|CU_30_Gestionar_Cuenta_Inexistente_Ajena_O_Inactiva|Caso de uso Gestionar cuenta inexistente, ajena o inactiva|ECUD30: GESTIONAR CUENTA INEXISTENTE, AJENA O INACTIVA – REST .NET BDD NUBE
+CU|ECUD30: Gestionar cuenta inexistente, ajena o inactiva|ECUD30|0|0|32000
+CU|ECUD3: Consultar cuenta|ECUD3|-31314|46426|30000
+CU|ECUD4: Consultar movimientos|ECUD4|-41616|37471|30000
+CU|ECUD5: Registrar depósito|ECUD5|-49445|26290|30000
+CU|ECUD6: Registrar retiro|ECUD6|-54336|13547|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-56000|0|30000
+CU|ECUD16: Administrar comercios|ECUD16|-54336|-13547|30000
+CU|ECUD19: Pagar cobro QR|ECUD19|-49445|-26290|30000
+CU|ECUD21: Consultar comprobante de pago|ECUD21|-41616|-37471|30000
+CU|ECUD26: Registrar movimiento transaccional|ECUD26|-31314|-46426|30000
+DEP|ECUD30|ECUD3|extend
+DEP|ECUD30|ECUD4|extend
+DEP|ECUD30|ECUD5|extend
+DEP|ECUD30|ECUD6|extend
+DEP|ECUD30|ECUD7|extend
+DEP|ECUD30|ECUD16|extend
+DEP|ECUD30|ECUD19|extend
+DEP|ECUD30|ECUD21|extend
+DEP|ECUD30|ECUD26|extend
+RECT|-75000|56226|20000|-52226
+TITULO|-73000|55726|18000|51726

@@ -1,0 +1,20 @@
+#|CU_RC09_Gestionar_Falla_De_La_Infraestructura_En_La_Nube|Caso de uso Gestionar falla de la infraestructura en la nube|ECUD_RC09: GESTIONAR FALLA DE LA INFRAESTRUCTURA EN LA NUBE – SOAP .NET BDD NUBE
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|0|0|32000
+CU|ECUD_RC01: Iniciar sesión en AWS|RC01|-31314|46426|30000
+CU|ECUD_RC02: Consultar estado de la infraestructura|RC02|-42898|35996|30000
+CU|ECUD_RC03: Encender y apagar la base de datos|RC03|-51158|22777|30000
+CU|ECUD_RC04: Abrir el túnel SSM|RC04|-55455|7793|30000
+CU|ECUD_RC05: Cargar y verificar la base de datos|RC05|-55455|-7793|30000
+CU|ECUD_RC06: Configurar la conexión del servidor|RC06|-51158|-22777|30000
+CU|ECUD_RC07: Publicar en EC2 con IIS|RC07|-42898|-35996|30000
+CU|ECUD_RC08: Configurar la conexión de producción|RC08|-31314|-46426|30000
+DEP|RC09|RC01|extend
+DEP|RC09|RC02|extend
+DEP|RC09|RC03|extend
+DEP|RC09|RC04|extend
+DEP|RC09|RC05|extend
+DEP|RC09|RC06|extend
+DEP|RC09|RC07|extend
+DEP|RC09|RC08|extend
+RECT|-74455|56226|20000|-52226
+TITULO|-72455|55726|18000|51726

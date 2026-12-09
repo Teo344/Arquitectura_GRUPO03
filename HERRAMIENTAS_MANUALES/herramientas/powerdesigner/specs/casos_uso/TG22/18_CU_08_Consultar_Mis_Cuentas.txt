@@ -1,0 +1,12 @@
+#|CU_08_Consultar_Mis_Cuentas|Caso de uso Consultar mis cuentas|ECUD8: CONSULTAR MIS CUENTAS – SOAP .NET BDD NUBE
+CU|ECUD8: Consultar mis cuentas|ECUD8|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|45902|14033|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|48000|0|32000
+CU|ECUD36: Gestionar falla de la base de datos|ECUD36|45902|-14033|30000
+DEP|ECUD8|ECUD24|include
+DEP|ECUD29|ECUD8|extend
+DEP|ECUD36|ECUD8|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD8
+RECT|-19000|23833|68000|-19833
+TITULO|-17000|23333|66000|19333

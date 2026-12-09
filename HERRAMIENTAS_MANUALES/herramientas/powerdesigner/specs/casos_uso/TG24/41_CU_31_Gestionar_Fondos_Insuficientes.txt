@@ -1,0 +1,12 @@
+#|CU_31_Gestionar_Fondos_Insuficientes|Caso de uso Gestionar fondos insuficientes|ECUD31: GESTIONAR FONDOS INSUFICIENTES – REST .NET BDD NUBE
+CU|ECUD31: Gestionar fondos insuficientes|ECUD31|0|0|30000
+CU|ECUD6: Registrar retiro|ECUD6|-49896|25423|30000
+CU|ECUD7: Registrar transferencia|ECUD7|-55310|8760|30000
+CU|ECUD19: Pagar cobro QR|ECUD19|-55310|-8760|30000
+CU|ECUD26: Registrar movimiento transaccional|ECUD26|-49896|-25423|30000
+DEP|ECUD31|ECUD6|extend
+DEP|ECUD31|ECUD7|extend
+DEP|ECUD31|ECUD19|extend
+DEP|ECUD31|ECUD26|extend
+RECT|-74310|35223|19000|-31223
+TITULO|-72310|34723|17000|30723

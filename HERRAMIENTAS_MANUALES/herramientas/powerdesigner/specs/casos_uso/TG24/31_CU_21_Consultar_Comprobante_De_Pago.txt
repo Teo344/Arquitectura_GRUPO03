@@ -1,0 +1,14 @@
+#|CU_21_Consultar_Comprobante_De_Pago|Caso de uso Consultar comprobante de pago|ECUD21: CONSULTAR COMPROBANTE DE PAGO – REST .NET BDD NUBE
+CU|ECUD21: Consultar comprobante de pago|ECUD21|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|45902|14033|30000
+CU|ECUD29: Gestionar sesión inválida o rol no autorizado|ECUD29|48000|0|32000
+CU|ECUD30: Gestionar cuenta inexistente, ajena o inactiva|ECUD30|45902|-14033|32000
+DEP|ECUD21|ECUD24|include
+DEP|ECUD29|ECUD21|extend
+DEP|ECUD30|ECUD21|extend
+ACTOR|Administrador|Administrador|-42000|10000
+ASOC|Administrador|ECUD21
+ACTOR|Cliente|Cliente|-42000|-10000
+ASOC|Cliente|ECUD21
+RECT|-19000|23833|68000|-19833
+TITULO|-17000|23333|66000|19333

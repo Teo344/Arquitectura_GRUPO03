@@ -1,0 +1,8 @@
+#|CU_RC02_Consultar_Estado_De_La_Infraestructura|Caso de uso Consultar estado de la infraestructura|ECUD_RC02: CONSULTAR ESTADO DE LA INFRAESTRUCTURA – REST .NET BDD NUBE
+CU|ECUD_RC02: Consultar estado de la infraestructura|RC02|0|0|30000
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|48000|0|32000
+DEP|RC09|RC02|extend
+ACTOR|Operador de la nube|Operador|-42000|0
+ASOC|Operador|RC02
+RECT|-19000|9800|68000|-5800
+TITULO|-17000|9300|66000|5300

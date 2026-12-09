@@ -1,0 +1,20 @@
+#|CU_09_Convertir_Moneda|Caso de uso Convertir moneda|ECUD9: CONVERTIR MONEDA – REST .NET BDD NUBE
+CU|ECUD9: Convertir moneda|ECUD9|0|0|30000
+CU|ECUD24: Validar token y rol de sesión|ECUD24|48739|23247|30000
+CU|ECUD25: Validar datos de la operación|ECUD25|53406|7981|30000
+CU|ECUD27: Consultar servicio externo|ECUD27|53406|-7981|30000
+CU|ECUD35: Gestionar servicio externo no disponible|ECUD35|48739|-23247|30000
+DEP|ECUD9|ECUD24|include
+DEP|ECUD9|ECUD25|include
+DEP|ECUD9|ECUD27|include
+DEP|ECUD35|ECUD9|extend
+ACTOR|Administrador|Administrador|-42000|14000
+ASOC|Administrador|ECUD9
+ACTOR|Cajero|Cajero|-42000|0
+ASOC|Cajero|ECUD9
+ACTOR|Cliente|Cliente|-42000|-14000
+ASOC|Cliente|ECUD9
+ACTOR|Frankfurter|Frankfurter|0|41047|sistema
+ASOC|Frankfurter|ECUD9
+RECT|-19000|33047|72406|-29047
+TITULO|-17000|32547|70406|28547

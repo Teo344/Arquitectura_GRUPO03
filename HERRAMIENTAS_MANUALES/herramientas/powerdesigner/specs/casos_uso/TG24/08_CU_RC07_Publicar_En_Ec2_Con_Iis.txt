@@ -1,0 +1,10 @@
+#|CU_RC07_Publicar_En_Ec2_Con_Iis|Caso de uso Publicar en EC2 con IIS|ECUD_RC07: PUBLICAR EN EC2 CON IIS – REST .NET BDD NUBE
+CU|ECUD_RC07: Publicar en EC2 con IIS|RC07|0|0|30000
+CU|ECUD_RC08: Configurar la conexión de producción|RC08|47472|7094|30000
+CU|ECUD_RC09: Gestionar falla de la infraestructura en la nube|RC09|47472|-7094|32000
+DEP|RC07|RC08|include
+DEP|RC09|RC07|extend
+ACTOR|Operador de la nube|Operador|-42000|0
+ASOC|Operador|RC07
+RECT|-19000|16894|67472|-12894
+TITULO|-17000|16394|65472|12394
