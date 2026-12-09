@@ -1,0 +1,171 @@
+@page "/cobros"
+@implements IDisposable
+@inject PagoQRSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Cobros recibidos (RF-23): totales, cobros generados y pagos recibidos; delega al CobrosControlador. *@
+@if (controlador != null)
+{
+    bool admin = sesion!.EsAdministrador;
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="@(admin ? "Cobros de los comercios" : "Cobros recibidos")"
+                       Subtitulo="@(admin ? "Pagos con QR de todos los comercios" : "Pagos con QR en tus comercios")" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+                @if (comercios.Count > 1)
+                {
+                    <CampoLista T="EstablecimientoModelo" Etiqueta="Comercio" Opciones="comercios" TextoVacio="Todos los comercios"
+                                Seleccionada="comercios.FirstOrDefault(c => c.Id == comercio)" SeleccionadaChanged="Filtrar"
+                                Texto="c => c.Nombre ?? string.Empty" Habilitado="!cargando" />
+                }
+                @if (cobros != null)
+                {
+                    <div class="eb-resumen">
+                        <div class="eb-resumen__dato"><div class="eb-cuerpo eb-texto-secundario">Pagos completados</div><div class="eb-resumen__cifra">@cobros.Cantidad</div></div>
+                        <div class="eb-resumen__dato"><div class="eb-cuerpo eb-texto-secundario">Total cobrado</div><div class="eb-resumen__cifra">@Formato.Importe(cobros.Total)</div></div>
+                        <div class="eb-resumen__dato"><div class="eb-cuerpo eb-texto-secundario">Cobros generados</div><div class="eb-resumen__cifra">@cobros.Cobros.Count</div></div>
+                    </div>
+                    @if (cobros.Cobros.Count == 0 && cobros.Pagos.Count == 0)
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Cobros" Titulo="Sin cobros"
+                                     Texto="@(admin ? "Los comercios todavía no han generado cobros con QR." : "Tus comercios todavía no tienen cobros, o no tienes comercios registrados.")" />
+                    }
+                    else
+                    {
+                        <div class="eb-columnas eb-columnas--transaccion" style="max-width:none;margin:0">
+                            <Tarjeta>
+                                <div class="eb-encabezado">
+                                    <div class="eb-encabezado__textos">
+                                        <div class="eb-sobretitulo">Detalle</div>
+                                        <div class="eb-h4">Pagos recibidos</div>
+                                    </div>
+                                    <Chip Texto="@($"{cobros.Pagos.Count} pagos")" />
+                                </div>
+                                @if (cobros.Pagos.Count == 0)
+                                {
+                                    <p class="eb-cuerpo eb-texto-secundario eb-espacio-m">Sin pagos para mostrar.</p>
+                                }
+                                @foreach (PagoModelo p in cobros.Pagos)
+                                {
+                                    @if (admin)
+                                    {
+                                        <ItemPago Pago="p" Ingreso="true" AlPulsar="() => controlador.VerComprobante(p)" />
+                                    }
+                                    else
+                                    {
+                                        <ItemPago Pago="p" Ingreso="true" />
+                                    }
+                                }
+                            </Tarjeta>
+                            <Tarjeta>
+                                <div class="eb-encabezado">
+                                    <div class="eb-encabezado__textos">
+                                        <div class="eb-sobretitulo">Cobros</div>
+                                        <div class="eb-h4">Cobros generados</div>
+                                    </div>
+                                    <Chip Texto="@($"{cobros.Cobros.Count} cobros")" />
+                                </div>
+                                @foreach (CobroModelo c in cobros.Cobros)
+                                {
+                                    <ItemCobro Cobro="c" />
+                                }
+                            </Tarjeta>
+                        </div>
+                    }
+                }
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private CobrosControlador? controlador;
+    private SesionModelo? sesion;
+    private IReadOnlyList<EstablecimientoModelo> comercios = [];
+    private long? comercio;
+    private CobrosModelo? cobros;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new CobrosControlador(this, Servicio, sesion);
+        await controlador.CargarComerciosAsync();
+        await controlador.ConsultarAsync(null);
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarComercios(IReadOnlyList<EstablecimientoModelo> lista)
+    {
+        comercios = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarCobros(CobrosModelo resultado)
+    {
+        cobros = resultado;
+        StateHasChanged();
+    }
+
+    public void AbrirComprobante(string referencia)
+    {
+        Navegacion.NavigateTo("comprobante/" + Uri.EscapeDataString(referencia));
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Filtrar(EstablecimientoModelo? elegido)
+    {
+        comercio = elegido?.Id;
+        return controlador!.ConsultarAsync(comercio);
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

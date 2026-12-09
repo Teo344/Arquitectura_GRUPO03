@@ -1,0 +1,18 @@
+@* Cobro QR generado por un comercio: importe, concepto, vencimiento y estado, con acciones opcionales. *@
+<div class="eb-item">
+    <IconoEnCaja IconoCaja="NombreIcono.Qr" Estilo="@(Cobro.EsPendiente ? "cian" : "azul")" Tamano="36" TamanoIcono="18" />
+    <div class="eb-item__textos">
+        <div class="eb-item__titulo">@Formato.Importe(Cobro.Importe, Cobro.Moneda)@(string.IsNullOrWhiteSpace(Cobro.Concepto) ? "" : " · " + Cobro.Concepto)</div>
+        <div class="eb-item__detalle">Vence @Formato.Fecha(Cobro.FechaExpiracion)</div>
+    </div>
+    <ChipEstado Estado="@Cobro.Estado" />
+</div>
+@if (ChildContent != null)
+{
+    <div class="eb-item__acciones">@ChildContent</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public CobroModelo Cobro { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

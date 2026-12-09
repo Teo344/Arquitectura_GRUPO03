@@ -1,0 +1,158 @@
+@page "/comprobante"
+@page "/comprobante/{ReferenciaRuta}"
+@implements IDisposable
+@inject PagoQRSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Comprobante de un pago con QR (RF-21): buscar por referencia y ver el detalle. Aquí llega el cliente después de pagar. *@
+@if (controlador != null)
+{
+    bool cliente = sesion!.EsCliente;
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Comprobante de pago" Subtitulo="Pagos con QR" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--cuenta">
+                <div>
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Buscar</div>
+                        <div class="eb-h4 eb-espacio-xxs">Ver un comprobante</div>
+                        <div class="eb-espacio-m">
+                            <CampoTexto Etiqueta="Referencia" @bind-Valor="referencia" Marcador="PQR-20261209-ABC123"
+                                        Ayuda="@(cliente ? "Está en tu historial de pagos" : "La referencia que da el cliente o el comercio")"
+                                        AlConfirmar="Buscar" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-espacio-l">
+                            <Boton Texto="Buscar comprobante" IconoBoton="NombreIcono.Movimientos" Cargando="cargando" AlPulsar="Buscar" />
+                        </div>
+                        @if (cliente)
+                        {
+                            <div class="eb-fila-campos eb-espacio-m">
+                                <Boton Texto="Mis pagos" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Historial" AlPulsar="@(() => Navegacion.NavigateTo("historial"))" />
+                                <Boton Texto="Nuevo pago" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Qr" AlPulsar="@(() => Navegacion.NavigateTo("pagoqr"))" />
+                            </div>
+                        }
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+                </div>
+
+                <div>
+                    @if (pago != null)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="@(pago.Completado ? NombreIcono.Exito : NombreIcono.Info)" Estilo="@(pago.Completado ? "exito" : "azul")" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo @(pago.Completado ? "eb-texto-exito" : "")">Pago @pago.Estado?.ToLowerInvariant()</div>
+                                    <div class="eb-h4">@pago.NombreEstablecimiento</div>
+                                </div>
+                            </div>
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Importe" Valor="@Formato.Importe(pago.Importe, pago.Moneda)" Destacado="true" />
+                            <FilaDato Etiqueta="Referencia" Valor="@Formato.ValorO(pago.Referencia)" />
+                            <FilaDato Etiqueta="Fecha" Valor="@Formato.Fecha(pago.FechaPago)" />
+                            <FilaDato Etiqueta="Cliente" Valor="@(pago.Cliente == null ? Formato.ValorO(pago.CodigoCliente) : $"{pago.Cliente} ({pago.CodigoCliente})")" />
+                            <FilaDato Etiqueta="Cuenta de origen" Valor="@Formato.ValorO(pago.CuentaOrigen)" />
+                            <FilaDato Etiqueta="Cuenta del comercio" Valor="@Formato.ValorO(pago.CuentaDestino)" />
+                            <FilaDato Etiqueta="Movimiento (débito)" Valor="@($"N.º {pago.MovDebito?.ToString() ?? "-"}")" />
+                            <FilaDato Etiqueta="Movimiento (crédito)" Valor="@($"N.º {pago.MovCredito?.ToString() ?? "-"}")" />
+                            <FilaDato Etiqueta="Estado" Valor="@Formato.ValorO(pago.Estado)" />
+                        </Tarjeta>
+                    }
+                    else
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Movimientos" Titulo="Sin comprobante"
+                                     Texto="@(cliente ? "Escribe la referencia de un pago o ábrelo desde tu historial." : "Escribe la referencia de un pago con QR.")" />
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    [Parameter] public string? ReferenciaRuta { get; set; }
+
+    private ComprobanteControlador? controlador;
+    private SesionModelo? sesion;
+    private string? referencia;
+    private PagoModelo? pago;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new ComprobanteControlador(this, Servicio, sesion);
+        (string? aviso, bool esError) = Estado.TomarMensaje();
+        if (!string.IsNullOrEmpty(ReferenciaRuta))
+        {
+            referencia = Uri.UnescapeDataString(ReferenciaRuta);
+            await controlador.BuscarAsync(referencia);
+        }
+        if (aviso != null && !mensajeEsError)
+        {
+            MostrarMensaje(aviso, esError);
+        }
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarPago(PagoModelo resultado)
+    {
+        pago = resultado;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Buscar()
+    {
+        return controlador!.BuscarAsync(referencia);
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

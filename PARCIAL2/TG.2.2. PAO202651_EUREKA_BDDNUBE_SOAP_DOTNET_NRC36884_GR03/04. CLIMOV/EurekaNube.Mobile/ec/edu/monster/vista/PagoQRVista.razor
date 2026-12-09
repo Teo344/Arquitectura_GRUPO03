@@ -1,0 +1,310 @@
+@page "/pagoqr"
+@implements IAsyncDisposable
+@inject PagoQRSoapService Servicio
+@inject CuentaSoapService Cuentas
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+@inject IJSRuntime JS
+
+@*
+    Pago con QR dinámico (RF-18 y RF-19) en tres pasos: 1) leer el QR con la cámara (html5-qrcode),
+    desde una foto o pegando su contenido; 2) ver el cobro y elegir la cuenta; 3) confirmar.
+    Solo muestra datos y delega al PagoQRControlador.
+*@
+@if (controlador != null)
+{
+    int paso = cobro == null ? 1 : porConfirmar ? 3 : 2;
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Pagar con QR" Subtitulo="Paga en comercios desde tus cuentas" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--transaccion">
+                <div>
+                    <Tarjeta>
+                        <ol class="eb-flujo" aria-label="Pasos del pago">
+                            <li class="@(paso == 1 ? "eb-flujo--actual" : "eb-flujo--hecho")"><span class="eb-flujo__numero">1</span>Leer el QR</li>
+                            <li class="@(paso == 2 ? "eb-flujo--actual" : paso > 2 ? "eb-flujo--hecho" : "")"><span class="eb-flujo__numero">2</span>Datos</li>
+                            <li class="@(paso == 3 ? "eb-flujo--actual" : "")"><span class="eb-flujo__numero">3</span>Confirmar</li>
+                        </ol>
+                        <hr class="eb-divisor eb-espacio-m" />
+
+                        <div class="@(cobro == null ? "" : "eb-oculto")">
+                            <div class="eb-h4 eb-espacio-m">Lee el código QR del comercio</div>
+                            <p class="eb-cuerpo eb-texto-secundario">Apunta la cámara al código o elige una foto del QR. Se valida solo al leerlo.</p>
+                            <div id="lector-qr" class="eb-lector eb-espacio-m"></div>
+                            <div class="eb-fila-campos eb-espacio-m">
+                                <Boton Texto="@(camaraAbierta ? "Cerrar cámara" : "Abrir cámara")" Estilo="Boton.EstiloBoton.Secundario"
+                                       IconoBoton="NombreIcono.Camara" Habilitado="!cargando" AlPulsar="AlternarCamara" />
+                                <label class="eb-boton eb-boton--secundario" for="imagen-qr">
+                                    <Icono Nombre="NombreIcono.Qr" Tamano="18" /><span>Desde foto</span>
+                                </label>
+                            </div>
+                            <input type="file" id="imagen-qr" accept="image/*" class="eb-oculto" @onchange="LeerFoto" />
+                            <div class="eb-espacio-l">
+                                <CampoTexto Etiqueta="O pega el contenido del QR o su token" @bind-Valor="contenido"
+                                            Marcador="http://.../PagosQR/Resolver/..." Ayuda="El enlace que trae el QR o solo su token."
+                                            AlConfirmar="Validar" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-espacio-l">
+                                <Boton Texto="Validar código" IconoBoton="NombreIcono.Exito" Cargando="cargando" AlPulsar="Validar" />
+                            </div>
+                        </div>
+
+                        @if (cobro != null)
+                        {
+                            <div class="eb-h4 eb-espacio-m">¿Desde qué cuenta pagas?</div>
+                            <p class="eb-cuerpo eb-texto-secundario">Pagas <strong>@Formato.Importe(cobro.Importe, cobro.Moneda)</strong> a <strong>@cobro.NombreEstablecimiento</strong>.</p>
+                            @if (cobro.EsPendiente)
+                            {
+                                <div class="eb-espacio-m">
+                                    <CampoLista T="CuentaModelo" Etiqueta="Pagar desde la cuenta" Opciones="cuentasPropias"
+                                                Seleccionada="cuentasPropias.FirstOrDefault(c => c.Codigo == cuenta)" SeleccionadaChanged="c => cuenta = c?.Codigo"
+                                                Texto="@(c => $"{c.Codigo} · {c.Moneda} · saldo {Formato.Importe(c.Saldo)}")"
+                                                Ayuda="@($"Debe ser de la misma moneda del cobro ({cobro.Moneda}) y tener saldo suficiente")" Habilitado="!cargando" />
+                                </div>
+                                <div class="eb-espacio-l">
+                                    <Boton Texto="Revisar y pagar" IconoBoton="NombreIcono.Qr" Cargando="cargando" AlPulsar="Preparar" />
+                                </div>
+                            }
+                            <div class="eb-espacio-xs">
+                                <Boton Texto="Leer otro código QR" Estilo="Boton.EstiloBoton.Texto" Habilitado="!cargando" AlPulsar="LeerOtro" />
+                            </div>
+                        }
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+                </div>
+
+                <div>
+                    @if (cobro != null)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="@(cobro.EsPendiente ? NombreIcono.Exito : NombreIcono.Advertencia)" Estilo="@(cobro.EsPendiente ? "exito" : "azul")" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo @(cobro.EsPendiente ? "eb-texto-exito" : "")">@(cobro.EsPendiente ? "Cobro válido" : "Cobro no disponible")</div>
+                                    <div class="eb-h4">@cobro.NombreEstablecimiento</div>
+                                </div>
+                                <ChipEstado Estado="@cobro.Estado" />
+                            </div>
+                            <div class="eb-cuerpo eb-texto-secundario eb-espacio-l">Importe a pagar</div>
+                            <div class="eb-h2 eb-texto-oscuro">@Formato.Importe(cobro.Importe)</div>
+                            <div class="eb-etiqueta eb-texto-cian">@cobro.Moneda</div>
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Concepto" Valor="@Formato.ValorO(cobro.Concepto)" />
+                            <FilaDato Etiqueta="Vence a las" Valor="@Formato.HoraLocal(cobro.FechaExpiracion)" />
+                        </Tarjeta>
+                    }
+                    else
+                    {
+                        <Tarjeta>
+                            <div class="eb-sobretitulo">Cómo funciona</div>
+                            <div class="eb-h4 eb-espacio-xxs">Pagar con QR es fácil</div>
+                            <ol class="eb-pasos">
+                                <li class="eb-cuerpo">Lee el código QR que te muestra el comercio.</li>
+                                <li class="eb-cuerpo">Revisa el importe y elige tu cuenta.</li>
+                                <li class="eb-cuerpo">Confirma: recibes tu comprobante al instante.</li>
+                            </ol>
+                            <div class="eb-chips eb-espacio-s">
+                                <Boton Texto="Mis pagos" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Historial" AlPulsar="@(() => Navegacion.NavigateTo("historial"))" />
+                                <Boton Texto="Buscar comprobante" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Movimientos" AlPulsar="@(() => Navegacion.NavigateTo("comprobante"))" />
+                            </div>
+                        </Tarjeta>
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+
+    @if (porConfirmar && cobro != null)
+    {
+        <DialogoConfirmacion Titulo="Confirmar pago con QR" TextoConfirmar="Pagar"
+                             Nota="Revisa los datos antes de pagar. El importe lo fijó el comercio."
+                             Filas="@([("Comercio", Formato.ValorO(cobro.NombreEstablecimiento)), ("Concepto", Formato.ValorO(cobro.Concepto)), ("Cuenta de origen", Formato.ValorO(cuentaConfirmada)), ("Importe", Formato.Importe(cobro.Importe, cobro.Moneda))])"
+                             AlConfirmar="Pagar" AlCancelar="() => porConfirmar = false" />
+    }
+}
+
+@code {
+    private PagoQRControlador? controlador;
+    private DotNetObjectReference<PagoQRVista>? referencia;
+    private string? contenido;
+    private CobroModelo? cobro;
+    private IReadOnlyList<CuentaModelo> cuentasPropias = [];
+    private string? cuenta;
+    private string? cuentaConfirmada;
+    private string? claveIdempotencia;
+    private bool porConfirmar;
+    private bool camaraAbierta;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new PagoQRControlador(this, Servicio, Cuentas, sesion);
+        referencia = DotNetObjectReference.Create(this);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        controlador?.Detener();
+        try
+        {
+            await JS.InvokeVoidAsync("eurekaLector.liberar");
+        }
+        catch (JSDisconnectedException)
+        {
+            // La vista web ya se cerró
+        }
+        referencia?.Dispose();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarCobro(CobroModelo resultado, IReadOnlyList<CuentaModelo> lista)
+    {
+        cobro = resultado;
+        cuentasPropias = lista;
+        cuenta = lista.FirstOrDefault(c => c.Moneda == resultado.Moneda)?.Codigo ?? lista.FirstOrDefault()?.Codigo;
+        StateHasChanged();
+    }
+
+    public void PedirConfirmacion(string origen, string clave)
+    {
+        mensaje = null;
+        cuentaConfirmada = origen;
+        claveIdempotencia = clave;
+        porConfirmar = true;
+        StateHasChanged();
+    }
+
+    /// <summary>Error de comunicación al pagar: se vuelve a la confirmación con la misma clave.</summary>
+    public void PermitirReintento(string texto)
+    {
+        porConfirmar = true;
+        MostrarMensaje(texto, true);
+    }
+
+    public void MostrarPago(PagoModelo pago)
+    {
+        Estado.Avisar("Pago realizado. Este es tu comprobante.", false);
+        Navegacion.NavigateTo("comprobante/" + Uri.EscapeDataString(pago.Referencia ?? ""));
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Llamadas desde el lector (js/lectorqr.js) ----
+
+    [JSInvokable]
+    public async Task CodigoLeido(string texto)
+    {
+        camaraAbierta = false;
+        contenido = texto;
+        await controlador!.ConsultarCobroAsync(texto);
+    }
+
+    [JSInvokable]
+    public void Avisar(string texto, bool esError)
+    {
+        MostrarMensaje(texto, esError);
+    }
+
+    // ---- Interfaz ----
+
+    private async Task AlternarCamara()
+    {
+        mensaje = null;
+        if (camaraAbierta)
+        {
+            await JS.InvokeVoidAsync("eurekaLector.detener");
+            camaraAbierta = false;
+            return;
+        }
+        string error = await JS.InvokeAsync<string>("eurekaLector.iniciar", "lector-qr", referencia);
+        if (string.IsNullOrEmpty(error))
+        {
+            camaraAbierta = true;
+            MostrarMensaje("Apunta la cámara al código QR del comercio.", false);
+        }
+        else
+        {
+            MostrarMensaje(error, true);
+        }
+    }
+
+    private async Task LeerFoto(ChangeEventArgs e)
+    {
+        camaraAbierta = false;
+        string error = await JS.InvokeAsync<string>("eurekaLector.leerArchivo", "lector-qr", "imagen-qr", referencia);
+        if (!string.IsNullOrEmpty(error))
+        {
+            MostrarMensaje(error, true);
+        }
+    }
+
+    private async Task Validar()
+    {
+        if (camaraAbierta)
+        {
+            await JS.InvokeVoidAsync("eurekaLector.detener");
+            camaraAbierta = false;
+        }
+        await controlador!.ConsultarCobroAsync(contenido);
+    }
+
+    private void Preparar()
+    {
+        controlador!.Preparar(cobro!, cuenta);
+    }
+
+    private Task Pagar()
+    {
+        porConfirmar = false;
+        return controlador!.PagarAsync(cobro!, cuentaConfirmada!, claveIdempotencia!);
+    }
+
+    private void LeerOtro()
+    {
+        cobro = null;
+        contenido = null;
+        porConfirmar = false;
+        mensaje = null;
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

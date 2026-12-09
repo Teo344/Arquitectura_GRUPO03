@@ -1,0 +1,321 @@
+@page "/comercios"
+@implements IDisposable
+@inject PagoQRSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Comercios y cobros QR (RF-16, RF-17 y RF-20): el comercio elegido con el formulario para cobrar
+    y sus cobros, y la imagen del QR lista para que el cliente la escanee. El administrador además
+    registra comercios y los activa o desactiva. Delega al ComercioControlador.
+*@
+@if (controlador != null)
+{
+    bool admin = sesion!.EsAdministrador;
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="@(admin ? "Comercios y cobros QR" : "Mis comercios")"
+                       Subtitulo="@(admin ? "Registra comercios y genera cobros con QR" : "Genera cobros con QR en tus comercios")" AlVolver="Volver">
+            <Accion>
+                @if (admin && !registrando)
+                {
+                    <Boton Texto="Registrar" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Agregar" Clase="eb-boton--compacto"
+                           Habilitado="!cargando" AlPulsar="() => { registrando = true; mensaje = null; }" />
+                }
+            </Accion>
+        </BarraSuperior>
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--ancha">
+                <div>
+                    @if (mensaje != null)
+                    {
+                        <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                    }
+                    @if (comercios != null && comercios.Count == 0 && !registrando)
+                    {
+                        <div class="eb-espacio-m">
+                            <EstadoVacio IconoVacio="NombreIcono.Comercio" Titulo="Sin comercios"
+                                         Texto="@(admin ? "No hay comercios registrados. Pulsa Registrar para crear el primero." : "No tienes comercios registrados. Pide al banco que registre tu comercio para cobrar con QR.")" />
+                        </div>
+                    }
+                    @if (comercios != null && comercios.Count > 1)
+                    {
+                        <div class="eb-espacio-m">
+                            <CampoLista T="EstablecimientoModelo" Etiqueta="Comercio" Opciones="comercios" Seleccionada="elegido"
+                                        SeleccionadaChanged="Elegir" Texto="@(e => $"{e.Nombre} · {e.Estado}")" Habilitado="!cargando" />
+                        </div>
+                    }
+                    @if (elegido != null)
+                    {
+                        <Tarjeta Clase="eb-espacio-m">
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Comercio" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">RUC @Formato.ValorO(elegido.Ruc)</div>
+                                    <div class="eb-h4">@elegido.Nombre</div>
+                                    <div class="eb-leyenda eb-texto-secundario">Cobra en la cuenta @Formato.ValorO(elegido.CuentaReceptora) (@Formato.ValorO(elegido.Moneda))</div>
+                                </div>
+                                <ChipEstado Estado="@elegido.Estado" />
+                            </div>
+                            <FilaDato Etiqueta="Dirección" Valor="@Formato.ValorO(elegido.Direccion)" />
+                            <FilaDato Etiqueta="Teléfono" Valor="@Formato.ValorO(elegido.Telefono)" />
+                            <FilaDato Etiqueta="Dueño" Valor="@Formato.ValorO(elegido.CodigoClienteDueno)" />
+                            @if (admin)
+                            {
+                                <div class="eb-espacio-s">
+                                    <Boton Texto="@(elegido.Activo ? "Desactivar comercio" : "Activar comercio")"
+                                           Estilo="@(elegido.Activo ? Boton.EstiloBoton.Texto : Boton.EstiloBoton.Secundario)"
+                                           IconoBoton="@(elegido.Activo ? NombreIcono.Cancelar : NombreIcono.Exito)" Habilitado="!cargando"
+                                           AlPulsar="() => controlador.CambiarEstadoAsync(elegido)" />
+                                </div>
+                            }
+                            <hr class="eb-divisor eb-espacio-m" />
+                            @if (elegido.Activo)
+                            {
+                                <div class="eb-sobretitulo eb-espacio-m">Nuevo cobro</div>
+                                <div class="eb-h4 eb-espacio-xxs">Cobrar con QR</div>
+                                <div class="eb-fila-campos eb-espacio-m">
+                                    <CampoTexto Etiqueta="@($"Importe ({Formato.ValorO(elegido.Moneda)})")" @bind-Valor="importe" Marcador="15.75"
+                                                ModoTeclado="decimal" Habilitado="!cargando" />
+                                    <CampoTexto Etiqueta="Vigencia (min)" @bind-Valor="minutos" Marcador="15" Ayuda="De 1 a 60"
+                                                ModoTeclado="numeric" Habilitado="!cargando" />
+                                </div>
+                                <div class="eb-espacio-m">
+                                    <CampoTexto Etiqueta="Concepto (opcional)" @bind-Valor="concepto" Marcador="Almuerzo ejecutivo" Habilitado="!cargando" />
+                                </div>
+                                <div class="eb-espacio-l">
+                                    <Boton Texto="Generar cobro QR" IconoBoton="NombreIcono.Qr" Cargando="cargando"
+                                           AlPulsar="() => controlador.GenerarCobroAsync(elegido, importe, concepto, minutos)" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="eb-espacio-m"><Alerta Mensaje="El comercio está inactivo: no puede generar cobros. (QR-003)" EsError="true" /></div>
+                            }
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <div class="eb-encabezado eb-espacio-m">
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Cobros</div>
+                                    <div class="eb-h4">Cobros generados</div>
+                                </div>
+                                <Chip Texto="@($"{cobros.Count} cobros")" />
+                            </div>
+                            @if (cobros.Count == 0)
+                            {
+                                <p class="eb-cuerpo eb-texto-secundario eb-espacio-xs">Este comercio todavía no tiene cobros.</p>
+                            }
+                            @foreach (CobroModelo c in cobros)
+                            {
+                                <ItemCobro Cobro="c">
+                                    @if (c.EsPendiente)
+                                    {
+                                        <Boton Texto="Ver QR" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Ver"
+                                               Habilitado="!cargando" AlPulsar="() => controlador.VerQRAsync(c)" />
+                                        <Boton Texto="Cancelar cobro" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Cancelar"
+                                               Habilitado="!cargando" AlPulsar="() => porCancelar = c" />
+                                    }
+                                </ItemCobro>
+                            }
+                            <div class="eb-espacio-s">
+                                <Boton Texto="Ver pagos recibidos" Estilo="Boton.EstiloBoton.Texto" IconoBoton="NombreIcono.Cobros"
+                                       AlPulsar="@(() => Navegacion.NavigateTo("cobros"))" />
+                            </div>
+                        </Tarjeta>
+                    }
+                </div>
+
+                <div>
+                    @if (registrando)
+                    {
+                        <Tarjeta>
+                            <div class="eb-sobretitulo">Nuevo comercio</div>
+                            <div class="eb-h4 eb-espacio-xxs">Registrar comercio</div>
+                            <p class="eb-cuerpo eb-texto-secundario">El dueño es un cliente del banco y la cuenta receptora debe ser suya y estar activa.</p>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Nombre" @bind-Valor="nuevoNombre" Marcador="Restaurante Los Andes" Habilitado="!cargando" /></div>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="RUC" @bind-Valor="nuevoRuc" Marcador="1790012345001" Ayuda="13 dígitos, termina en 001" ModoTeclado="numeric" Habilitado="!cargando" /></div>
+                            <div class="eb-espacio-m"><CampoTexto Etiqueta="Dirección (opcional)" @bind-Valor="nuevaDireccion" Marcador="Av. 10 de Agosto N22-10" Habilitado="!cargando" /></div>
+                            <div class="eb-fila-campos eb-espacio-m">
+                                <CampoTexto Etiqueta="Teléfono (opcional)" @bind-Valor="nuevoTelefono" Marcador="022345678" ModoTeclado="tel" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Correo (opcional)" @bind-Valor="nuevoCorreo" Marcador="comercio@correo.com" ModoTeclado="email" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-fila-campos eb-espacio-m">
+                                <CampoTexto Etiqueta="Código del dueño" @bind-Valor="nuevoDueno" Marcador="00001" Ayuda="5 dígitos" ModoTeclado="numeric" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Cuenta receptora" @bind-Valor="nuevaCuenta" Marcador="00100001" Ayuda="8 dígitos" ModoTeclado="numeric" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-espacio-l">
+                                <Boton Texto="Registrar comercio" IconoBoton="NombreIcono.Agregar" Cargando="cargando" AlPulsar="RegistrarComercio" />
+                            </div>
+                            <div class="eb-espacio-xs">
+                                <Boton Texto="Cancelar" Estilo="Boton.EstiloBoton.Texto" Habilitado="!cargando" AlPulsar="() => registrando = false" />
+                            </div>
+                        </Tarjeta>
+                    }
+                    else if (cobroVisible != null && imagenQR != null)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Código para cobrar</div>
+                                    <div class="eb-h4">@Formato.Importe(cobroVisible.Importe, cobroVisible.Moneda)</div>
+                                </div>
+                                <ChipEstado Estado="@cobroVisible.Estado" />
+                            </div>
+                            <img class="eb-imagen-qr" src="@($"data:image/png;base64,{imagenQR}")" alt="Código QR del cobro" />
+                            <p class="eb-cuerpo eb-texto-secundario eb-espacio-xs" style="text-align:center">El cliente lo escanea en "Pagar con QR". Vence a las @Formato.HoraLocal(cobroVisible.FechaExpiracion).</p>
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Comercio" Valor="@Formato.ValorO(cobroVisible.NombreEstablecimiento)" />
+                            <FilaDato Etiqueta="Concepto" Valor="@Formato.ValorO(cobroVisible.Concepto)" />
+                            <FilaDato Etiqueta="Vence" Valor="@Formato.Fecha(cobroVisible.FechaExpiracion)" />
+                            <div class="eb-leyenda eb-texto-secundario eb-espacio-m">Contenido (para pegarlo si no hay cámara):</div>
+                            <div class="eb-codigo eb-espacio-xxs">@cobroVisible.Contenido</div>
+                        </Tarjeta>
+                    }
+                    else
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Qr" Titulo="Ningún cobro elegido"
+                                     Texto="Genera un cobro o pulsa Ver QR en un cobro pendiente para mostrar aquí la imagen que escanea el cliente." />
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+
+    @if (porCancelar != null && elegido != null)
+    {
+        <DialogoConfirmacion Titulo="Cancelar cobro" TextoConfirmar="Cancelar cobro"
+                             Nota="El QR de este cobro ya no se podrá pagar."
+                             Filas="@([("Comercio", Formato.ValorO(elegido.Nombre)), ("Importe", Formato.Importe(porCancelar.Importe, porCancelar.Moneda)), ("Concepto", Formato.ValorO(porCancelar.Concepto))])"
+                             AlConfirmar="ConfirmarCancelacion" AlCancelar="() => porCancelar = null" />
+    }
+}
+
+@code {
+    private ComercioControlador? controlador;
+    private SesionModelo? sesion;
+    private IReadOnlyList<EstablecimientoModelo>? comercios;
+    private EstablecimientoModelo? elegido;
+    private IReadOnlyList<CobroModelo> cobros = [];
+    private CobroModelo? cobroVisible;
+    private CobroModelo? porCancelar;
+    private string? imagenQR;
+    private string? importe;
+    private string? concepto;
+    private string? minutos = "15";
+    private bool registrando;
+    private string? nuevoNombre, nuevoRuc, nuevaDireccion, nuevoTelefono, nuevoCorreo, nuevoDueno, nuevaCuenta;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new ComercioControlador(this, Servicio, sesion);
+        await controlador.CargarAsync(null);
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarComercios(IReadOnlyList<EstablecimientoModelo> lista)
+    {
+        comercios = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarComercio(EstablecimientoModelo comercio, IReadOnlyList<CobroModelo> lista)
+    {
+        if (elegido?.Id != comercio.Id)
+        {
+            cobroVisible = null;
+            imagenQR = null;
+        }
+        elegido = comercio;
+        cobros = lista;
+        // Si el cobro mostrado ya no está pendiente (pagado, cancelado o vencido), se quita su QR
+        CobroModelo? actual = lista.FirstOrDefault(c => c.TokenQR == cobroVisible?.TokenQR);
+        if (actual == null || !actual.EsPendiente)
+        {
+            cobroVisible = null;
+            imagenQR = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarQR(CobroModelo cobro, string imagen)
+    {
+        cobroVisible = cobro;
+        imagenQR = imagen;
+        importe = null;
+        concepto = null;
+        StateHasChanged();
+    }
+
+    public void TerminarRegistro()
+    {
+        registrando = false;
+        nuevoNombre = nuevoRuc = nuevaDireccion = nuevoTelefono = nuevoCorreo = nuevoDueno = nuevaCuenta = null;
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Elegir(EstablecimientoModelo? comercio)
+    {
+        return comercio == null ? Task.CompletedTask : controlador!.ElegirAsync(comercio);
+    }
+
+    private Task ConfirmarCancelacion()
+    {
+        CobroModelo cobro = porCancelar!;
+        porCancelar = null;
+        return controlador!.CancelarCobroAsync(elegido!, cobro);
+    }
+
+    private Task RegistrarComercio()
+    {
+        return controlador!.RegistrarAsync(new EstablecimientoModelo
+        {
+            Nombre = nuevoNombre, Ruc = nuevoRuc, Direccion = nuevaDireccion, Telefono = nuevoTelefono,
+            Correo = nuevoCorreo, CodigoClienteDueno = nuevoDueno, CuentaReceptora = nuevaCuenta
+        });
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

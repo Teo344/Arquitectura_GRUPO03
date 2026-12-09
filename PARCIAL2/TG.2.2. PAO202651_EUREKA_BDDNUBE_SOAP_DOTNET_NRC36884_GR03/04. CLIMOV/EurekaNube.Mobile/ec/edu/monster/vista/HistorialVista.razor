@@ -1,0 +1,119 @@
+@page "/historial"
+@implements IDisposable
+@inject PagoQRSoapService Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@* Historial de pagos con QR del cliente (RF-22), el más reciente primero; cada pago abre su comprobante. *@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Historial de pagos" Subtitulo="Tus pagos con QR" AlVolver="Volver">
+            <Accion>
+                <Boton Texto="Nuevo pago" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Qr" Clase="eb-boton--compacto"
+                       AlPulsar="@(() => Navegacion.NavigateTo("pagoqr"))" />
+            </Accion>
+        </BarraSuperior>
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+                @if (pagos != null && pagos.Count == 0)
+                {
+                    <EstadoVacio IconoVacio="NombreIcono.Historial" Titulo="Todavía no tienes pagos"
+                                 Texto="Cuando pagues con un código QR, tus pagos aparecerán aquí." />
+                }
+                else if (pagos != null)
+                {
+                    <Tarjeta>
+                        <div class="eb-encabezado">
+                            <div class="eb-encabezado__textos">
+                                <div class="eb-sobretitulo">Pagos con QR</div>
+                                <div class="eb-h4">Del más reciente al más antiguo</div>
+                            </div>
+                            <Chip Texto="@($"{pagos.Count} pagos")" />
+                        </div>
+                        <p class="eb-leyenda eb-texto-secundario eb-espacio-xs">Toca un pago para ver su comprobante.</p>
+                        @foreach (PagoModelo p in pagos)
+                        {
+                            <ItemPago Pago="p" AlPulsar="() => controlador.VerComprobante(p)" />
+                        }
+                    </Tarjeta>
+                }
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private HistorialControlador? controlador;
+    private IReadOnlyList<PagoModelo>? pagos;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new HistorialControlador(this, Servicio, sesion);
+        await controlador.CargarAsync();
+    }
+
+    public void Dispose()
+    {
+        controlador?.Detener();
+    }
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarPagos(IReadOnlyList<PagoModelo> lista)
+    {
+        pagos = lista;
+        StateHasChanged();
+    }
+
+    public void AbrirComprobante(string referencia)
+    {
+        Navegacion.NavigateTo("comprobante/" + Uri.EscapeDataString(referencia));
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

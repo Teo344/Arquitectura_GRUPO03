@@ -1,0 +1,17 @@
+@* Estado: ACTIVO, PAGADO o COMPLETADO en verde con check; PENDIENTE en cian; cualquier otro en ámbar con advertencia. *@
+@if (Estado is "ACTIVO" or "PAGADO" or "COMPLETADO")
+{
+    <Chip Texto="@Estado" Estilo="exito" IconoChip="NombreIcono.Exito" />
+}
+else if (Estado == "PENDIENTE")
+{
+    <Chip Texto="PENDIENTE" Estilo="cian" IconoChip="NombreIcono.Info" />
+}
+else
+{
+    <Chip Texto="@(Estado ?? "SIN ESTADO")" Estilo="advertencia" IconoChip="NombreIcono.Advertencia" />
+}
+
+@code {
+    [Parameter] public string? Estado { get; set; }
+}
