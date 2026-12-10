@@ -233,12 +233,17 @@ public class PagoQRVista(PagoQRControlador controlador)
         mensajes.MostrarTabla("{0,3}  {1,-26}  {2,-13}  {3,-6}  {4,-10}  {5,-4}  {6,-9}", ["Id", "Comercio", "RUC", "Dueno", "Cuenta", "Mon.", "Estado"],
             comercios.Select(e => new object?[] { e.Id, MensajesVista.Corto(e.Nombre, 26), e.Ruc, e.CodigoClienteDueno, e.CuentaReceptora, e.Moneda, e.Estado }));
 
-    private void MostrarCobro(CobroDto c) => mensajes.MostrarRecuadro(
-    [
-        "Comercio : " + c.NombreEstablecimiento, $"Importe  : {MensajesVista.FormatoImporte(c.Importe)} {c.Moneda}",
-        "Concepto : " + (c.Concepto ?? "-"), "Vence    : " + c.FechaExpiracion.Replace('T', ' '), "Estado   : " + c.Estado,
-        "Token    : " + c.TokenQR, "QR       : " + c.Contenido
-    ]);
+    private void MostrarCobro(CobroDto c)
+    {
+        mensajes.MostrarRecuadro(
+        [
+            "Comercio : " + c.NombreEstablecimiento, $"Importe  : {MensajesVista.FormatoImporte(c.Importe)} {c.Moneda}",
+            "Concepto : " + (c.Concepto ?? "-"), "Vence    : " + c.FechaExpiracion.Replace('T', ' '), "Estado   : " + c.Estado,
+            "Token    : " + c.TokenQR
+        ]);
+        // Fuera del recuadro, que recorta las líneas largas: la URL se tiene que poder copiar entera
+        mensajes.MostrarMensaje("QR: " + c.Contenido);
+    }
 
     private void MostrarPago(PagoDto p, string titulo)
     {
