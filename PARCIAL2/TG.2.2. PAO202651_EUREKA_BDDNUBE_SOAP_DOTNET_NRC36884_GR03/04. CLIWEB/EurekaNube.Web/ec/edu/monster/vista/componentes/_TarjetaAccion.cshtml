@@ -1,0 +1,9 @@
+@model TarjetaAccionVista
+@* TarjetaAccion: icono, título y descripción; toda la tarjeta es el enlace. *@
+<a class="tarjeta tarjeta-accion" href="@Model.Href">
+    <span class="icono-caja icono-caja-48 @(Model.Acento ? "icono-caja-cian" : "icono-caja-azul")">@Iconos.Svg(Model.Icono, 24)</span>
+    <span class="tarjeta-accion-textos">
+        <span class="titulo">@Model.Titulo</span>
+        <span class="cuerpo secundario">@Model.Descripcion</span>
+    </span>
+</a>

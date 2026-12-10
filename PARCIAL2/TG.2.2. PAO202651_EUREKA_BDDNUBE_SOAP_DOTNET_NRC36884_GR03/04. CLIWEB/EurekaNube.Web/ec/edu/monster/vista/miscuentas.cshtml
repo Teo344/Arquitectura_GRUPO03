@@ -1,0 +1,60 @@
+@model MisCuentasPantalla
+@* Mis cuentas (RF-08, cliente): total por moneda de las cuentas activas y la lista de todas sus cuentas. *@
+@{
+    ViewData["Titulo"] = "Mis cuentas";
+    ViewData["Subtitulo"] = "Saldos y total por moneda";
+    ViewData["Volver"] = "~/Menu";
+}
+<main class="contenido">
+    <partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" />
+    @if (Model.MisCuentas != null)
+    {
+        <p class="sobretitulo espacio-m">Total disponible</p>
+        <h2 class="titular-pequeno">Suma de tus cuentas activas</h2>
+        <div class="resumen-totales">
+            @foreach (TotalMonedaModelo total in Model.MisCuentas.Totales)
+            {
+                <div class="tarjeta">
+                    <p class="cuerpo secundario">Total en @total.Moneda</p>
+                    <p class="cifra">@Formato.Importe(total.Total)</p>
+                </div>
+            }
+        </div>
+        <div class="fila-chips">
+            <a class="boton boton-texto boton-pequeno" href="~/Conversion?modo=saldos">@Iconos.Svg("CONVERSION", 16)Ver mis saldos en otra moneda</a>
+            <a class="boton boton-texto boton-pequeno" href="~/Transacciones?tipo=transferencia">@Iconos.Svg("TRANSFERENCIA", 16)Transferir</a>
+        </div>
+
+        <section class="seccion">
+            <p class="sobretitulo">Cuentas</p>
+            <h3 class="titulo espacio-xxs">@Model.MisCuentas.Cuentas.Count cuentas a tu nombre</h3>
+            @if (Model.MisCuentas.Cuentas.Count == 0)
+            {
+                <div class="espacio-m"><partial name="_EstadoVacio" model="@(new EstadoVacioVista("CUENTA", "Sin cuentas", "No tienes cuentas registradas. Acércate a una agencia para abrir una."))" /></div>
+            }
+            else
+            {
+                <div class="cuadricula">
+                    @foreach (CuentaModelo c in Model.MisCuentas.Cuentas)
+                    {
+                        <section class="tarjeta pila">
+                            <div class="encabezado">
+                                <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("CUENTA", 22)</span>
+                                <div class="crece">
+                                    <p class="sobretitulo">@c.Moneda</p>
+                                    <h4 class="titulo">@c.Codigo</h4>
+                                </div>
+                                <partial name="_ChipEstado" model="c.Estado" />
+                            </div>
+                            <p class="cifra espacio-m">@Formato.Importe(c.Saldo)</p>
+                            <p class="leyenda secundario">Sucursal @Formato.ValorO(c.Sucursal)</p>
+                            <a class="boton boton-secundario espacio-m" href="@Url.Content("~/Consultas?modo=movimientos&cuenta=" + c.Codigo)">
+                                @Iconos.Svg("MOVIMIENTOS", 18)<span class="boton-texto-contenido">Ver movimientos</span>
+                            </a>
+                        </section>
+                    }
+                </div>
+            }
+        </section>
+    }
+</main>

@@ -1,0 +1,18 @@
+@model ComprobanteModelo
+@* Tarjeta de resultado: encabezado de éxito con icono y las filas del comprobante (la primera destacada). *@
+<section class="tarjeta" aria-live="polite">
+    <div class="encabezado">
+        <span class="icono-caja icono-caja-44 icono-caja-exito">@Iconos.Svg("EXITO", 22)</span>
+        <div>
+            <p class="sobretitulo texto-exito">Operación registrada</p>
+            <h2 class="titulo">@Model.Mensaje</h2>
+        </div>
+    </div>
+    <hr class="divisor">
+    <dl class="ficha">
+        @for (int i = 0; i < Model.Filas.Count; i++)
+        {
+            <partial name="_FilaDato" model="@(new FilaDatoVista(Model.Filas[i][0], Model.Filas[i][1], i == 0))" />
+        }
+    </dl>
+</section>

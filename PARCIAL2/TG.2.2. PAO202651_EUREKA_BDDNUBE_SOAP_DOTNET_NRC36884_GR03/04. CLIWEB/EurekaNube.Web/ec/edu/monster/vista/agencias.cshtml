@@ -1,0 +1,181 @@
+@model AgenciaPantalla
+@* Agencias (RF-11), ruta hasta una agencia (RF-12) y agencia más conveniente (RF-13). El mapa (Leaflet + OpenStreetMap)
+   solo dibuja lo que devuelve el servidor. El origen sale del GPS del navegador, de un clic en el mapa, de un punto
+   conocido de Quito o se escribe a mano. *@
+@{
+    ViewData["Titulo"] = "Agencias y ruta";
+    ViewData["Subtitulo"] = "Encuentra una agencia y cómo llegar";
+    ViewData["Pestana"] = "Agencias";
+    ViewData["Volver"] = "~/Menu";
+    ViewData["Mapa"] = true;
+    RutaModelo? ruta = Model.Ruta;
+    RecomendacionModelo? rec = Model.Recomendacion;
+}
+<main class="contenido dos-columnas columnas-42">
+    <form class="tarjeta pila" method="get" action="~/Agencias" id="formulario-ruta">
+        <p class="sobretitulo">Cómo llegar</p>
+        <h2 class="titulo espacio-xxs">Calcular la ruta</h2>
+        <div class="campo espacio-m">
+            <label for="agencia">1. Agencia de destino</label>
+            <div class="campo-caja">
+                <select id="agencia" name="agencia" aria-describedby="agencia-ayuda">
+                    <option value="">Elige una agencia</option>
+                    @foreach (AgenciaModelo a in Model.Agencias)
+                    {
+                        <option value="@a.Codigo" selected="@(a.Codigo == Model.Agencia)">@a.Nombre (@a.Codigo)</option>
+                    }
+                </select>
+            </div>
+            <p class="campo-ayuda" id="agencia-ayuda">También puedes tocar una agencia en el mapa</p>
+        </div>
+        <p class="etiqueta-grupo espacio-m">2. ¿Desde dónde sales?</p>
+        <button type="button" class="boton boton-secundario espacio-xs" id="usar-ubicacion">
+            @Iconos.Svg("UBICACION", 18)<span class="boton-texto-contenido">Usar mi ubicación actual</span>
+        </button>
+        <p class="campo-ayuda" id="estado-ubicacion">O haz clic en el mapa, elige un punto conocido o escribe las coordenadas.</p>
+        <div class="campo espacio-m">
+            <label for="punto">Punto conocido de Quito</label>
+            <div class="campo-caja">
+                <select id="punto">
+                    <option value="">Ninguno (uso las coordenadas)</option>
+                    @for (int i = 0; i < Model.Puntos.Count; i++)
+                    {
+                        <option value="@i" data-lat="@Formato.Coordenada(Model.Puntos[i].Latitud)" data-lon="@Formato.Coordenada(Model.Puntos[i].Longitud)">@Model.Puntos[i].Nombre</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="fila-campos espacio-m">
+            <partial name="_Campo" model="@(new CampoVista("lat", "Latitud", Model.Latitud, "-0.1807", ModoEntrada: "decimal"))" />
+            <partial name="_Campo" model="@(new CampoVista("lon", "Longitud", Model.Longitud, "-78.4844", ModoEntrada: "decimal"))" />
+        </div>
+        <button type="submit" name="accion" value="ruta" class="boton boton-primario espacio-l" data-cargando>
+            @Iconos.Svg("AGENCIA", 18)<span class="boton-texto-contenido">Calcular ruta</span>
+        </button>
+        <button type="submit" name="accion" value="conveniente" class="boton boton-secundario espacio-xs" data-cargando>
+            @Iconos.Svg("ESTRELLA", 18)<span class="boton-texto-contenido">Buscar la agencia más conveniente</span>
+        </button>
+        <p class="campo-ayuda">La más conveniente es la que está a menos tiempo en auto desde tu punto de partida.</p>
+        <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+    </form>
+
+    <div class="resultado pila">
+        <div class="mapa" id="mapa" role="region" aria-label="Mapa de agencias"></div>
+        <script type="application/json" id="datos-mapa">@Html.Raw(Mapa.Datos(Model.Agencias, ruta, Model.Alternativa, rec, Model.Latitud, Model.Longitud))</script>
+
+        @if (rec != null)
+        {
+            <section class="tarjeta espacio-m">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 icono-caja-exito">@Iconos.Svg("ESTRELLA", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo texto-exito">Agencia más conveniente</p>
+                        <h2 class="titulo">@Formato.ValorO(rec.Agencia?.Nombre)</h2>
+                        <p class="leyenda secundario">@Formato.ValorO(rec.Agencia?.Direccion)</p>
+                    </div>
+                </div>
+                <div class="resumen-totales">
+                    <div class="tarjeta"><p class="cuerpo secundario">Distancia</p><p class="cifra">@Formato.Distancia(rec.DistanciaMetros)</p></div>
+                    <div class="tarjeta"><p class="cuerpo secundario">Tiempo en auto</p><p class="cifra">@Formato.Duracion(rec.DuracionSegundos)</p></div>
+                </div>
+                <div class="fila-chips">
+                    <partial name="_Chip" model="@(new ChipVista("Calculada con " + Formato.ValorO(rec.Metodo)))" />
+                </div>
+                <partial name="_Alerta" model="@(new AlertaVista(rec.Advertencia, false))" />
+                @if (rec.Comparacion.Count > 0)
+                {
+                    <hr class="divisor">
+                    <p class="sobretitulo espacio-m">Comparación con las demás agencias</p>
+                    <dl class="ficha">
+                        @foreach (AgenciaDistanciaModelo d in rec.Comparacion)
+                        {
+                            <partial name="_FilaDato" model="@(new FilaDatoVista($"{d.Nombre} ({d.Codigo})", $"{Formato.Duracion(d.DuracionSegundos)} · {Formato.Distancia(d.DistanciaMetros)}", d.Codigo == rec.Agencia?.Codigo))" />
+                        }
+                    </dl>
+                }
+                <a class="boton boton-primario espacio-l" href="@Url.Content($"~/Agencias?accion=ruta&agencia={rec.Agencia?.Codigo}&lat={Model.Latitud}&lon={Model.Longitud}")">
+                    @Iconos.Svg("AGENCIA", 18)<span class="boton-texto-contenido">Ver la ruta hasta esta agencia</span>
+                </a>
+            </section>
+        }
+        else if (ruta != null && ruta.Alternativas.Count > 0)
+        {
+            AlternativaModelo elegida = ruta.Alternativas[Model.Alternativa];
+            <section class="tarjeta espacio-m">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("AGENCIA", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo">Ruta hasta</p>
+                        <h2 class="titulo">@Formato.ValorO(ruta.Agencia?.Nombre)</h2>
+                        <p class="leyenda secundario">@Formato.ValorO(ruta.Agencia?.Direccion)</p>
+                    </div>
+                </div>
+                @if (ruta.Alternativas.Count > 1)
+                {
+                    <nav class="selector espacio-m" aria-label="Rutas posibles">
+                        @for (int i = 0; i < ruta.Alternativas.Count; i++)
+                        {
+                            string texto = "Ruta " + (i + 1) + (i == ruta.IndiceMasRapida ? " · más rápida" : "") + (i == ruta.IndiceMasCorta ? " · más corta" : "");
+                            <partial name="_Segmento" model="@(new SegmentoVista(Url.Content($"~/Agencias?agencia={Model.Agencia}&lat={Model.Latitud}&lon={Model.Longitud}&alternativa={i}"), texto, null, i == Model.Alternativa))" />
+                        }
+                    </nav>
+                }
+                <div class="resumen-totales">
+                    <div class="tarjeta"><p class="cuerpo secundario">Distancia</p><p class="cifra">@Formato.Distancia(elegida.DistanciaMetros)</p></div>
+                    <div class="tarjeta"><p class="cuerpo secundario">Tiempo en auto</p><p class="cifra">@Formato.Duracion(elegida.DuracionSegundos)</p></div>
+                </div>
+                <div class="fila-chips">
+                    @if (Model.Alternativa == ruta.IndiceMasRapida)
+                    {
+                        <partial name="_Chip" model="@(new ChipVista("Más rápida", "exito", "EXITO"))" />
+                    }
+                    @if (Model.Alternativa == ruta.IndiceMasCorta)
+                    {
+                        <partial name="_Chip" model="@(new ChipVista("Más corta", "cian", "INFO"))" />
+                    }
+                    <partial name="_Chip" model="@(new ChipVista("Calculada con " + Formato.ValorO(ruta.Proveedor)))" />
+                </div>
+                @if (elegida.Pasos.Count > 0)
+                {
+                    <hr class="divisor">
+                    <p class="sobretitulo espacio-m">Indicaciones</p>
+                    <ol class="pasos">
+                        @foreach (PasoModelo paso in elegida.Pasos)
+                        {
+                            <li class="cuerpo">@paso.Instruccion <span class="secundario">· @Formato.Distancia(paso.DistanciaMetros)</span></li>
+                        }
+                    </ol>
+                }
+            </section>
+        }
+        else
+        {
+            <section class="espacio-l">
+                <p class="sobretitulo">Agencias activas</p>
+                <h3 class="titulo espacio-xxs">@Model.Agencias.Count agencias</h3>
+                <div class="lista-tarjetas">
+                    @foreach (AgenciaModelo a in Model.Agencias)
+                    {
+                        <section class="tarjeta">
+                            <div class="encabezado">
+                                <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("AGENCIA", 22)</span>
+                                <div class="crece">
+                                    <p class="sobretitulo">@a.Codigo · @Formato.ValorO(a.Ciudad)</p>
+                                    <h4 class="titulo">@a.Nombre</h4>
+                                </div>
+                                <button type="button" class="boton boton-secundario boton-pequeno" data-elegir-agencia="@a.Codigo">Ir aquí</button>
+                            </div>
+                            <dl class="ficha">
+                                <partial name="_FilaDato" model="@(new FilaDatoVista("Dirección", a.Direccion))" />
+                                <partial name="_FilaDato" model="@(new FilaDatoVista("Horario", a.Horario))" />
+                                <partial name="_FilaDato" model="@(new FilaDatoVista("Teléfono", a.Telefono))" />
+                                <partial name="_FilaDato" model="@(new FilaDatoVista("Correo", a.Correo))" />
+                                <partial name="_FilaDato" model="@(new FilaDatoVista("Servicios", a.Servicios))" />
+                            </dl>
+                        </section>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</main>

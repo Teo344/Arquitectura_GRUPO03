@@ -1,0 +1,8 @@
+@model CobroModelo
+@* Cobro QR generado por un comercio: importe, concepto, vencimiento y estado. *@
+<span class="icono-caja icono-caja-36 @(Model.EsPendiente ? "icono-caja-cian" : "icono-caja-azul")">@Iconos.Svg("QR", 18)</span>
+<span class="crece">
+    <span class="cuerpo-grande-seminegrita">@Formato.Importe(Model.Importe, Model.Moneda)@(string.IsNullOrWhiteSpace(Model.Concepto) ? "" : " · " + Model.Concepto)</span>
+    <span class="leyenda secundario bloque">Creado @Formato.Fecha(Model.FechaCreacion) · vence @Formato.Fecha(Model.FechaExpiracion)</span>
+</span>
+<partial name="_ChipEstado" model="Model.Estado" />
