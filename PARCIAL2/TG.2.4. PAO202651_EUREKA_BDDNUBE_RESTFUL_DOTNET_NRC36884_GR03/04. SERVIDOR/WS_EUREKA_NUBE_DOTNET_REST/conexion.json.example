@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "Eureka": "Data Source=127.0.0.1,1434;Initial Catalog=eurekabank;User ID=eureka;Password=<clave del script 03>;Encrypt=True;TrustServerCertificate=True;Max Pool Size=20;Connect Timeout=20"
+  }
+}
