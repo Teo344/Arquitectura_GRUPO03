@@ -280,19 +280,19 @@ public partial class ServicioPagoQR
     // ------------------------------------------------------------------ Apoyo
 
     /// <summary>
-    /// Extrae el token del contenido del QR: &lt;UrlBaseQr&gt;/PagosQR/Resolver/&lt;token&gt; o el
-    /// token solo. Otra URL, otro dominio o un formato raro responden QR-001.
+    /// Extrae el token del contenido del QR: &lt;UrlBaseQr&gt;/PagosQR/Resolver/&lt;token&gt; (o la
+    /// misma ruta en una de las UrlsQrAceptadas) o el token solo. Otra URL, otro dominio o un
+    /// formato raro responden QR-001.
     /// </summary>
     public static string Token(string? contenido)
     {
         string texto = contenido?.Trim() ?? "";
         if (texto.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || texto.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
-            string prefijo = ConfiguracionNucleo.UrlBaseQr + RutaResolver;
-            if (!texto.StartsWith(prefijo, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new ExcepcionServicio(CodigoError.Qr001);
-            }
+            string prefijo = ConfiguracionNucleo.UrlsQrAceptadas.Prepend(ConfiguracionNucleo.UrlBaseQr)
+                .Select(u => u + RutaResolver)
+                .FirstOrDefault(p => texto.StartsWith(p, StringComparison.OrdinalIgnoreCase))
+                ?? throw new ExcepcionServicio(CodigoError.Qr001);
             texto = texto[prefijo.Length..].TrimEnd('/');
         }
         return FormatoToken().IsMatch(texto) ? texto : throw new ExcepcionServicio(CodigoError.Qr001);

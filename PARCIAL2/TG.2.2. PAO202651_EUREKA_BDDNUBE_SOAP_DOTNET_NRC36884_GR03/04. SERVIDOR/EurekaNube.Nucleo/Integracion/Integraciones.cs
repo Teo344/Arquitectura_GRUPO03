@@ -255,7 +255,7 @@ public static class Geo
     }
 }
 
-/// <summary>Imagen del QR con QRCoder: PNG de 300×300 en base64.</summary>
+/// <summary>Imagen del QR con QRCoder: PNG en base64, de hasta 300×300 (módulos de píxeles enteros; un cobro normal sale de 270×270).</summary>
 public static class GeneradorQR
 {
     public static string PngBase64(string contenido)

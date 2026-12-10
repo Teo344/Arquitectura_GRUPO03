@@ -43,8 +43,18 @@ public static class Monedas
     };
 }
 
-/// <summary>Hora del sistema. RDS y el servidor usan la hora de Ecuador ("SA Pacific Standard Time").</summary>
+/// <summary>
+/// Hora del sistema: siempre la de Ecuador ("SA Pacific Standard Time"), la misma de RDS, sea cual
+/// sea la zona horaria del equipo. Una EC2 Windows arranca en UTC: con DateTime.Now, un cobro
+/// generado desde la PC aparecería vencido allí.
+/// </summary>
 public static class Reloj
 {
-    public static DateTime Ahora => DateTime.Now;
+    private static readonly TimeZoneInfo Ecuador = TimeZoneInfo.FindSystemTimeZoneById("SA Pacific Standard Time");
+
+    public static DateTime Ahora => DesdeUtc(DateTime.UtcNow);
+
+    /// <summary>Convierte una fecha UTC a la hora de Ecuador.</summary>
+    public static DateTime DesdeUtc(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Ecuador);
 }
