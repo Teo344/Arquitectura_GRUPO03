@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Cliente web de EurekaBank v2 (RESTful .NET, BD en la nube, Grupo 03): ASP.NET Core MVC.
+    Modelo, vista, controlador y servicio en ec/edu/monster. Solo consume el servidor
+    WS_EUREKA_NUBE_DOTNET_REST; nunca se conecta a la base de datos.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ec.edu.monster</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,18 @@
+@model MovimientoModelo
+@* Movimiento: icono y signo indican ingreso o salida (además del color), con número, fecha y referencia. *@
+@{
+    bool ingreso = Model.EsIngreso;
+}
+<li class="movimiento">
+    <span class="movimiento-circulo @(ingreso ? "ingreso" : "salida")" title="@(ingreso ? "Ingreso" : "Salida")">
+        @Iconos.Svg(ingreso ? "DEPOSITO" : "RETIRO")
+    </span>
+    <span class="movimiento-textos">
+        <span class="cuerpo-grande-seminegrita">@Formato.ValorO(Model.Tipo)</span>
+        <span class="leyenda secundario">N.º @Model.Numero · @Formato.Fecha(Model.Fecha)@(string.IsNullOrWhiteSpace(Model.CuentaReferencia) ? "" : " · Ref. " + Model.CuentaReferencia)</span>
+    </span>
+    <span class="movimiento-importe">
+        <span class="cuerpo-grande-negrita @(ingreso ? "texto-exito" : "texto-error")">@(ingreso ? "+ " : "− ")@Formato.Importe(Model.Importe)</span>
+        <span class="leyenda secundario">@Model.Accion</span>
+    </span>
+</li>

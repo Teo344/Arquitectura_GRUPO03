@@ -1,0 +1,49 @@
+@* Documento HTML común (pagina.tag del cliente web Java): tema, fuentes y comportamiento de la página.
+   ViewData["Titulo"] y ViewData["Subtitulo"] dibujan la barra superior (sin título no hay barra, como en el login);
+   ViewData["Volver"] agrega el botón Volver y la sección Accion va a la derecha de la barra.
+   ViewData["Mapa"]: Leaflet 1.9.4 y js/mapa.js. ViewData["LectorQR"]: html5-qrcode 2.3.8 y js/lectorqr.js. *@
+@{
+    string? titulo = ViewData["Titulo"] as string;
+    string? volver = ViewData["Volver"] as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EurekaBank | @(ViewData["Pestana"] ?? titulo ?? "Inicio")</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6.7' fill='%231D56CC'/%3E%3Cpath fill='white' transform='translate(4.8 4.8) scale(0.6)' d='M4,10h3v7H4zM10.5,10h3v7h-3zM2,19h20v3H2zM17,10h3v7h-3zM12,1L2,6v2h20V6z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="~/css/eureka.css" asp-append-version="true">
+    <script src="~/js/eureka.js" asp-append-version="true" defer></script>
+    @if (ViewData["Mapa"] is true)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+        <script src="~/js/mapa.js" asp-append-version="true" defer></script>
+    }
+    @if (ViewData["LectorQR"] is true)
+    {
+        <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+        <script src="~/js/lectorqr.js" asp-append-version="true" defer></script>
+    }
+</head>
+<body>
+@if (titulo != null)
+{
+    <header class="barra">
+        <div class="barra-fila">
+            @if (volver != null)
+            {
+                <a class="boton-icono" href="@Url.Content(volver)" title="Volver" aria-label="Volver">@Iconos.Svg("VOLVER", 24)</a>
+            }
+            <div class="barra-textos">
+                <h1 class="barra-titulo">@titulo</h1>
+                <p class="barra-subtitulo">@ViewData["Subtitulo"]</p>
+            </div>
+            @await RenderSectionAsync("Accion", required: false)
+        </div>
+    </header>
+}
+@RenderBody()
+</body>
+</html>

@@ -1,0 +1,6 @@
+@model FilaDatoVista
+@* Fila etiqueta / valor de una ficha; la destacada usa el título H4. *@
+<div class="fila-dato">
+    <dt class="cuerpo secundario">@Model.Etiqueta</dt>
+    <dd class="@(Model.Destacado ? "titulo" : "cuerpo-grande-seminegrita")">@(string.IsNullOrWhiteSpace(Model.Valor) ? "-" : Model.Valor)</dd>
+</div>
