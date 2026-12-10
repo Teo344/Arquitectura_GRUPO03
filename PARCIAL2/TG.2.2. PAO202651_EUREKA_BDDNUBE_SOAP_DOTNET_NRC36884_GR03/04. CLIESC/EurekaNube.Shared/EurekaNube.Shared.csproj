@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    Biblioteca de pantallas de EurekaBank v2 .NET (TG.2.2): modelo, controlador, servicio y vista
+    (componentes Razor con el diseño "Azul"). La usan el escritorio (04. CLIESC/EurekaNube.Desktop) y
+    el móvil (04. CLIMOV/EurekaNube.Mobile). No usa APIs de una plataforma concreta: lo propio de cada
+    aplicación (leer un QR de una imagen o con la cámara) entra por la interfaz ILectorQR.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ec.edu.monster</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <!-- Cliente WCF: los mismos paquetes de la consola (ChannelFactory sobre el contrato copiado del WSDL) -->
+    <PackageReference Include="System.ServiceModel.Http" Version="10.1.0" />
+    <PackageReference Include="System.ServiceModel.Primitives" Version="10.1.0" />
+  </ItemGroup>
+
+</Project>

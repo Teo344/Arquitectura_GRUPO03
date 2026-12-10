@@ -165,3 +165,47 @@ PERFILES['eureka_nube'] = {
         'fk_pago_qr':                 ('Se usa en', '0..*'),
     },
 }
+
+# EurekaBank v2 .NET con la BDD en AWS RDS SQL Server (TG.2.2 y TG.2.4): las mismas 15 tablas en número, pero el QR es
+# dinámico (solicitudes_qr y pagos_qr en lugar de codigos_qr y pagos), el comercio tiene un cliente dueño y el rol del
+# empleado va en usuario.rol (ALTER TABLE del script 05). Misma disposición que eureka_nube.
+_NUBE = PERFILES['eureka_nube']
+PERFILES['eureka_nube_net'] = {
+    'TABLAS': {
+        **{t: v for t, v in _NUBE['TABLAS'].items() if t not in ('pagos', 'codigos_qr')},
+        'usuario':         ('Usuario', 'Credenciales del empleado (clave SHA-256) y su rol: ADMINISTRADOR o CAJERO.', 0, 0),
+        'usuario_cliente': ('Usuario cliente', 'Acceso del cliente a la banca en línea (clave BCrypt, bloqueo tras 5 fallos).',
+                            2, 3),
+        'establecimientos': ('Establecimiento', 'Comercio de un cliente dueño que cobra con QR en su cuenta receptora.',
+                             3, 3),
+        'solicitudes_qr':  ('Solicitud QR', 'Cobro QR dinámico: importe, vigencia y token de un solo uso.', 4, 3),
+        'pagos_qr':        ('Pago QR', 'Pago de un cobro QR: débito 011 al cliente y crédito 012 al comercio; idempotente.',
+                            4, 2),
+    },
+    'COLUMNAS': {
+        **_NUBE['COLUMNAS'],
+        'usuario.rol': 'Rol del empleado (ADMINISTRADOR o CAJERO)',
+        'intentos_fallidos': 'Intentos fallidos de inicio de sesión', 'bloqueado_hasta': 'Bloqueado hasta',
+        'usuario_cliente.fecha_registro': 'Fecha de registro',
+        'codigo_cliente_dueno': 'Cliente dueño del comercio',
+        'id_solicitud': 'Id de solicitud de cobro', 'token_qr': 'Token del cobro (Base64Url)',
+        'solicitudes_qr.importe': 'Importe del cobro', 'solicitudes_qr.moneda': 'Moneda de la cuenta receptora (ISO)',
+        'concepto': 'Concepto del cobro', 'solicitudes_qr.fecha_creacion': 'Fecha de creación',
+        'solicitudes_qr.estado': 'Estado del cobro (PENDIENTE, PAGADO o CANCELADO)',
+        'creado_por': 'Usuario que generó el cobro',
+        'pagos_qr.codigo_cliente': 'Cliente que paga', 'cuenta_destino': 'Cuenta que recibe el pago',
+        'pagos_qr.importe': 'Importe pagado', 'pagos_qr.moneda': 'Moneda (ISO)', 'pagos_qr.estado': 'Estado del pago',
+    },
+    'RELACIONES': {
+        **{k: v for k, v in _EUREKA['RELACIONES'].items()},
+        'fk_usuario_cliente_cliente':   ('Accede con', '0..1'),
+        'fk_establecimiento_dueno':     ('Es dueño de', '0..*'),
+        'fk_establecimiento_cuenta':    ('Recibe los cobros de', '0..1'),
+        'fk_solicitud_establecimiento': ('Genera', '0..*'),
+        'fk_pago_solicitud':            ('Se paga con', '0..1'),
+        'fk_pago_cliente':              ('Realiza', '0..*'),
+        'fk_pago_cuenta_origen':        ('Paga', '0..*'),
+        'fk_pago_cuenta_destino':       ('Recibe', '0..*'),
+        'fk_pago_establecimiento':      ('Cobra', '0..*'),
+    },
+}

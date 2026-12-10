@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Diagrama de clases del servidor Java de un TG.2.x (BDD en la nube): extrae las clases del código (extraer_clases_java.py),
+# Diagrama de clases del servidor Java o .NET de un TG.2.x (BDD en la nube): extrae las clases del código (extraer_clases_<java|cs>.py),
 # genera <carpeta TG>/01. UML/03 DIAGRAMAS/04_CLASES/<modelo>.oom sin PNG (la imagen de revisión queda en tmp/revision/<clave>)
 # y sin .prj: al final regenera el .sws por carpetas con armar_sws.py y verifica que carga.
-# uso: bash gen_dc_tg2.sh <carpeta_TG> <espacio_sws_sin_ext> <clave> <carpeta src/main/java del servidor> <nombre_modelo>
+# uso: bash gen_dc_tg2.sh <carpeta_TG> <espacio_sws_sin_ext> <clave> <carpeta del servidor> <nombre_modelo> [java|cs]
+#   java: la carpeta es src/main/java; cs: la carpeta 04. SERVIDOR con los proyectos .NET
 set -u
 S="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$(cd "$S/../../.." && pwd)"
@@ -14,7 +15,7 @@ esperar(){ for k in $(seq 1 90); do tasklist | grep -qi pdshell || { sleep 4; re
 w(){ cygpath -w "$1"; }
 CSCRIPT=C:/Windows/SysWOW64/cscript.exe   # PowerDesigner 16 es de 32 bits
 
-python -I "$S/extraer_clases_java.py" "$SRC" "$S/specs/clases/$A.txt"
+python -I "$S/extraer_clases_${6:-java}.py" "$SRC" "$S/specs/clases/$A.txt"
 iconv -f UTF-8 -t UTF-16LE "$S/specs/clases/$A.txt" | { printf '\xff\xfe'; cat; } > "$TMP/spec_dc.txt"
 for intento in 1 2 3; do
   esperar; cp "$TPLD/WS_ConUni_DC.oom" "$TMP/base_dc.oom"; rm -f "${D:?}/${A:?}.oom" "$TMP/paquetes.txt"

@@ -1,0 +1,155 @@
+@page "/pagos"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Historial de pagos con QR del Cliente (RF-22) y comprobante por referencia (RF-21). El Administrador
+    solo busca comprobantes. Un comprobante ajeno responde CTA-001, igual que uno inexistente.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="@(esCliente ? "Historial de pagos" : "Comprobantes")"
+                       Subtitulo="Pagos con QR y sus comprobantes" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--cuenta">
+                <div class="eb-lista">
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Comprobante</div>
+                        <div class="eb-h4 eb-espacio-xxs">Buscar por referencia</div>
+                        <div class="eb-espacio-m">
+                            <CampoTexto Etiqueta="Referencia del pago" @bind-Valor="referencia" Marcador="GUID del comprobante"
+                                        AlConfirmar="Buscar" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-espacio-l">
+                            <Boton Texto="Ver comprobante" IconoBoton="NombreIcono.Recibo" Cargando="cargando" AlPulsar="Buscar" />
+                        </div>
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+
+                    @if (esCliente)
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Historial</div>
+                                    <div class="eb-h4">@(historial == null ? "Cargando..." : $"{historial.Count} pagos")</div>
+                                </div>
+                                <Boton Texto="Actualizar" Estilo="Boton.EstiloBoton.Secundario" Clase="eb-boton--compacto"
+                                       Cargando="cargando" AlPulsar="controlador.HistorialAsync" />
+                            </div>
+                            @if (historial != null && historial.Count == 0)
+                            {
+                                <p class="eb-cuerpo eb-texto-secundario eb-espacio-m">Todavía no has pagado con QR.</p>
+                            }
+                            else if (historial != null)
+                            {
+                                <TablaPagos Pagos="historial" Elegida="@comprobante?.Referencia" AlElegir="Elegir" />
+                            }
+                        </Tarjeta>
+                    }
+                </div>
+
+                <div>
+                    @if (comprobante == null)
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Recibo" Titulo="Sin comprobante"
+                                     Texto="@(esCliente ? "Elige un pago del historial o busca su referencia." : "Escribe la referencia de un pago para ver su comprobante.")" />
+                    }
+                    else
+                    {
+                        <FichaComprobante Pago="comprobante" />
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private PagosControlador? controlador;
+    private bool esCliente;
+    private string? referencia;
+    private IReadOnlyList<PagoDto>? historial;
+    private PagoDto? comprobante;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        esCliente = sesion.EsCliente;
+        controlador = new PagosControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.HistorialAsync() ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarHistorial(IReadOnlyList<PagoDto> lista)
+    {
+        historial = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarComprobante(PagoDto pago)
+    {
+        comprobante = pago;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Buscar() => controlador!.ComprobanteAsync(referencia);
+
+    private Task Elegir(PagoDto pago)
+    {
+        referencia = pago.Referencia;
+        return controlador!.ComprobanteAsync(pago.Referencia);
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

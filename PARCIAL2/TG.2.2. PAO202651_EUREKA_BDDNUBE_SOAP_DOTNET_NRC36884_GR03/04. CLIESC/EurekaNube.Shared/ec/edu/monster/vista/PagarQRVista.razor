@@ -1,0 +1,229 @@
+@page "/pagar-qr"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+@inject IServiceProvider Proveedor
+
+@*
+    Pagar un cobro QR (solo Cliente): leer el QR (imagen en escritorio, cámara en el móvil, o pegar el
+    contenido), ver el cobro (RF-18), elegir una cuenta propia, confirmar y pagar (RF-19). El importe no se
+    escribe ni se envía: lo cobra el servidor del cobro guardado, una sola vez y en una transacción ACID.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Pagar con QR" Subtitulo="Lee el código, revisa el cobro y paga desde tu cuenta" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--transaccion">
+                <div class="eb-lista">
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Paso 1</div>
+                        <div class="eb-h4 eb-espacio-xxs">Leer el código QR</div>
+                        @if (lector != null)
+                        {
+                            <div class="eb-espacio-m">
+                                <Boton Texto="@lector.TextoAccion" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Imagen"
+                                       Cargando="cargando" AlPulsar="LeerQR" />
+                            </div>
+                            <p class="eb-campo__ayuda eb-espacio-xs">O pega el contenido del QR:</p>
+                        }
+                        <div class="eb-espacio-m">
+                            <CampoTexto Etiqueta="Contenido del QR o token" @bind-Valor="contenido"
+                                        Marcador="https://.../PagosQR/Resolver/... o COBRO-PRUEBA-PENDIENTE"
+                                        AlConfirmar="Consultar" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-espacio-l">
+                            <Boton Texto="Consultar cobro" IconoBoton="NombreIcono.Buscar" Cargando="cargando" AlPulsar="Consultar" />
+                        </div>
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+
+                    @if (cobro != null)
+                    {
+                        bool pendiente = cobro.Estado == "PENDIENTE";
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Comercio" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Paso 2 · Cobro de</div>
+                                    <div class="eb-h4">@cobro.NombreEstablecimiento</div>
+                                </div>
+                                <ChipEstado Estado="@cobro.Estado" />
+                            </div>
+                            <div class="eb-cuerpo eb-texto-secundario eb-espacio-m">Importe a pagar</div>
+                            <div class="eb-h2 eb-texto-oscuro">@Formato.Importe(cobro.Importe)</div>
+                            <div class="eb-etiqueta eb-texto-cian">@cobro.Moneda</div>
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Concepto" Valor="@Formato.ValorO(cobro.Concepto)" />
+                            <FilaDato Etiqueta="Vence" Valor="@Formato.FechaHora(cobro.FechaExpiracion)" />
+                            @if (pendiente)
+                            {
+                                <div class="eb-espacio-m">
+                                    <CampoSeleccion Etiqueta="Pagar desde" Opciones="OpcionesCuentas()" @bind-Valor="cuenta"
+                                                    TextoVacio="Elige una de tus cuentas" Habilitado="!cargando"
+                                                    Ayuda="@($"Debe ser una cuenta activa en {cobro.Moneda} con saldo suficiente")" />
+                                </div>
+                                <div class="eb-espacio-l">
+                                    <Boton Texto="Pagar" IconoBoton="NombreIcono.QR" Cargando="cargando" AlPulsar="Preparar" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="eb-espacio-m">
+                                    <Alerta Mensaje="@($"Este cobro está {cobro.Estado.ToLowerInvariant()}: no se puede pagar.")" EsError="true" />
+                                </div>
+                            }
+                        </Tarjeta>
+                    }
+                </div>
+
+                <div>
+                    @if (comprobante == null)
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Recibo" Titulo="Sin pagos en esta sesión"
+                                     Texto="Cuando pagues un cobro verás aquí el comprobante con su referencia." />
+                    }
+                    else
+                    {
+                        <FichaComprobante Pago="comprobante" Titulo="Pago realizado" />
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+
+    @if (confirmar && cobro != null)
+    {
+        <DialogoConfirmacion Titulo="Confirmar pago" TextoConfirmar="Pagar"
+                             Filas="@([("Comercio", cobro.NombreEstablecimiento), ("Importe", Formato.Dinero(cobro.Importe, cobro.Moneda)),
+                                      ("Concepto", Formato.ValorO(cobro.Concepto)), ("Desde la cuenta", cuentaConfirmada ?? "-")])"
+                             AlConfirmar="Pagar" AlCancelar="() => confirmar = false" />
+    }
+}
+
+@code {
+    private PagoQRControlador? controlador;
+    private ILectorQR? lector;
+    private IReadOnlyList<CuentaDto> cuentasPropias = [];
+    private string? contenido;
+    private CobroDto? cobro;
+    private string? cuenta;
+    private bool confirmar;
+    private string? cuentaConfirmada;
+    private PagoDto? comprobante;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        lector = Proveedor.GetService(typeof(ILectorQR)) as ILectorQR;
+        controlador = new PagoQRControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.CargarCuentasAsync() ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarCuentasPropias(IReadOnlyList<CuentaDto> lista)
+    {
+        cuentasPropias = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarContenido(string leido)
+    {
+        contenido = leido;
+        StateHasChanged();
+    }
+
+    public void MostrarCobro(CobroDto datos)
+    {
+        cobro = datos;
+        // Se sugiere la primera cuenta en la moneda del cobro
+        if (cuenta == null || cuentasPropias.All(c => c.Codigo != cuenta || c.Moneda != datos.Moneda))
+        {
+            cuenta = cuentasPropias.FirstOrDefault(c => c.Moneda == datos.Moneda && c.Estado == "ACTIVO")?.Codigo;
+        }
+        StateHasChanged();
+    }
+
+    public void PedirConfirmacion(CobroDto datos, string cuentaOrigen)
+    {
+        mensaje = null;
+        cuentaConfirmada = cuentaOrigen;
+        confirmar = true;
+        StateHasChanged();
+    }
+
+    public void MostrarComprobante(PagoDto pago)
+    {
+        comprobante = pago;
+        cobro = null;
+        contenido = null;
+        StateHasChanged();
+        // Los saldos cambiaron: se recarga la lista de cuentas para el siguiente pago
+        _ = controlador?.CargarCuentasAsync();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task LeerQR() => controlador!.LeerQRAsync(lector!);
+
+    private Task Consultar() => controlador!.ConsultarAsync(contenido);
+
+    private void Preparar() => controlador!.PrepararPago(cobro!, cuenta);
+
+    private Task Pagar()
+    {
+        confirmar = false;
+        return controlador!.PagarAsync();
+    }
+
+    private IReadOnlyList<(string, string)> OpcionesCuentas() =>
+        cuentasPropias.Select(c => (c.Codigo, $"{c.Codigo} · {Formato.Dinero(c.Saldo, c.Moneda)}")).ToList();
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

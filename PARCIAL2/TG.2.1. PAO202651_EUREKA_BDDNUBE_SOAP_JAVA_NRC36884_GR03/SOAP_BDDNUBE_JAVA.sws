@@ -5,7 +5,7 @@
 <Workspace>
 	<Local Expanded="Yes" Name="SOAP_BDDNUBE_JAVA">
 		<Folder Expanded="Yes" Name="01. CASOS DE USO">
-			<Model Expanded="Yes" ID="{F63E511E-7320-49EB-87A5-986E620D6D59}" Loaded="No" Name="CU_General_EurekaBank_SOAP_Java_Nube" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_EurekaBank_SOAP_Java_Nube.oom"/>
+			<Model Expanded="Yes" ID="{F63E511E-7320-49EB-87A5-986E620D6D59}" Name="CU_General_EurekaBank_SOAP_Java_Nube" Selected="Yes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_EurekaBank_SOAP_Java_Nube.oom"/>
 			<Model Expanded="Yes" ID="{939A93AD-1400-4ECD-8B44-C6B8D9A6328A}" Loaded="No" Name="CU_General_Plataforma_Nube_SOAP_Java" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_Plataforma_Nube_SOAP_Java.oom"/>
 			<Model Expanded="Yes" ID="{9C827169-129E-46D0-ACF6-AE5F4FF7D29D}" Loaded="No" Name="CU_01_Iniciar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_01_Iniciar_Sesion.oom"/>
 			<Model Expanded="Yes" ID="{3517F615-533A-4FB1-A9F8-040F360799CE}" Loaded="No" Name="CU_02_Cerrar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_02_Cerrar_Sesion.oom"/>
@@ -109,7 +109,7 @@
 			<Model Expanded="Yes" ID="{E835C2E0-79D3-4DD6-ADE8-57AE689FDD90}" Loaded="No" Name="Arquitectura_EurekaBank_v2_SOAP_Java_Nube" Type="{5215C79E-A9A1-4738-A627-36DA432EFE29}" URL="01. UML/03 DIAGRAMAS/05_ARQUITECTURA/Arquitectura_EurekaBank_v2_SOAP_Java_Nube.eam"/>
 		</Folder>
 		<Folder Expanded="Yes" Name="06. MER">
-			<Model Expanded="Yes" ID="{8EFEEDFD-5F1B-4B03-BD6D-9C1F99D660DD}" Loaded="No" Name="MER Conceptual EurekaBank v2 SOAP Java" Selected="Yes" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_EurekaBank_SOAP_JAVA_Nube.cdm"/>
+			<Model Expanded="Yes" ID="{8EFEEDFD-5F1B-4B03-BD6D-9C1F99D660DD}" Loaded="No" Name="MER Conceptual EurekaBank v2 SOAP Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_EurekaBank_SOAP_JAVA_Nube.cdm"/>
 			<Model Expanded="Yes" ID="{D95C81D4-26A3-4795-8E39-ED8144D52AEA}" Loaded="No" Name="MER Lógico EurekaBank v2 SOAP Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_EurekaBank_SOAP_JAVA_Nube.ldm"/>
 			<Model Expanded="Yes" ID="{A6C157B7-52F3-46F3-9FFA-92DF00E8C920}" Loaded="No" Name="MER Físico EurekaBank v2 SOAP Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_EurekaBank_SOAP_JAVA_Nube.pdm"/>
 		</Folder>

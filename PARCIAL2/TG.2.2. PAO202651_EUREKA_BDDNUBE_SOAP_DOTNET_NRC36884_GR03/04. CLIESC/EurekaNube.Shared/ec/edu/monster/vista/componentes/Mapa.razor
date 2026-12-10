@@ -1,0 +1,74 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@*
+    Mapa Leaflet con teselas de OpenStreetMap dentro del BlazorWebView (API de presentación: solo dibuja).
+    Muestra las agencias, el origen, la ruta que calculó el servidor con OSRM (la alternativa elegida en azul
+    y las demás en gris) y la agencia recomendada. Un clic en el mapa entrega ese punto como nuevo origen.
+    Necesita lib/leaflet/leaflet.js y leaflet.css en el index.html de la aplicación.
+*@
+<div class="eb-mapa" @ref="contenedor"></div>
+
+@code {
+    private ElementReference contenedor;
+    private IJSObjectReference? modulo;
+    private DotNetObjectReference<Mapa>? referencia;
+    private bool listo;
+
+    [Parameter] public IReadOnlyList<AgenciaDto> Agencias { get; set; } = [];
+    [Parameter] public decimal? LatitudOrigen { get; set; }
+    [Parameter] public decimal? LongitudOrigen { get; set; }
+    [Parameter] public RutaDto? Ruta { get; set; }
+    [Parameter] public int AlternativaElegida { get; set; }
+    /// <summary>Código de la agencia resaltada (destino o más conveniente).</summary>
+    [Parameter] public string? AgenciaResaltada { get; set; }
+    [Parameter] public EventCallback<(decimal Latitud, decimal Longitud)> AlElegirPunto { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool primeraVez)
+    {
+        try
+        {
+            if (primeraVez)
+            {
+                modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/EurekaNube.Shared/js/mapa.js");
+                referencia = DotNetObjectReference.Create(this);
+                listo = await modulo.InvokeAsync<bool>("crear", contenedor, referencia);
+            }
+            if (modulo != null && listo)
+            {
+                await modulo.InvokeVoidAsync("actualizar", contenedor, new
+                {
+                    agencias = Agencias.Select(a => new { codigo = a.Codigo, nombre = a.Nombre, direccion = a.Direccion, lat = a.Latitud, lon = a.Longitud }),
+                    origen = LatitudOrigen != null && LongitudOrigen != null ? new { lat = LatitudOrigen, lon = LongitudOrigen } : null,
+                    resaltada = AgenciaResaltada,
+                    alternativas = Ruta?.Alternativas.Select(a => a.Puntos.Select(p => new[] { p.Latitud, p.Longitud })),
+                    elegida = AlternativaElegida
+                });
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    /// <summary>Lo llama mapa.js cuando el usuario hace clic en el mapa.</summary>
+    [JSInvokable]
+    public Task PuntoElegido(double latitud, double longitud) =>
+        AlElegirPunto.InvokeAsync((Math.Round((decimal)latitud, 6), Math.Round((decimal)longitud, 6)));
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (modulo != null)
+            {
+                await modulo.InvokeVoidAsync("destruir", contenedor);
+                await modulo.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        referencia?.Dispose();
+    }
+}

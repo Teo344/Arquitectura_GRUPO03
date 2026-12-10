@@ -1,0 +1,47 @@
+@* Ficha de un cliente (RF-15): datos personales, usuario de banca en línea y sus cuentas. *@
+<Tarjeta>
+    <div class="eb-encabezado">
+        <IconoEnCaja IconoCaja="NombreIcono.Cliente" Tamano="44" />
+        <div class="eb-encabezado__textos">
+            <div class="eb-sobretitulo">Cliente @Cliente.Codigo</div>
+            <div class="eb-h4">@($"{Cliente.Nombres} {Cliente.ApellidoPaterno} {Cliente.ApellidoMaterno}".Trim())</div>
+        </div>
+        <ChipEstado Estado="@Cliente.Estado" />
+    </div>
+    <hr class="eb-divisor eb-espacio-m" />
+    <FilaDato Etiqueta="Cédula" Valor="@Formato.ValorO(Cliente.Cedula)" />
+    <FilaDato Etiqueta="Ciudad" Valor="@Formato.ValorO(Cliente.Ciudad)" />
+    <FilaDato Etiqueta="Dirección" Valor="@Formato.ValorO(Cliente.Direccion)" />
+    <FilaDato Etiqueta="Teléfono" Valor="@Formato.ValorO(Cliente.Telefono)" />
+    <FilaDato Etiqueta="Correo" Valor="@Formato.ValorO(Cliente.Correo)" />
+    <FilaDato Etiqueta="Usuario de banca en línea" Valor="@Formato.ValorO(Cliente.Usuario)" />
+
+    <div class="eb-sobretitulo eb-espacio-l">Cuentas</div>
+    @if (Cliente.Cuentas == null || Cliente.Cuentas.Count == 0)
+    {
+        <p class="eb-cuerpo eb-texto-secundario eb-espacio-xs">El cliente no tiene cuentas abiertas.</p>
+    }
+    else
+    {
+        <div class="eb-tabla-caja eb-espacio-xs">
+            <table class="eb-tabla">
+                <thead><tr><th>Cuenta</th><th>Sucursal</th><th>Estado</th><th class="eb-num">Saldo</th></tr></thead>
+                <tbody>
+                    @foreach (CuentaDto c in Cliente.Cuentas)
+                    {
+                        <tr>
+                            <td>@c.Codigo</td>
+                            <td>@c.Sucursal</td>
+                            <td><ChipEstado Estado="@c.Estado" /></td>
+                            <td class="eb-num">@Formato.Dinero(c.Saldo, c.Moneda)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</Tarjeta>
+
+@code {
+    [Parameter, EditorRequired] public ClienteDto Cliente { get; set; } = default!;
+}

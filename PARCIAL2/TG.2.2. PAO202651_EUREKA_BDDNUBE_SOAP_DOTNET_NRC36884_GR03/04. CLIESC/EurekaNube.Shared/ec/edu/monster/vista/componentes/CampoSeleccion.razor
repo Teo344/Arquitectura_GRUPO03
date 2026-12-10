@@ -1,0 +1,44 @@
+@*
+    Lista desplegable con la misma forma que CampoTexto: etiqueta visible encima, caja de 48 de alto con
+    borde 1.5 #B1BFD4 y foco #1D56CC, y ayuda debajo.
+*@
+<div class="eb-campo">
+    <label class="eb-campo__etiqueta" for="@id">@Etiqueta</label>
+    <div class="eb-campo__caja @(Habilitado ? "" : "eb-campo__caja--deshabilitada")">
+        <select id="@id" class="eb-campo__entrada eb-campo__lista" disabled="@(!Habilitado)" value="@Valor" @onchange="Cambiar">
+            @if (TextoVacio != null)
+            {
+                <option value="">@TextoVacio</option>
+            }
+            @foreach ((string valor, string texto) in Opciones)
+            {
+                <option value="@valor" selected="@(valor == Valor)">@texto</option>
+            }
+        </select>
+    </div>
+    @if (Ayuda != null)
+    {
+        <div class="eb-campo__ayuda">@Ayuda</div>
+    }
+</div>
+
+@code {
+    private static int contador;
+
+    private readonly string id = "lista-" + Interlocked.Increment(ref contador);
+
+    [Parameter, EditorRequired] public string Etiqueta { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<(string Valor, string Texto)> Opciones { get; set; } = [];
+    [Parameter] public string? Valor { get; set; }
+    [Parameter] public EventCallback<string> ValorChanged { get; set; }
+    /// <summary>Primera opción sin valor ("Elige…"); null para no mostrarla.</summary>
+    [Parameter] public string? TextoVacio { get; set; }
+    [Parameter] public string? Ayuda { get; set; }
+    [Parameter] public bool Habilitado { get; set; } = true;
+
+    private Task Cambiar(ChangeEventArgs e)
+    {
+        Valor = e.Value?.ToString();
+        return ValorChanged.InvokeAsync(Valor);
+    }
+}

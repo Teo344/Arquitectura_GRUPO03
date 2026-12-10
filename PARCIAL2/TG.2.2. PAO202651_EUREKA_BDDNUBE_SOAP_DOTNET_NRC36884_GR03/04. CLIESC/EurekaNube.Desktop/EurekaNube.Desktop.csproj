@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <!--
+      Cliente de escritorio de EurekaBank v2 SOAP .NET con la BD en la nube (TG.2.2, Grupo 03): aplicación
+      MAUI Blazor Hybrid para Windows. Solo aloja la vista y lo propio de Windows (leer un QR desde una
+      imagen con ZXing.Net); modelo, controlador, servicio SOAP y pantallas están en EurekaNube.Shared.
+      Nunca se conecta a la base de datos: todo pasa por WS_EUREKA_NUBE_DOTNET_SOAP.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>ec.edu.monster</RootNamespace>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+        <Nullable>enable</Nullable>
+        <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+        <ApplicationTitle>EurekaBank v2</ApplicationTitle>
+        <ApplicationId>ec.edu.monster.eurekanube.escritorio</ApplicationId>
+        <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
+        <ApplicationVersion>2</ApplicationVersion>
+
+        <!-- Aplicación sin empaquetar: se ejecuta directamente con F5 desde Visual Studio -->
+        <WindowsPackageType>None</WindowsPackageType>
+
+        <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+        <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Icono: el banco blanco sobre el azul de acción (#1D56CC) -->
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1D56CC" />
+        <!-- appsettings.json: URL del servidor SOAP (Servidor:Url). Se copia junto al ejecutable y se puede editar ahí -->
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+        <!-- Lectura del QR desde una imagen (sección 3 del README del grupo: "Elegir una imagen (ZXing.Net)") -->
+        <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\EurekaNube.Shared\EurekaNube.Shared.csproj" />
+    </ItemGroup>
+
+</Project>

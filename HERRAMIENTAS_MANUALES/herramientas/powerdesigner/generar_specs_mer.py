@@ -46,6 +46,28 @@ sql_path, clave, perfil = sys.argv[1:4]
 TABLAS, COLUMNAS, RELACIONES = (PERFILES[perfil][k] for k in ('TABLAS', 'COLUMNAS', 'RELACIONES'))
 sql = '\n'.join(open(s, encoding='utf-8-sig').read() for s in sql_path.split('|'))
 sql = re.sub(r'--[^\n]*', '', sql)
+
+def _alterar(sql):
+    """Lleva los ALTER TABLE de SQL Server (script 05 de .NET) al CREATE TABLE de su tabla: ADD columna, ADD CONSTRAINT
+    y ALTER COLUMN. Así el modelo queda como la base después de correr todos los scripts."""
+    for m in list(re.finditer(r'ALTER\s+TABLE\s+\[?(\w+)\]?\s+(ADD|ALTER\s+COLUMN)\s+(.*?);', sql, re.S | re.I)):
+        tabla, accion, defin = m.group(1), m.group(2).upper(), ' '.join(m.group(3).split())
+        defin = re.sub(r'\s+WITH\s+VALUES$', '', defin, flags=re.I)
+        c = re.search(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\[?' + tabla + r'\]?\s*\((.*?)\)\s*(?:ENGINE[^;]*)?;',
+                      sql, re.S | re.I)
+        if not c:
+            continue
+        cuerpo = c.group(1)
+        if accion == 'ADD':
+            cuerpo = cuerpo.rstrip() + ',\n    ' + defin + '\n'
+        else:
+            col = re.match(r'\[?(\w+)\]?', defin).group(1)
+            cuerpo = re.sub(r'(^|\n)(\s*)\[?' + col + r'\]?\s+[^,\n]*', lambda x: x.group(1) + x.group(2) + defin,
+                            cuerpo, count=1)
+        sql = sql[:c.start(1)] + cuerpo + sql[c.end(1):]
+    return re.sub(r'ALTER\s+TABLE\s+[^;]*;', '', sql, flags=re.I)
+
+sql = _alterar(sql)
 lineas, refs, pend = [], [], []
 for m in re.finditer(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\[?(\w+)\]?\s*\((.*?)\)\s*(?:ENGINE[^;]*)?;', sql, re.S | re.I):
     tabla, cuerpo = m.group(1), m.group(2)

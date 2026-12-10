@@ -3,12 +3,19 @@ import sys,os,re
 de clases para dc_detalle.vbs, con el mismo formato que extraer_clases_java.py (más REAL para las realizaciones).
 Las propiedades se muestran como atributos. Se omiten el espacio de nombres de pruebas, los tipos anidados privados y
 Properties/AssemblyInfo.
-uso: extraer_clases_cs.py <carpeta del proyecto> <salida_spec.txt>"""
+Si la carpeta no tiene ec/edu/monster (TG.2.x: proyectos EurekaNube.Nucleo y WS_EUREKA_NUBE_DOTNET_*), recorre todos los
+proyectos de la carpeta salvo los de pruebas y el paquete es el namespace (también los de archivo, 'namespace X;').
+Los records muestran sus parámetros posicionales como atributos; las clases con constructor primario, como constructor.
+Las clases parciales repartidas en varios archivos se unen.
+uso: extraer_clases_cs.py <carpeta del proyecto o de los proyectos> <salida_spec.txt>"""
 raiz,salida=sys.argv[1:3]
 BASE='ec.edu.monster'
 DISPOSICION={'seguridad':(0,0,1),'controladores.wservicios':(1,0,2),'controladores.recursos':(1,0,2),'vista':(1,1,2),
              'servicios':(2,0,2),'datos':(3,0,1),'modelo':(4,0,1)}
 OMITIR={'pruebas'}
+# TG.2.x: clave del paquete = 'nucleo.' o 'ws.' + resto del namespace en minúsculas
+DISPOSICION_NUBE={'ws.seguridad':(0,0,1),'nucleo.seguridad':(0,1,1),'ws.controladores':(1,0,2),'nucleo.servicios':(2,0,2),
+                  'nucleo.datos':(3,0,1),'nucleo.integracion':(3,1,1),'nucleo.datos.entidades':(4,0,2),'nucleo.modelo':(5,0,3)}
 VIS={'public':'+','private':'-','protected':'#','internal':'*'}
 MODS=('public','private','protected','internal','static','sealed','abstract','partial','readonly','const',
       'virtual','override','new','extern','unsafe','volatile','async')
@@ -81,20 +88,30 @@ def var(decl):
     m=re.match(r'(.+?)\s+(\w+)$',decl.strip())
     return mods,m.group(1).replace(' ',''),m.group(2)
 
-TIPO=re.compile(r'^(?P<tipo>class|interface|enum|struct)\s+(?P<nombre>\w+)(?P<gen><[^>]*>)?\s*(?::\s*(?P<bases>[^{]*))?$',re.S)
+TIPO=re.compile(r'^(?P<tipo>class|interface|enum|struct|record(?:\s+class|\s+struct)?)\s+(?P<nombre>\w+)(?P<gen><[^>]*>)?\s*'
+                r'(?P<prim>\((?:[^()]|\([^()]*\))*\))?\s*(?::\s*(?P<bases>[^{]*))?$',re.S)
+porNombre={}
 clases=[]
 def tipo(paq,encabezado,cuerpo,externo=None):
     atrs,enc=sin_atributos(encabezado)
     mods,enc=separar_mods(enc)
     m=TIPO.match(enc.strip())
     if externo and 'private' in mods: return
-    clase=m.group('tipo'); nombre=m.group('nombre')
+    clase=m.group('tipo'); nombre=m.group('nombre'); cuerpo=cuerpo or ''
     bases=[b.strip() for b in dividir(m.group('bases') or '')]
+    bases=[re.sub(r'\(.*$','',b,flags=re.S).strip() for b in bases]    # record B(...) : A(x)
+    if nombre in porNombre:                                            # clase parcial en otro archivo
+        c=porNombre[nombre]; c['cuerpo']+='\n'+cuerpo
+        c['bases']+=[b for b in bases if b not in c['bases']]; c['atrs_clase']+=atrs
+        if c['est']=='' and any(b.startswith('DbContext') for b in bases): c['est']='DbContext'
+        miembros_de(c,cuerpo); return
     est=''
     if 'ServiceContract' in atrs: est='ServiceContract'
     elif 'DataContract' in atrs: est='DataContract'
     elif 'ApiController' in atrs: est='ApiController'
     elif clase=='enum': est='Enum'
+    elif clase.startswith('record'): est='record'
+    elif any(b.startswith('DbContext') for b in bases): est='DbContext'
     elif any(b.endswith('Attribute') for b in bases): est='Attribute'
     elif any(b.startswith('IAuthorizationFilter') for b in bases): est='AuthorizationFilter'
     elif any(b.startswith('IExceptionFilter') for b in bases): est='ExceptionFilter'
@@ -103,16 +120,34 @@ def tipo(paq,encabezado,cuerpo,externo=None):
     elif 'static' in mods: est='static'
     c=dict(paq=paq,nombre=nombre,est=est,interfaz=clase=='interface',attrs=[],ops=[],campos=[],cuerpo=cuerpo,
            bases=bases,atrs_clase=atrs)
-    clases.append(c)
+    clases.append(c); porNombre[nombre]=c
+    if m.group('prim'):
+        params=[var(x)[1:] for x in dividir(m.group('prim')[1:-1])]
+        if clase.startswith('record'):
+            for t,pn in params: c['attrs'].append(('+',pn,t,0,'')); c['campos'].append((pn,t))
+        else: c['ops'].append(('+',nombre,'',params,'Constructor',False))
+    miembros_de(c,cuerpo)
+
+def miembros_de(c,cuerpo):
+    nombre=c['nombre']
     for enc2,cu in miembros(cuerpo):
         atrs2,e2=sin_atributos(enc2)
         mods2,e3=separar_mods(e2)
         if TIPO.match(e3.strip()):
-            tipo(paq,enc2,cu,externo=c); continue
+            tipo(c['paq'],enc2,cu,externo=c); continue
         if not e3 or e3.startswith('='): continue
         vis=next((VIS[x] for x in mods2 if x in VIS),'+' if c['interfaz'] else '-')
         estatico='static' in mods2 or 'const' in mods2
-        flecha=e3.find('=>'); paren=e3.find('(')
+        ini=0
+        if e3.startswith('('):                                          # retorno tupla: (A a, B b) Metodo(...)
+            prof=0
+            for ini,ch in enumerate(e3):
+                if ch=='(': prof+=1
+                elif ch==')':
+                    prof-=1
+                    if prof==0: break
+            ini+=1
+        flecha=e3.find('=>'); paren=e3.find('(',ini)
         es_metodo=paren>=0 and (flecha<0 or paren<flecha) and (cu is not None or flecha>=0 or c['interfaz'])
         if es_metodo:
             antes=e3[:paren].strip(); prof=0
@@ -122,10 +157,11 @@ def tipo(paq,encabezado,cuerpo,externo=None):
                     prof-=1
                     if prof==0: break
             params_txt=e3[paren+1:k]
-            antes=re.sub(r'<[^<>]*>$','',antes)                     # nombre genérico EnTransaccion<T>
-            mm=re.match(r'^(?:(?P<ret>.+?)\s+)?(?P<n>\w+)$',antes)
+            antes=re.sub(r'\s*<[^<>]*>$','',antes)                    # nombre genérico EnTransaccion<T>
+            mm=re.match(r'^(?:(?P<ret>.+?)\s*(?<=[\w>\])?])\s+)?(?P<n>\w+)$',antes,re.S)
             if not mm: continue
-            n=mm.group('n'); ret=(mm.group('ret') or '').replace(' ','')
+            n=mm.group('n'); ret=mm.group('ret') or ''
+            ret=re.sub(r'\s+',' ',ret) if ret.startswith('(') else ret.replace(' ','')   # la tupla conserva los nombres
             est2='Constructor' if n==nombre and not ret else ''
             params=[]
             for p in dividir(params_txt):
@@ -134,25 +170,49 @@ def tipo(paq,encabezado,cuerpo,externo=None):
         elif cu is not None and re.search(r'\b(get|set|init)\b',cu) and paren<0:   # propiedad
             _,t,n=var(e3)
             c['attrs'].append((vis,n,t,1 if estatico else 0,''))
-            if not estatico: c['campos'].append((n,t))
+            if not estatico or NUBE: c['campos'].append((n,t))    # TG.2.x: static readonly Servicio = new() también
         elif cu is None and paren<0 or (cu is None and '=' in e3 and e3.find('=')<paren):   # campo o constante
             try: _,t,n=var(e3)
             except AttributeError: continue
             if flecha>=0: n=re.match(r'.*?(\w+)\s*$',e3[:flecha]).group(1)
             c['attrs'].append((vis,n,t,1 if estatico else 0,''))
-            if not estatico: c['campos'].append((n,t))
+            if not estatico or NUBE: c['campos'].append((n,t))    # TG.2.x: static readonly Servicio = new() también
 
-for dp,_,fs in os.walk(os.path.join(raiz,*BASE.split('.'))):
-    for f in sorted(fs):
-        if not f.endswith('.cs'): continue
-        paq=os.path.relpath(dp,os.path.join(raiz,*BASE.split('.'))).replace(os.sep,'.')
-        if paq in OMITIR: continue
-        s=limpiar(open(os.path.join(dp,f),encoding='utf-8-sig').read())
-        s=re.sub(r'^\s*using\s+(static\s+)?[\w.]+(\s*=\s*[\w.<>]+)?\s*;','',s,flags=re.M)   # solo directivas
-        for enc,cu in miembros(s):
-            if enc.startswith('namespace'):
-                for enc2,cu2 in miembros(cu):
-                    if cu2 is not None: tipo(paq,enc2,cu2)
+def leer(ruta):
+    s=limpiar(open(ruta,encoding='utf-8-sig').read())
+    return re.sub(r'^\s*using\s+(static\s+)?[\w.]+(\s*=\s*[\w.<>]+)?\s*;','',s,flags=re.M)   # solo directivas
+
+NUBE=not os.path.isdir(os.path.join(raiz,*BASE.split('.')))
+if not NUBE:
+    for dp,_,fs in os.walk(os.path.join(raiz,*BASE.split('.'))):
+        for f in sorted(fs):
+            if not f.endswith('.cs'): continue
+            paq=os.path.relpath(dp,os.path.join(raiz,*BASE.split('.'))).replace(os.sep,'.')
+            if paq in OMITIR: continue
+            for enc,cu in miembros(leer(os.path.join(dp,f))):
+                if enc.startswith('namespace'):
+                    for enc2,cu2 in miembros(cu):
+                        if cu2 is not None: tipo(paq,enc2,cu2)
+else:
+    TITULO={}
+    def clave(ns):
+        partes=ns.split('.')
+        if ns.startswith('EurekaNube.Nucleo'): return '.'.join(['nucleo']+partes[2:]).lower()
+        return '.'.join(['ws']+partes[1:]).lower()
+    for dp,ds,fs in os.walk(raiz):
+        ds[:]=sorted(d for d in ds if d not in ('bin','obj') and 'Pruebas' not in d and not d.startswith('.'))
+        for f in sorted(fs):
+            if not f.endswith('.cs'): continue
+            ns=None
+            for enc,cu in miembros(leer(os.path.join(dp,f))):
+                if enc.startswith('namespace'):
+                    nombre_ns=enc.split()[1]
+                    if cu is None: ns=nombre_ns; continue        # namespace de archivo
+                    for enc2,cu2 in miembros(cu):
+                        if enc2: TITULO[clave(nombre_ns)]=nombre_ns; tipo(clave(nombre_ns),enc2,cu2)
+                elif ns and enc and TIPO.match(separar_mods(sin_atributos(enc)[1])[1].strip()):
+                    TITULO[clave(ns)]=ns; tipo(clave(ns),enc,cu)
+    DISPOSICION=DISPOSICION_NUBE
 
 nombres={c['nombre'] for c in clases}
 interfaces={c['nombre'] for c in clases if c['interfaz']}
@@ -168,7 +228,8 @@ for c in clases:
     for n,t in c['campos']:
         for d in tipos_en(t):
             if d==c['nombre'] or (c['nombre'],d) in hay: continue
-            mult='0..*' if re.match(r'(List|IList|IEnumerable|ICollection|Dictionary|ConcurrentDictionary)<',t) else '1'
+            if NUBE and (d,c['nombre']) in hay: continue     # navegación EF en los dos sentidos: una sola asociación
+            mult='0..*' if re.match(r'(List|IList|IEnumerable|ICollection|Dictionary|ConcurrentDictionary|DbSet|IQueryable)<',t) else '1'
             asoc.append((c['nombre'],d,n,mult)); hay.add((c['nombre'],d))
     if 'Protegido' in c['atrs_clase'] and 'ProtegidoAttribute' in nombres:
         dep.append((c['nombre'],'ProtegidoAttribute','Protegido')); hay.add((c['nombre'],'ProtegidoAttribute'))
@@ -180,7 +241,9 @@ for c in clases:
         d=m.group(2)
         if d in nombres and d!=c['nombre'] and (c['nombre'],d) not in hay:
             dep.append((c['nombre'],d,'throw' if m.group(1) else 'create')); hay.add((c['nombre'],d))
-    for d in sorted(set(re.findall(r'\b([A-Z]\w+)\.(?:\w+\s*\(|Instancia\b)',propio))):
+    # TG.2.x: ctx.Cuenta.Where(...) es una propiedad de otro objeto, no un uso de la clase Cuenta
+    usos=r'(?<![.\w])([A-Z]\w+)\.(?:\w+\s*\(|Instancia\b)' if NUBE else r'\b([A-Z]\w+)\.(?:\w+\s*\(|Instancia\b)'
+    for d in sorted(set(re.findall(usos,propio))):
         if d in nombres and d!=c['nombre'] and (c['nombre'],d) not in hay:
             dep.append((c['nombre'],d,'use')); hay.add((c['nombre'],d))
 
@@ -188,7 +251,7 @@ paqs=sorted({c['paq'] for c in clases},key=lambda p:DISPOSICION.get(p,(9,0,1))[:
 out=[]
 for p in paqs:
     col,orden,sub=DISPOSICION.get(p,(5,len(out),1))
-    out.append(f'PAQ|{p}|{BASE}.{p}|{col}|{orden}|{sub}')
+    out.append(f'PAQ|{p}|{TITULO[p] if NUBE else BASE+"."+p}|{col}|{orden}|{sub}')
 for c in clases:
     out.append(f"CLASE|{c['paq']}|{c['nombre']}|{c['est']}|{'I' if c['interfaz'] else 'C'}")
     for vis,n,t,st,e in c['attrs']: out.append(f"ATR|{c['nombre']}|{vis}|{n}|{t}|{st}|{e}")

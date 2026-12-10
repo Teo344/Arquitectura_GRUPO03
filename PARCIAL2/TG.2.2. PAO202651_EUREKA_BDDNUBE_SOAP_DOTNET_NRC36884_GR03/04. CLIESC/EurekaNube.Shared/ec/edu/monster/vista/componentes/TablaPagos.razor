@@ -1,0 +1,36 @@
+@* Tabla de pagos con QR (historial del cliente y pagos recibidos por un comercio). Una fila pulsable abre el comprobante. *@
+<div class="eb-tabla-caja eb-espacio-xs">
+    <table class="eb-tabla">
+        <thead>
+            <tr>
+                <th>Fecha</th><th>Referencia</th>
+                @if (MostrarCliente) { <th>Cliente</th> }
+                <th>Comercio</th><th>Cuenta origen</th><th>Estado</th><th class="eb-num">Importe</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (PagoDto p in Pagos)
+            {
+                <tr class="@(AlElegir.HasDelegate ? "eb-fila--pulsable" : "") @(p.Referencia == Elegida ? "eb-fila--elegida" : "")"
+                    @onclick="() => AlElegir.InvokeAsync(p)">
+                    <td>@Formato.FechaHora(p.FechaPago)</td>
+                    <td title="@p.Referencia">@Corta(p.Referencia)</td>
+                    @if (MostrarCliente) { <td>@p.Cliente</td> }
+                    <td>@p.NombreEstablecimiento</td>
+                    <td>@p.CuentaOrigen</td>
+                    <td><ChipEstado Estado="@p.Estado" /></td>
+                    <td class="eb-num">@Formato.Dinero(p.Importe, p.Moneda)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PagoDto> Pagos { get; set; } = [];
+    [Parameter] public bool MostrarCliente { get; set; }
+    [Parameter] public string? Elegida { get; set; }
+    [Parameter] public EventCallback<PagoDto> AlElegir { get; set; }
+
+    private static string Corta(string referencia) => referencia.Length > 13 ? referencia[..8] + "…" + referencia[^4..] : referencia;
+}

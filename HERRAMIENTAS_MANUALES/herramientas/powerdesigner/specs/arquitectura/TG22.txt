@@ -1,0 +1,50 @@
+# Arquitectura TG.2.2 - EurekaBank v2 SOAP .NET (CoreWCF + EF Core) con la BDD en AWS RDS SQL Server
+# Entrega (README .NET, sección 7.1): servidor publicado en IIS de una EC2 Windows de la misma VPC que la RDS.
+TITULO|Arquitectura SOA – EurekaBank v2 SOAP .NET con BDD en la nube|Patrón MVC · servidor por capas en EC2 + IIS · AWS RDS SQL Server 2022 (us-east-2) · Frankfurter, OSRM y OpenStreetMap
+AREA|MAPA|Mapa base (internet)|-|-90000|30000|-72000|-50000|15399421
+SRV|OSM|Teselas de OpenStreetMap (tile.openstreetmap.org)|MAPA|-81000|-10000|5000|5000
+AREA|CONS|Consumidores (clientes)|-|-66000|30000|-42000|-50000|15399421
+AREA|MVC1|MVC – Consola|CONS|-64000|26000|-44000|9000|16777088
+AREA|MVC2|MVC – Escritorio|CONS|-64000|6500|-44000|-10500|16777088
+AREA|MVC3|MVC – Web|CONS|-64000|-13000|-44000|-30000|16777088
+AREA|MVC4|MVC – Móvil|CONS|-64000|-32500|-44000|-49500|16777088
+APP|CLI1|Cliente Consola (C#, .NET 10)|MVC1|-54000|16500|5500|5500
+APP|CLI2|Cliente Escritorio (.NET MAUI Blazor Hybrid Windows, Leaflet y ZXing.Net)|MVC2|-54000|-3000|5500|5500
+APP|CLI3|Cliente Web (ASP.NET Core MVC en el mismo IIS, Leaflet y html5-qrcode)|MVC3|-54000|-22500|5500|5500
+APP|CLI4|Cliente Móvil (.NET MAUI Blazor Hybrid Android, Leaflet y ZXing.Net.Maui)|MVC4|-54000|-42000|5500|5500
+AREA|AWS|AWS – us-east-2 (Ohio)|-|-37000|30000|72000|-50000|15399421
+AREA|VPC|VPC del grupo (la RDS acepta 1433 solo desde el grupo de seguridad de la EC2)|AWS|-35500|26500|70500|-48500|16777088
+AREA|SRV|EC2 Windows Server grupo03-iis – IIS y .NET 10 Hosting Bundle (ASP.NET Core · CoreWCF)|VPC|-34000|22000|42000|-47000|15399421
+AREA|CTRL|Controlador · WS_EUREKA_NUBE_DOTNET_SOAP.Controladores|SRV|-31000|18000|-3000|1000|8454143
+AREA|SEG|Seguridad · WS_EUREKA_NUBE_DOTNET_SOAP.Seguridad / EurekaNube.Nucleo.Seguridad|SRV|1000|18000|40000|1000|8454143
+AREA|MOD|Modelo · EurekaNube.Nucleo (Servicios / Datos / Integracion)|SRV|-31000|-1500|40000|-26000|8454143
+AREA|VIS|Vista · EurekaNube.Nucleo.Modelo (DataContract)|SRV|-31000|-30000|40000|-45000|8454143
+SRV|WS|Servicios SOAP CoreWCF .svc (Autenticacion, Cuenta, Transaccion, Conversion, Agencia, Cliente y PagoQR)|CTRL|-17000|9500|5000|5000
+COMP|MAN|ManejadorAutenticacion (IDispatchMessageInspector con [Protegido])|SEG|9000|9500|5500|5500
+COMP|TOK|GestorToken y ServicioAutorizacion (token de 30 min; roles ADMINISTRADOR, CAJERO y CLIENTE)|SEG|29000|9500|5500|5500
+COMP|SER|Servicios de negocio (Autenticacion, Cuenta, Transaccion, Conversion, Agencia, Cliente, Comercio, PagoQR, Validacion)|MOD|-17000|-13500|5500|5500
+COMP|DAO|EF Core 10: EurekaBankContext y 15 entidades (Database First) con Transacciones|MOD|7000|-13500|5500|5500
+COMP|INT|Integración (FrankfurterClient con caché de 30 min, OsrmClient con Haversine de respaldo y GeneradorQR con QRCoder)|MOD|29000|-13500|5500|5500
+COMP|MAP|Respuestas, RespuestaDto y DTO (Cuenta, Movimiento, Conversion, Agencia, Ruta, Cliente, Cobro, Pago)|VIS|5000|-36000|5500|5500
+AREA|RDSA|Amazon RDS privada (sin acceso público)|VPC|46000|-4000|68000|-26000|8454143
+BD|BD|SQL Server Express 2022 grupo03-mssql – eurekabank (15 tablas)|RDSA|57000|-15000|5500|5500
+AREA|EXT|APIs externas (internet)|-|78000|30000|98000|-50000|15399421
+SRV|FRA|Frankfurter (tasas de cambio del BCE)|EXT|88000|20000|5000|5000
+SRV|OSRM|OSRM (router.project-osrm.org, route y table)|EXT|88000|-500|5000|5000
+ENLACE|CLI1|WS|SOAP/HTTPS (token en la cabecera)|-39500,16500;-39500,9500
+ENLACE|CLI2|WS|SOAP/HTTPS (token en la cabecera)|-39500,-3000;-39500,9500
+ENLACE|CLI3|WS|SOAP/HTTPS (token en la cabecera)|-39500,-22500;-39500,9500
+ENLACE|CLI4|WS|SOAP/HTTPS (token en la cabecera)|-39500,-42000;-39500,9500
+ENLACE|CLI2|OSM|teselas (HTTPS)|-69000,-3000;-69000,-10000
+ENLACE|CLI3|OSM|teselas (HTTPS)|-69000,-22500;-69000,-10000
+ENLACE|CLI4|OSM|teselas (HTTPS)|-69000,-42000;-69000,-10000
+ENLACE|WS|MAN|intercepta ([Protegido])
+ENLACE|MAN|TOK|valida el token y el rol
+ENLACE|WS|SER|invoca
+ENLACE|SER|DAO|usa
+ENLACE|SER|INT|tasas, rutas e imagen QR|-17000,-22000;29000,-22000
+ENLACE|SER|TOK|genera / invalida el token|-8000,-13500;-8000,-500;29000,-500
+ENLACE|WS|MAP|arma la respuesta|-29000,9500;-29000,-36000
+ENLACE|DAO|BD|SqlClient a 1433 por la red privada (UPDLOCK, ROWLOCK, Commit / Rollback)|7000,-24000;44000,-24000;44000,-15000
+ENLACE|INT|FRA|HTTPS / JSON|41500,-13500;41500,20000
+ENLACE|INT|OSRM|HTTPS / JSON|40800,-13500;40800,-500
