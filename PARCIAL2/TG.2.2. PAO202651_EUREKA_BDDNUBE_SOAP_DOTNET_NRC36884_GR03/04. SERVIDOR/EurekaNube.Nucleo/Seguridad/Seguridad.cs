@@ -111,7 +111,7 @@ public sealed class GestorToken
         }
         try
         {
-            RegistroSesion.RegistrarSalida(entrada.Sesion.LogId, entrada.UltimoAcceso.ToLocalTime().AddMinutes(Minutos));
+            RegistroSesion.RegistrarSalida(entrada.Sesion.LogId, Reloj.DesdeUtc(entrada.UltimoAcceso).AddMinutes(Minutos));
         }
         catch (ExcepcionServicio)
         {

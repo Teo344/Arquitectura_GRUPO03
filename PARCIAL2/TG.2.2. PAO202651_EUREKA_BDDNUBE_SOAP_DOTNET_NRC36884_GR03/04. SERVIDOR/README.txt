@@ -25,7 +25,9 @@ Configuración
   2. Para AWS: abrir el túnel desde PARCIAL2/BDD_NUBE_AWS (.\aws-bdd.ps1 tunel sqlserver): 127.0.0.1,1434.
      Para desarrollar sin AWS: SQL Server Express local con los scripts 01-03 y 05-07.
   3. appsettings.json: puerto (Kestrel), Sesion:Minutos (30) y Qr:UrlBase (la web MVC que abre la cámara del celular;
-     en desarrollo http://localhost:8198). En la EC2: variables de entorno ConnectionStrings__Eureka y Qr__UrlBase.
+     en desarrollo http://localhost:8198). Qr:UrlsAceptadas: las otras webs cuyos QR también se leen (la de TG.2.4,
+     http://localhost:8199). En la EC2: variables de entorno ConnectionStrings__Eureka, Qr__UrlBase y
+     Qr__UrlsAceptadas__0. Las fechas salen siempre en hora de Ecuador, aunque el equipo esté en UTC.
 
 Compilar y ejecutar (PowerShell, desde la raíz del TG)
   dotnet build SOAP_BDDNUBE_DOTNET.slnx

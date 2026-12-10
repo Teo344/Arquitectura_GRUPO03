@@ -21,6 +21,12 @@ public static class ConfiguracionNucleo
     /// <summary>Base del contenido del QR: &lt;UrlBaseQr&gt;/PagosQR/Resolver/&lt;token&gt;.</summary>
     public static string UrlBaseQr { get; set; } = "http://localhost:8198";
 
+    /// <summary>
+    /// Otras webs de EurekaBank cuyos QR también se aceptan (Qr:UrlsAceptadas). TG.2.2 y TG.2.4
+    /// comparten la base pero tienen webs distintas: un cobro generado en una se lee en la otra.
+    /// </summary>
+    public static IReadOnlyList<string> UrlsQrAceptadas { get; set; } = [];
+
     public static int MinutosSesion { get; set; } = 30;
 
     public static void Cargar(string carpeta)
@@ -33,6 +39,8 @@ public static class ConfiguracionNucleo
             .Build();
         CadenaConexion = configuracion.GetConnectionString("Eureka") ?? "";
         UrlBaseQr = (configuracion["Qr:UrlBase"] ?? UrlBaseQr).TrimEnd('/');
+        UrlsQrAceptadas = configuracion.GetSection("Qr:UrlsAceptadas").GetChildren()
+            .Select(c => c.Value?.Trim().TrimEnd('/') ?? "").Where(u => u.Length > 0).ToList();
         MinutosSesion = int.TryParse(configuracion["Sesion:Minutos"], out int minutos) ? minutos : MinutosSesion;
         if (string.IsNullOrWhiteSpace(CadenaConexion))
         {

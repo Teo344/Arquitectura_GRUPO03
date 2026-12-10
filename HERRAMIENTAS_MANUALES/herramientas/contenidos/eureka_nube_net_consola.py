@@ -19,9 +19,10 @@ def cliente_consola(d, estilo):
     d.p('La consola ofrece las mismas funciones que el escritorio, en modo texto. Solo consume el servidor (nunca se '
         'conecta a la base de datos) y respeta el MVC de TG.1.x: modelo, servicio, controlador y vista.')
     d.paso_('Crear el proyecto')
-    d.p('Se lleva la consola de ' + ('TG.1.2' if soap else 'TG.1.4') + ' a .NET 10 con el nombre ' + CONSOLA[estilo]
-        + ('. Usa System.ServiceModel.Http (el cliente WCF de .NET) con un ChannelFactory por servicio.' if soap else
-           '. Usa HttpClient y System.Text.Json para llamar a los recursos REST.')
+    d.p(('Se lleva la consola de TG.1.2 a .NET 10 con el nombre ' + CONSOLA[estilo] + '. Usa System.ServiceModel.Http '
+         '(el cliente WCF de .NET) con un ChannelFactory por servicio.') if soap else
+        ('Se copia la consola de TG.2.2 con el nombre ' + CONSOLA[estilo] + '. Los controladores y las vistas son los '
+         'mismos; solo cambia la capa de servicio, que usa HttpClient y System.Text.Json para llamar a la API.')
         + ' El proyecto no genera .exe (UseAppHost=false) porque la ruta de la carpeta del grupo supera el límite de '
         'Windows; se ejecuta como "dotnet app.dll".')
     archivo(d, CONSOLA[estilo] + '.csproj', raiz / (CONSOLA[estilo] + '.csproj'))

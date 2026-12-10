@@ -163,7 +163,36 @@ def servidor(d, estilo):
         archivo(d, 'ManejadorAutenticacion.cs', sv / 'Seguridad/ManejadorAutenticacion.cs')
         archivo(d, 'Program.cs', sv / 'Program.cs')
     else:
-        d.p('Las rutas REST y sus códigos HTTP están en la sección 4.2 del README del grupo.')
+        d.p('La API vive en /api y se documenta sola en **/swagger**. Todo, salvo el login, exige la cabecera '
+            'Authorization: Bearer <token>: el filtro ManejadorAutenticacion (atributo [Protegido]) valida el token y '
+            'deja la sesión, con su rol, en la petición.')
+        d.datos('Requisitos funcionales y rutas REST (bajo /api)', ['RF', 'Ruta', 'Rol'], [
+            ['RF-01/02', 'POST /autenticacion/login, POST /autenticacion/cerrar-sesion', 'Todos'],
+            ['RF-03/04/08', 'GET /cuentas/{cuenta}, /cuentas/{cuenta}/movimientos, /cuentas/mias', 'Todos / Cliente'],
+            ['RF-05 a 07', 'POST /transacciones/depositos, /retiros (cajero) y /transferencias', 'Cajero, Cliente'],
+            ['RF-09/10', 'GET /conversion?importe=&origen=&destino=, /conversion/saldos?destino=', 'Todos / Cliente'],
+            ['RF-11 a 13', 'GET /agencias, /agencias/{codigo}/ruta?lat=&lon=, /agencias/mas-conveniente?lat=&lon=', 'Todos'],
+            ['RF-14/15', 'POST /clientes, GET /clientes?filtro=, GET /clientes/{codigo}', 'Administrador'],
+            ['RF-16', 'GET y POST /comercios, PUT /comercios/{id}/estado', 'Administrador'],
+            ['RF-17/18', 'POST /comercios/{id}/cobros, GET /cobros/{tokenQR}/imagen, POST /cobros/consultar', 'Dueño / Cliente'],
+            ['RF-19/20', 'POST /pagos, PUT /cobros/{tokenQR}/cancelar', 'Cliente / Dueño'],
+            ['RF-21 a 23', 'GET /pagos/{referencia}, GET /pagos, GET /cobros?comercio=', 'Cliente, Administrador'],
+        ], [1400, 5600, 1504])
+        archivo(d, 'Controladores.cs', sv / 'Controladores/Controladores.cs')
+        archivo(d, 'Solicitudes.cs', sv / 'Controladores/Solicitudes.cs')
+        d.p('Cada error sale como JSON {estado, codigo, mensaje} con su código HTTP. Los números de la ruta y de la query se '
+            'reciben como texto y los convierte la clase Parametros: el enlazador de ASP.NET acepta el separador de miles y '
+            'leería importe=1,5 como 15; así responde DATA-001.')
+        d.datos('Códigos HTTP de los errores', ['HTTP', 'Códigos'], [
+            ['401', 'AUTH-001 a AUTH-004'],
+            ['403', 'AUTH-005 (el rol no permite la operación)'],
+            ['404', 'CTA-001 (también un recurso ajeno), AGE-001, QR-001 y rutas inexistentes'],
+            ['409', 'QR-004 (cobro ya pagado o cancelado), CLI-002 (cliente duplicado)'],
+            ['503 / 500', 'EXT-001, EXT-002 / SYS-001'],
+            ['400', 'El resto, incluido un JSON mal formado'],
+        ], [1400, 7104])
+        archivo(d, 'ManejadorErrores.cs', sv / 'Controladores/ManejadorErrores.cs')
+        archivo(d, 'ManejadorAutenticacion.cs', sv / 'Seguridad/ManejadorAutenticacion.cs')
         archivo(d, 'Program.cs', sv / 'Program.cs')
     d.datos('Códigos de error', ['Código', 'Situación'], [
         ['AUTH-001 a AUTH-005', 'Credenciales, usuario inactivo, sesión inválida, bloqueo, rol no permitido'],
@@ -192,26 +221,29 @@ def servidor(d, estilo):
         'error revierte todo, incluido un débito ya hecho.')
     archivo(d, 'ServicioPagoQR.cs', n / 'Servicios/ServicioPagoQR.cs')
     d.paso_('Ejecutar el servidor')
-    d.codigo('Compilar y ejecutar', 'dotnet build SOAP_BDDNUBE_DOTNET.slnx\n'
-             'dotnet run --project "04. SERVIDOR\\' + SERVIDOR[estilo] + '"' if soap else
+    d.codigo('Compilar y ejecutar', 'dotnet build ' + ('SOAP' if soap else 'RESTFUL') + '_BDDNUBE_DOTNET.slnx\n'
              'dotnet run --project "04. SERVIDOR\\' + SERVIDOR[estilo] + '"')
     d.figura_('Servicios publicados', 'página http://localhost:' + PUERTO[estilo] + '/ con '
-              + ('los 7 WSDL' if soap else 'Swagger'))
+              + ('los 7 WSDL' if soap else 'la tabla de rutas, o /swagger'))
     pruebas(d, estilo)
 
 
 def pruebas(d, estilo):
     d.paso_('Probar el servidor')
     d.p('Las pruebas son clases con Main que terminan en PRUEBA APROBADA. Las que escriben datos se corren una sola vez '
-        'en RDS (el usuario eureka no puede borrar).')
+        'en RDS (el usuario eureka no puede borrar).'
+        + ('' if estilo == 'SOAP' else ' Cada una comprueba el código de error y también el código HTTP.'))
     d.datos('Pruebas del servidor', ['Prueba', 'Qué comprueba'], [
         ['PruebaConexion, PruebaConsistencia', '15 tablas, cuadre de saldos y pagos con sus movimientos'],
-        ['PruebaInicioSesion ... PruebaConcurrencia', 'RF-01 a RF-07 de TG.1.2, ahora en la nube'],
+        ['PruebaInicioSesion ... PruebaConcurrencia', 'RF-01 a RF-07 de ' + ('TG.1.2' if estilo == 'SOAP' else 'TG.1.4') + ', ahora en la nube'],
         ['PruebaLoginRoles, PruebaPermisos', 'Tres roles, BCrypt, bloqueo, AUTH-005 e IDOR (CTA-001)'],
         ['PruebaClientes, PruebaComercios', 'Registro con cédula, CLI-001/002, comercios con dueño'],
         ['PruebaConversion' + estilo + ', PruebaAgencias', 'Frankfurter y OSRM reales y caídos, respaldo Haversine'],
         ['PruebaCobroQR, PruebaConcurrenciaPagoQR', 'Los 14 casos de la tabla 29 y pagos simultáneos'],
-    ], [3900, 4604])
+    ] + ([] if estilo == 'SOAP' else [
+        ['PruebaRutasYJson', 'JSON mal formado, números mal escritos, rutas literales, 404, 405 y Swagger'],
+        ['PruebaCruzadaSoapRest', 'Un cobro generado en SOAP se paga en REST (y al revés) una sola vez'],
+    ]), [3900, 4604])
     d.datos('Casos de prueba del módulo QR (tabla 29 del taller)', ['N.º', 'Prueba', 'Esperado', 'Obtenido'], [
         ['1', 'Generar QR para comercio activo', 'QR generado', 'OK-000, token de 43 caracteres'],
         ['2', 'Generar QR para comercio inactivo', 'Operación rechazada', 'QR-003'],
@@ -249,7 +281,8 @@ def despliegue(d, estilo):
     d.codigo('Publicar', 'dotnet publish "04. SERVIDOR\\' + SERVIDOR[estilo] + '" -c Release -o publicar\\' + SERVIDOR[estilo])
     d.p('La carpeta publicada se copia a la EC2 y se crea la aplicación /' + SERVIDOR[estilo] + ' en el sitio de IIS. '
         'La cadena de conexión va en la variable de entorno **ConnectionStrings__Eureka** del grupo de aplicaciones '
-        '(endpoint privado de RDS, puerto 1433) y la URL de la web en **Qr__UrlBase**: ninguna clave queda en el '
-        'repositorio.')
+        '(endpoint privado de RDS, puerto 1433), la URL de la web en **Qr__UrlBase** y la de la otra web (SOAP o REST, '
+        'comparten la base) en **Qr__UrlsAceptadas__0**: ninguna clave queda en el repositorio. Una EC2 Windows arranca en '
+        'UTC, pero el núcleo usa siempre la hora de Ecuador, así que los vencimientos de los cobros no cambian.')
     d.figura_('Instancia EC2 grupo03-iis en ejecución', 'consola de EC2 con la instancia y su grupo de seguridad')
     d.figura_('Servidor publicado en IIS', 'página del servidor abierta desde otra red con la URL de la EC2')

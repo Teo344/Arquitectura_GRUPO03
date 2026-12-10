@@ -84,6 +84,17 @@ public static class PruebasBase
             Lanza(CodigoError.Qr001, () => ServicioPagoQR.Token("https://otro.example/PagosQR/Resolver/abcdefghijk")));
         p.Comprobar("token QR desde la URL de EurekaBank",
             ServicioPagoQR.Token(ConfiguracionNucleo.UrlBaseQr + "/PagosQR/Resolver/COBRO-PRUEBA-PENDIENTE") == "COBRO-PRUEBA-PENDIENTE");
+        const string otraWeb = "http://otra-web.example:8199";
+        ConfiguracionNucleo.UrlsQrAceptadas = [];
+        p.Comprobar("token QR de otra web sin configurar da QR-001",
+            Lanza(CodigoError.Qr001, () => ServicioPagoQR.Token(otraWeb + "/PagosQR/Resolver/COBRO-PRUEBA-PENDIENTE")));
+        ConfiguracionNucleo.UrlsQrAceptadas = [otraWeb];
+        p.Comprobar("token QR de una web de Qr:UrlsAceptadas",
+            ServicioPagoQR.Token(otraWeb + "/PagosQR/Resolver/COBRO-PRUEBA-PENDIENTE") == "COBRO-PRUEBA-PENDIENTE");
+        ConfiguracionNucleo.UrlsQrAceptadas = [];
+        p.Comprobar("el reloj usa la hora de Ecuador (UTC-5) sin importar la zona del equipo",
+            Reloj.DesdeUtc(new DateTime(2026, 12, 10, 3, 0, 0)) == new DateTime(2026, 12, 9, 22, 0, 0)
+            && Math.Abs((DateTime.UtcNow.AddHours(-5) - Reloj.Ahora).TotalSeconds) < 5);
     }
 
     /// <summary>true si la acción lanza ExcepcionServicio con ese código.</summary>
