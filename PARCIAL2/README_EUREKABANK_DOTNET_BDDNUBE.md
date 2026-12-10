@@ -222,8 +222,14 @@ Los nombres de los parámetros son los mismos en SOAP y en REST. El token va en 
 
 - **Contenido del QR** (como pide el taller, una URL con token aleatorio y nada sensible):
   `https://<host-web>/PagosQR/Resolver/<tokenQR>`. `<host-web>` sale de la configuración del servidor
-  (`Qr:UrlBase`; en desarrollo, `http://localhost:8198`). `consultarCobro` acepta la URL completa o solo el token,
-  así la cámara del celular abre la web y la app móvil o la consola extraen el token.
+  (`Qr:UrlBase`; en desarrollo, `http://localhost:8198` en SOAP y `http://localhost:8199` en REST). `consultarCobro`
+  acepta la URL completa o solo el token, así la cámara del celular abre la web y la app móvil o la consola extraen
+  el token.
+- **Un cobro sirve en los dos TG**, porque comparten la base: se genera en uno y se paga en el otro, una sola vez. Cada
+  servidor acepta también la URL de la web del otro (`Qr:UrlsAceptadas` en `appsettings.json`). **En la EC2 hay que
+  poner ahí las URL publicadas.** Cualquier otro dominio responde QR-001. Los **tokens de sesión no se comparten**: uno
+  de SOAP no sirve en REST.
+- Las fechas son siempre de la hora de Ecuador, sin importar la zona horaria del equipo donde corre el servidor.
 - `tokenQR`: 32 bytes aleatorios en Base64Url (no un número correlativo). En SOAP el parámetro se llama
   **`tokenQR`** para no chocar con la cabecera `<token>` de la sesión.
 - `pagarCobro` **no recibe importe**: lo lee del cobro guardado (amenaza "modificación del importe" del taller).
@@ -233,8 +239,39 @@ Los nombres de los parámetros son los mismos en SOAP y en REST. El token va en 
   Si llega otra vez la misma clave, el servidor devuelve **el mismo comprobante** y no cobra de nuevo.
 - `agenciaMasConveniente` usa OSRM `table` con todas las agencias activas y elige la de menor duración. Si OSRM no
   responde, cae a la distancia en línea recta (Haversine) y lo indica en `advertencia`.
-- REST responde 401 para AUTH, 403 para AUTH-005, 404 para recursos inexistentes, 409 para QR-004 y CLI-002,
-  502/503 para EXT y 400 para el resto. En SOAP, los errores son `FaultException<ErrorServicio> {codigo, mensaje}`.
+- En SOAP, los errores son `FaultException<ErrorServicio> {codigo, mensaje}`. En REST, el cuerpo es
+  `{"estado": "ERROR", "codigo": …, "mensaje": …}` con este código HTTP:
+
+| HTTP | Códigos |
+|---|---|
+| 401 | AUTH-001, AUTH-002, AUTH-003, AUTH-004 |
+| 403 | AUTH-005 |
+| 404 | CTA-001 (también lo ajeno), AGE-001, QR-001 y una ruta que no existe (`HTTP-404`) |
+| 409 | QR-004, CLI-002 |
+| 503 | EXT-001, EXT-002 |
+| 500 | SYS-001 |
+| 400 | El resto, incluido un JSON mal formado o un número mal escrito (DATA-001) |
+
+- **REST en .NET (implementado en `WS_EUREKA_NUBE_DOTNET_REST`):**
+  - Base `http://localhost:8197/api`; documentación interactiva en `http://localhost:8197/swagger`.
+  - Toda operación correcta responde **200**, también los POST.
+  - Cuerpos JSON, con los nombres de los parámetros SOAP:
+
+| Ruta | Cuerpo |
+|---|---|
+| `POST /autenticacion/login` | `{tipo, usuario, clave, equipo}` |
+| `POST /transacciones/depositos`, `/retiros` | `{cuenta, importe}` |
+| `POST /transacciones/transferencias` | `{cuentaOrigen, cuentaDestino, importe}` |
+| `POST /clientes` | `{cedula, nombres, apellidoPaterno, apellidoMaterno, ciudad, direccion, telefono, correo, usuario, clave}` |
+| `POST /comercios` | `{nombre, ruc, direccion, telefono, correo, codigoClienteDueno, cuentaReceptora}` |
+| `PUT /comercios/{id}/estado` | `{estado}` |
+| `POST /comercios/{id}/cobros` | `{importe, concepto, minutosVigencia}` |
+| `POST /cobros/consultar` | `{contenido}` |
+| `POST /pagos` | `{tokenQR, cuentaOrigen, claveIdempotencia}` |
+
+  - `PUT /cobros/{tokenQR}/cancelar` y `POST /autenticacion/cerrar-sesion` no llevan cuerpo.
+  - Los importes van como **número** JSON (`12.50`, no `"12.50"`). En la URL, los decimales llevan **punto**:
+    `importe=1,5` responde DATA-001. En C#, formatear con `CultureInfo.InvariantCulture`.
 - **SOAP en .NET (implementado en `WS_EUREKA_NUBE_DOTNET_SOAP`):**
   - Cada servicio está en `http://localhost:8196/<Servicio>.svc` y su WSDL en `?wsdl`.
   - Como en TG.1.2 (WCF), los parámetros de las operaciones van **calificados** con el namespace del contrato.
@@ -272,6 +309,9 @@ qué existe.
 
 Igual que en Java (`estado=OK`, `codigo=OK-000`, `mensaje`; cada operación llena solo sus campos). Cambia o se agrega:
 
+En la tabla, `lista/elemento` es la forma del XML (`<cuentas><cuenta>…`). En **JSON** cada lista es un arreglo con el
+nombre de la lista (`"cuentas": [{…}]`) y el nombre del elemento no aparece. Los campos nulos no se envían.
+
 | Operación | Campos de la respuesta |
 |---|---|
 | `iniciarSesion` | `token`, `expiraEn`, `rol` (`ADMINISTRADOR`, `CAJERO` o `CLIENTE`), `codigoCliente` (solo cliente), `codigoEmpleado`, `nombreEmpleado`, `codigoSucursal` y `sucursal` (solo empleados) |
@@ -280,7 +320,7 @@ Igual que en Java (`estado=OK`, `codigo=OK-000`, `mensaje`; cada operación llen
 | `listarClientes` | `clientes/cliente {…}` sin cuentas |
 | `listarEstablecimientos`, `registrarEstablecimiento` | `establecimiento {id, nombre, ruc, direccion, telefono, correo, codigoClienteDueno, cuentaReceptora, moneda, estado}` |
 | `generarCobro`, `consultarCobro`, `cancelarCobro` | `cobro {tokenQR, contenido, idEstablecimiento, nombreEstablecimiento, importe, moneda, concepto, fechaCreacion, fechaExpiracion, estado}` (estado calculado, incluido `EXPIRADO`) |
-| `obtenerImagenCobro` | `imagenQR`: PNG de 300×300 en base64 (QRCoder) |
+| `obtenerImagenCobro` | `imagenQR`: PNG en base64 (QRCoder), de hasta 300×300; un cobro normal sale de 270×270 |
 | `pagarCobro`, `consultarComprobante`, `historialPagos` | `pago {referencia, fechaPago, codigoCliente, cliente, cuentaOrigen, idEstablecimiento, nombreEstablecimiento, cuentaDestino, tokenQR, importe, moneda, estado, movDebito, movCredito}` |
 | `cobrosRecibidos` | `cobros {cantidad, total, cobros/cobro {…}, pagos/pago {…}}`: `cantidad` y `total` son de los pagos recibidos; `cobros` trae todos los cobros generados, del más reciente al más antiguo |
 
