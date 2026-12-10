@@ -1,0 +1,254 @@
+@page "/clientes"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Clientes del banco (solo Administrador): consultar la lista y el detalle con sus cuentas (RF-15) y
+    registrar un cliente con su usuario de banca en línea (RF-14). Un cliente nuevo queda sin cuentas.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Clientes" Subtitulo="Consultar y registrar clientes" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                <SelectorSegmentado T="Modo" Opciones="modos" Seleccionada="modo" SeleccionadaChanged="CambiarModo"
+                                    Texto="EtiquetaDe" Icono="IconoDe" Habilitado="!cargando" />
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+
+                @if (modo == Modo.Consultar)
+                {
+                    <div class="eb-columnas eb-columnas--mitad" style="max-width: none">
+                        <Tarjeta>
+                            <div class="eb-sobretitulo">Consulta</div>
+                            <div class="eb-h4 eb-espacio-xxs">Buscar clientes</div>
+                            <div class="eb-acciones eb-espacio-m">
+                                <div style="flex: 1 1 220px">
+                                    <CampoTexto Etiqueta="Filtro" @bind-Valor="filtro" Marcador="Nombre, apellido, cédula o código"
+                                                AlConfirmar="Buscar" Habilitado="!cargando" />
+                                </div>
+                                <Boton Texto="Buscar" IconoBoton="NombreIcono.Buscar" Clase="eb-boton--compacto" Cargando="cargando" AlPulsar="Buscar" />
+                            </div>
+                            @if (clientes != null)
+                            {
+                                <div class="eb-sobretitulo eb-espacio-l">@clientes.Count clientes</div>
+                                <div class="eb-tabla-caja eb-espacio-xs">
+                                    <table class="eb-tabla">
+                                        <thead><tr><th>Código</th><th>Nombre</th><th>Cédula</th><th>Estado</th></tr></thead>
+                                        <tbody>
+                                            @foreach (ClienteDto c in clientes)
+                                            {
+                                                <tr class="eb-fila--pulsable @(c.Codigo == detalle?.Codigo ? "eb-fila--elegida" : "")"
+                                                    @onclick="() => controlador.ConsultarAsync(c.Codigo)">
+                                                    <td>@c.Codigo</td>
+                                                    <td>@NombreCompleto(c)</td>
+                                                    <td>@c.Cedula</td>
+                                                    <td><ChipEstado Estado="@c.Estado" /></td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </Tarjeta>
+
+                        <div>
+                            @if (detalle == null)
+                            {
+                                <EstadoVacio IconoVacio="NombreIcono.Cliente" Titulo="Sin cliente elegido"
+                                             Texto="Busca y elige un cliente para ver sus datos y sus cuentas." />
+                            }
+                            else
+                            {
+                                <FichaCliente Cliente="detalle" />
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="eb-columnas eb-columnas--transaccion" style="max-width: none">
+                        <Tarjeta>
+                            <div class="eb-sobretitulo">Nuevo cliente</div>
+                            <div class="eb-h4 eb-espacio-xxs">Datos personales y usuario de banca en línea</div>
+                            <div class="eb-formulario eb-espacio-m">
+                                <CampoTexto Etiqueta="Cédula" @bind-Valor="nuevo.Cedula" Marcador="1712345678" ModoTeclado="numeric"
+                                            Ayuda="10 dígitos con verificador" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Nombres" @bind-Valor="nuevo.Nombres" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Apellido paterno" @bind-Valor="nuevo.ApellidoPaterno" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Apellido materno" @bind-Valor="nuevo.ApellidoMaterno" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Ciudad" @bind-Valor="nuevo.Ciudad" Marcador="Quito" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Dirección" @bind-Valor="nuevo.Direccion" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Teléfono (opcional)" @bind-Valor="nuevo.Telefono" Marcador="0991234567"
+                                            ModoTeclado="numeric" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Correo (opcional)" @bind-Valor="nuevo.Correo" Marcador="cliente@correo.com" Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Usuario" @bind-Valor="nuevo.Usuario" Marcador="juanperez"
+                                            Ayuda="4 a 30: letras, números, punto o guion bajo" Habilitado="!cargando" />
+                                <div></div>
+                                <CampoTexto Etiqueta="Contraseña" @bind-Valor="nuevo.Clave" EsClave="true" Ayuda="Al menos 8 caracteres"
+                                            Habilitado="!cargando" />
+                                <CampoTexto Etiqueta="Repetir contraseña" @bind-Valor="confirmacion" EsClave="true" Habilitado="!cargando" />
+                            </div>
+                            <div class="eb-espacio-l">
+                                <Boton Texto="Continuar" IconoBoton="NombreIcono.Agregar" Cargando="cargando" AlPulsar="Preparar" />
+                            </div>
+                        </Tarjeta>
+
+                        <div>
+                            @if (registrado == null)
+                            {
+                                <EstadoVacio IconoVacio="NombreIcono.Cliente" Titulo="Sin registros"
+                                             Texto="Completa el formulario y confirma. El cliente queda sin cuentas: se le abren en ventanilla." />
+                            }
+                            else
+                            {
+                                <TarjetaResultado Mensaje="@($"Cliente {registrado.Codigo} registrado")"
+                                                  Filas="@([("Código", Formato.ValorO(registrado.Codigo)), ("Nombre", NombreCompleto(registrado)),
+                                                           ("Cédula", registrado.Cedula), ("Usuario", Formato.ValorO(registrado.Usuario)),
+                                                           ("Estado", Formato.ValorO(registrado.Estado))])" />
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </main>
+    </div>
+
+    @if (porConfirmar != null)
+    {
+        <DialogoConfirmacion Titulo="Confirmar registro del cliente" TextoConfirmar="Registrar"
+                             Filas="@([("Cédula", porConfirmar.Cedula), ("Nombre", NombreCompleto(porConfirmar)),
+                                      ("Ciudad", porConfirmar.Ciudad), ("Usuario", Formato.ValorO(porConfirmar.Usuario))])"
+                             AlConfirmar="Registrar" AlCancelar="() => porConfirmar = null" />
+    }
+}
+
+@code {
+    private enum Modo { Consultar, Registrar }
+
+    private static readonly IReadOnlyList<Modo> modos = [Modo.Consultar, Modo.Registrar];
+
+    private ClienteControlador? controlador;
+    private Modo modo;
+    private string? filtro;
+    private IReadOnlyList<ClienteDto>? clientes;
+    private ClienteDto? detalle;
+    private ClienteDto nuevo = new();
+    private string? confirmacion;
+    private ClienteDto? porConfirmar;
+    private ClienteDto? registrado;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new ClienteControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.ListarAsync("") ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarClientes(IReadOnlyList<ClienteDto> lista)
+    {
+        clientes = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarDetalle(ClienteDto cliente)
+    {
+        detalle = cliente;
+        StateHasChanged();
+    }
+
+    public void PedirConfirmacion(ClienteDto datos)
+    {
+        mensaje = null;
+        porConfirmar = datos;
+        StateHasChanged();
+    }
+
+    public void MostrarRegistrado(ClienteDto cliente)
+    {
+        registrado = cliente;
+        nuevo = new ClienteDto();
+        confirmacion = null;
+        clientes = null;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Buscar() => controlador!.ListarAsync(filtro);
+
+    private void Preparar() => controlador!.Preparar(nuevo, confirmacion);
+
+    private Task Registrar()
+    {
+        ClienteDto datos = porConfirmar!;
+        porConfirmar = null;
+        return controlador!.RegistrarAsync(datos);
+    }
+
+    private async Task CambiarModo(Modo nuevoModo)
+    {
+        modo = nuevoModo;
+        mensaje = null;
+        if (modo == Modo.Consultar && clientes == null)
+        {
+            await controlador!.ListarAsync(filtro);
+        }
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+
+    private static string NombreCompleto(ClienteDto c) => $"{c.Nombres} {c.ApellidoPaterno} {c.ApellidoMaterno}".Trim();
+
+    private static string EtiquetaDe(Modo m) => m == Modo.Consultar ? "Consultar" : "Registrar";
+
+    private static NombreIcono IconoDe(Modo m) => m == Modo.Consultar ? NombreIcono.Buscar : NombreIcono.Agregar;
+}

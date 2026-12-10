@@ -1,0 +1,144 @@
+@page "/conversion"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Conversión de un importe entre monedas (RF-09), para los tres roles. El servidor consulta Frankfurter
+    (caché de 30 minutos); si el servicio cae usa la tasa anterior y lo avisa, o responde EXT-001.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Conversión de monedas" Subtitulo="Tasas de cambio del día (Frankfurter, vía servidor)" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--transaccion">
+                <div>
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Conversión</div>
+                        <div class="eb-h4 eb-espacio-xxs">Convertir un importe</div>
+                        <div class="eb-espacio-m">
+                            <CampoTexto Etiqueta="Importe" @bind-Valor="importe" Marcador="100.00" ModoTeclado="decimal"
+                                        Ayuda="Mayor que cero y con máximo dos decimales" AlConfirmar="Convertir" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-formulario eb-espacio-m">
+                            <CampoSeleccion Etiqueta="De" Opciones="monedas" @bind-Valor="origen" Habilitado="!cargando" />
+                            <CampoSeleccion Etiqueta="A" Opciones="monedas" @bind-Valor="destino" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-acciones eb-espacio-l">
+                            <Boton Texto="Intercambiar" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Transferencia"
+                                   Habilitado="!cargando" AlPulsar="Intercambiar" />
+                            <Boton Texto="Convertir" IconoBoton="NombreIcono.Conversion" Cargando="cargando" AlPulsar="Convertir" />
+                        </div>
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+                </div>
+
+                <div>
+                    @if (resultado == null)
+                    {
+                        <EstadoVacio IconoVacio="NombreIcono.Conversion" Titulo="Sin conversión"
+                                     Texto="Escribe un importe y elige las monedas para ver el equivalente con la tasa del día." />
+                    }
+                    else
+                    {
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Conversion" Estilo="cian" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">@Formato.Dinero(resultado.Importe, resultado.MonedaOrigen) equivalen a</div>
+                                    <div class="eb-h2 eb-texto-oscuro">@Formato.Dinero(resultado.ImporteConvertido, resultado.MonedaDestino)</div>
+                                </div>
+                            </div>
+                            @if (resultado.Advertencia != null)
+                            {
+                                <div class="eb-espacio-m"><Alerta Mensaje="@resultado.Advertencia" /></div>
+                            }
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Tasa" Valor="@($"1 {resultado.MonedaOrigen} = {resultado.Tasa.ToString("0.######", CultureInfo.InvariantCulture)} {resultado.MonedaDestino}")" />
+                            <FilaDato Etiqueta="Fecha de la tasa" Valor="@Formato.FechaHora(resultado.FechaTasa)" />
+                            <FilaDato Etiqueta="Proveedor" Valor="@Formato.ValorO(resultado.Proveedor)" />
+                            <FilaDato Etiqueta="Origen del dato" Valor="@(resultado.DesdeCache ? "Caché del servidor (30 min)" : "Consulta en línea")" />
+                        </Tarjeta>
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private static readonly IReadOnlyList<(string, string)> monedas = MonedasConocidas.Lista.Select(m => (m, m)).ToList();
+
+    private ConversionControlador? controlador;
+    private string? importe;
+    private string? origen = "USD";
+    private string? destino = "EUR";
+    private ConversionDto? resultado;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new ConversionControlador(this, Servicio, sesion);
+    }
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarConversion(ConversionDto conversion)
+    {
+        resultado = conversion;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Convertir() => controlador!.ConvertirAsync(importe, origen, destino);
+
+    private void Intercambiar() => (origen, destino) = (destino, origen);
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

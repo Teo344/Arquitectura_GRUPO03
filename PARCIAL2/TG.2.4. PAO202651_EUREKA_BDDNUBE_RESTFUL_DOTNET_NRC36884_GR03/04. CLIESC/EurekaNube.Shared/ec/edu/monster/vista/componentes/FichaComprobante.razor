@@ -1,0 +1,26 @@
+@* Comprobante de un pago con QR (RF-19, RF-21): referencia única, cuentas, importe y movimientos generados. *@
+<Tarjeta>
+    <div class="eb-encabezado">
+        <IconoEnCaja IconoCaja="NombreIcono.Exito" Estilo="exito" Tamano="44" />
+        <div class="eb-encabezado__textos">
+            <div class="eb-sobretitulo eb-texto-exito">@Titulo</div>
+            <div class="eb-h3">@Formato.Dinero(Pago.Importe, Pago.Moneda)</div>
+        </div>
+        <ChipEstado Estado="@Pago.Estado" />
+    </div>
+    <hr class="eb-divisor eb-espacio-m" />
+    <FilaDato Etiqueta="Comercio" Valor="@Pago.NombreEstablecimiento" />
+    <FilaDato Etiqueta="Fecha" Valor="@Formato.FechaHora(Pago.FechaPago)" />
+    <FilaDato Etiqueta="Cliente" Valor="@($"{Pago.Cliente} ({Pago.CodigoCliente})")" />
+    <FilaDato Etiqueta="Cuenta de origen" Valor="@Pago.CuentaOrigen" />
+    <FilaDato Etiqueta="Cuenta del comercio" Valor="@Pago.CuentaDestino" />
+    <FilaDato Etiqueta="Movimiento de débito" Valor="@($"N.º {Pago.MovDebito}")" />
+    <FilaDato Etiqueta="Movimiento de crédito" Valor="@($"N.º {Pago.MovCredito}")" />
+    <div class="eb-sobretitulo eb-espacio-m">Referencia</div>
+    <div class="eb-texto-largo eb-espacio-xs">@Pago.Referencia</div>
+</Tarjeta>
+
+@code {
+    [Parameter, EditorRequired] public PagoDto Pago { get; set; } = default!;
+    [Parameter] public string Titulo { get; set; } = "Comprobante de pago";
+}

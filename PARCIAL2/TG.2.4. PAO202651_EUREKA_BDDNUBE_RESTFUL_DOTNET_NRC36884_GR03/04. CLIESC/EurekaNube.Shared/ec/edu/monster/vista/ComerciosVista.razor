@@ -1,0 +1,219 @@
+@page "/comercios"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Comercios (RF-16). El Administrador ve todos, registra uno nuevo (dueño = cliente, cuenta receptora de
+    ese cliente) y lo activa o desactiva; un comercio inactivo no puede cobrar (QR-003). El cliente dueño
+    solo ve los suyos.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Comercios" Subtitulo="@(esAdministrador ? "Registrar, activar y desactivar comercios" : "Tus comercios")"
+                       AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+
+                <Tarjeta>
+                    <div class="eb-encabezado">
+                        <IconoEnCaja IconoCaja="NombreIcono.Comercio" Tamano="44" />
+                        <div class="eb-encabezado__textos">
+                            <div class="eb-sobretitulo">Comercios</div>
+                            <div class="eb-h4">@(comercios == null ? "Cargando..." : $"{comercios.Count} comercios")</div>
+                        </div>
+                        <Boton Texto="Actualizar" Estilo="Boton.EstiloBoton.Secundario" Clase="eb-boton--compacto"
+                               Cargando="cargando" AlPulsar="controlador.ListarAsync" />
+                    </div>
+                    @if (comercios != null && comercios.Count > 0)
+                    {
+                        <div class="eb-tabla-caja eb-espacio-m">
+                            <table class="eb-tabla">
+                                <thead>
+                                    <tr><th>Id</th><th>Nombre</th><th>RUC</th><th>Dueño</th><th>Cuenta receptora</th><th>Estado</th>
+                                        @if (esAdministrador) { <th></th> }</tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (EstablecimientoDto e in comercios)
+                                    {
+                                        <tr>
+                                            <td>@e.Id</td>
+                                            <td><strong>@e.Nombre</strong><br /><small class="eb-texto-secundario">@e.Direccion</small></td>
+                                            <td>@e.Ruc</td>
+                                            <td>@e.CodigoClienteDueno</td>
+                                            <td>@e.CuentaReceptora @e.Moneda</td>
+                                            <td><ChipEstado Estado="@e.Estado" /></td>
+                                            @if (esAdministrador)
+                                            {
+                                                <td class="eb-num">
+                                                    <Boton Texto="@(e.Estado == "ACTIVO" ? "Desactivar" : "Activar")"
+                                                           Estilo="@(e.Estado == "ACTIVO" ? Boton.EstiloBoton.Texto : Boton.EstiloBoton.Secundario)"
+                                                           Clase="eb-boton--compacto" Habilitado="!cargando" AlPulsar="() => controlador.CambiarEstadoAsync(e)" />
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else if (comercios != null)
+                    {
+                        <p class="eb-cuerpo eb-texto-secundario eb-espacio-m">No hay comercios registrados.</p>
+                    }
+                </Tarjeta>
+
+                @if (esAdministrador)
+                {
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Nuevo comercio</div>
+                        <div class="eb-h4 eb-espacio-xxs">Registrar un comercio</div>
+                        <p class="eb-cuerpo eb-texto-secundario">El dueño es un cliente del banco y la cuenta receptora debe ser suya y estar activa.</p>
+                        <div class="eb-formulario eb-espacio-m">
+                            <CampoTexto Etiqueta="Nombre" @bind-Valor="nuevo.Nombre" Marcador="Supermercado Los Andes" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="RUC" @bind-Valor="nuevo.Ruc" Marcador="1790012345001" ModoTeclado="numeric"
+                                        Ayuda="13 dígitos, termina en 001" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Código del cliente dueño" @bind-Valor="nuevo.CodigoClienteDueno" Marcador="00001"
+                                        ModoTeclado="numeric" Ayuda="5 dígitos" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Cuenta receptora" @bind-Valor="nuevo.CuentaReceptora" Marcador="00100001"
+                                        ModoTeclado="numeric" Ayuda="8 dígitos, del dueño" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Dirección (opcional)" @bind-Valor="nuevo.Direccion" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Teléfono (opcional)" @bind-Valor="nuevo.Telefono" ModoTeclado="numeric" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Correo (opcional)" @bind-Valor="nuevo.Correo" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-espacio-l">
+                            <Boton Texto="Continuar" IconoBoton="NombreIcono.Agregar" Cargando="cargando" AlPulsar="Preparar" />
+                        </div>
+                    </Tarjeta>
+                }
+            </div>
+        </main>
+    </div>
+
+    @if (porConfirmar != null)
+    {
+        <DialogoConfirmacion Titulo="Confirmar registro del comercio" TextoConfirmar="Registrar"
+                             Filas="@([("Nombre", porConfirmar.Nombre), ("RUC", porConfirmar.Ruc),
+                                      ("Cliente dueño", porConfirmar.CodigoClienteDueno), ("Cuenta receptora", porConfirmar.CuentaReceptora)])"
+                             AlConfirmar="Registrar" AlCancelar="() => porConfirmar = null" />
+    }
+}
+
+@code {
+    private ComercioControlador? controlador;
+    private bool esAdministrador;
+    private IReadOnlyList<EstablecimientoDto>? comercios;
+    private EstablecimientoDto nuevo = new();
+    private EstablecimientoDto? porConfirmar;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        esAdministrador = sesion.EsAdministrador;
+        controlador = new ComercioControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.ListarAsync() ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarComercios(IReadOnlyList<EstablecimientoDto> lista)
+    {
+        comercios = lista;
+        StateHasChanged();
+    }
+
+    public void PedirConfirmacion(EstablecimientoDto datos)
+    {
+        mensaje = null;
+        porConfirmar = datos;
+        StateHasChanged();
+    }
+
+    public void MostrarRegistrado(EstablecimientoDto comercio)
+    {
+        nuevo = new EstablecimientoDto();
+        Reemplazar(comercio, true);
+        MostrarMensaje($"Comercio {comercio.Nombre} registrado con el id {comercio.Id}.", false);
+    }
+
+    public void MostrarActualizado(EstablecimientoDto comercio)
+    {
+        Reemplazar(comercio, false);
+        MostrarMensaje($"{comercio.Nombre} ahora está {comercio.Estado?.ToLowerInvariant()}.", false);
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private void Preparar() => controlador!.Preparar(nuevo);
+
+    private Task Registrar()
+    {
+        EstablecimientoDto datos = porConfirmar!;
+        porConfirmar = null;
+        return controlador!.RegistrarAsync(datos);
+    }
+
+    private void Reemplazar(EstablecimientoDto comercio, bool agregarSiFalta)
+    {
+        List<EstablecimientoDto> lista = comercios?.ToList() ?? [];
+        int i = lista.FindIndex(e => e.Id == comercio.Id);
+        if (i >= 0)
+        {
+            lista[i] = comercio;
+        }
+        else if (agregarSiFalta)
+        {
+            lista.Add(comercio);
+        }
+        comercios = lista;
+    }
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

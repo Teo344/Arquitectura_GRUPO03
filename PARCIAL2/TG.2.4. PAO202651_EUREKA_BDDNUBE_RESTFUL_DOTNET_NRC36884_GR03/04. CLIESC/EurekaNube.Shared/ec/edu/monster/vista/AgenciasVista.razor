@@ -1,0 +1,300 @@
+@page "/agencias"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Agencias (RF-11), ruta con alternativas, la más rápida y la más corta (RF-12) y agencia más conveniente
+    (RF-13). OSRM route y table los consulta el servidor (si OSRM cae, usa la línea recta y lo avisa); Leaflet
+    solo dibuja. El origen se elige de una lista de puntos de Quito, se escribe o se marca con un clic en el mapa.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Agencias y rutas" Subtitulo="Mapa de agencias, rutas OSRM y agencia más conveniente" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-columnas eb-columnas--mapa">
+                <div class="eb-lista">
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Paso 1</div>
+                        <div class="eb-h4 eb-espacio-xxs">¿Desde dónde sales?</div>
+                        <div class="eb-espacio-m">
+                            <CampoSeleccion Etiqueta="Punto de Quito" Opciones="puntos" Valor="@punto" ValorChanged="ElegirPunto"
+                                            TextoVacio="Escribir coordenadas o marcar en el mapa" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-formulario eb-espacio-m">
+                            <CampoTexto Etiqueta="Latitud" @bind-Valor="latitud" Marcador="-0.1807" ModoTeclado="decimal" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Longitud" @bind-Valor="longitud" Marcador="-78.4844" ModoTeclado="decimal" Habilitado="!cargando" />
+                        </div>
+                        <p class="eb-campo__ayuda eb-espacio-xs">También puedes hacer clic en el mapa para fijar el origen.</p>
+                        <div class="eb-espacio-m">
+                            <Boton Texto="Agencia más conveniente" IconoBoton="NombreIcono.Ubicacion" Cargando="cargando"
+                                   AlPulsar="MasConveniente" />
+                        </div>
+                        @if (mensaje != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@mensaje" EsError="mensajeEsError" /></div>
+                        }
+                    </Tarjeta>
+
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Paso 2</div>
+                        <div class="eb-h4 eb-espacio-xxs">Elige una agencia para ver la ruta</div>
+                        <div class="eb-lista eb-espacio-m">
+                            @if (agencias.Count == 0)
+                            {
+                                <p class="eb-cuerpo eb-texto-secundario">@(cargando ? "Cargando agencias..." : "No hay agencias activas.")</p>
+                            }
+                            @foreach (AgenciaDto a in agencias)
+                            {
+                                <button type="button" class="eb-opcion @(a.Codigo == agenciaElegida ? "eb-opcion--elegida" : "")"
+                                        disabled="@cargando" @onclick="() => CalcularRuta(a.Codigo)">
+                                    <Icono Nombre="NombreIcono.Agencia" Tamano="20" />
+                                    <span class="eb-opcion__textos">
+                                        <span class="eb-opcion__titulo">@a.Nombre</span>
+                                        <span class="eb-opcion__detalle">@a.Direccion · @a.Ciudad</span>
+                                        @if (!string.IsNullOrWhiteSpace(a.Horario))
+                                        {
+                                            <span class="eb-opcion__detalle">@a.Horario</span>
+                                        }
+                                    </span>
+                                    @if (recomendacion?.Recomendacion.Agencia.Codigo == a.Codigo)
+                                    {
+                                        <Chip Texto="Recomendada" Estilo="exito" IconoChip="NombreIcono.Exito" />
+                                    }
+                                </button>
+                            }
+                        </div>
+                    </Tarjeta>
+                </div>
+
+                <div class="eb-lista">
+                    <Mapa Agencias="agencias" LatitudOrigen="LatitudActual()" LongitudOrigen="LongitudActual()" Ruta="ruta"
+                          AlternativaElegida="alternativa" AgenciaResaltada="@(ruta?.Agencia.Codigo ?? recomendacion?.Recomendacion.Agencia.Codigo)"
+                          AlElegirPunto="PuntoDelMapa" />
+
+                    @if (ruta != null)
+                    {
+                        AlternativaDto elegida = ruta.Alternativas[alternativa];
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Ruta" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo">Ruta a</div>
+                                    <div class="eb-h4">@ruta.Agencia.Nombre</div>
+                                </div>
+                                <Chip Texto="@ruta.Proveedor" Estilo="cian" />
+                            </div>
+                            <div class="eb-lista eb-espacio-m">
+                                @for (int i = 0; i < ruta.Alternativas.Count; i++)
+                                {
+                                    int indice = i;
+                                    AlternativaDto alt = ruta.Alternativas[i];
+                                    <button type="button" class="eb-opcion @(indice == alternativa ? "eb-opcion--elegida" : "")"
+                                            @onclick="() => alternativa = indice">
+                                        <Icono Nombre="NombreIcono.Ruta" Tamano="20" />
+                                        <span class="eb-opcion__textos">
+                                            <span class="eb-opcion__titulo">Alternativa @(indice + 1)</span>
+                                            <span class="eb-opcion__detalle">@Formato.Distancia(alt.DistanciaMetros) · @Formato.Duracion(alt.DuracionSegundos)</span>
+                                        </span>
+                                        @if (indice == ruta.IndiceMasRapida)
+                                        {
+                                            <Chip Texto="Más rápida" Estilo="exito" />
+                                        }
+                                        @if (indice == ruta.IndiceMasCorta)
+                                        {
+                                            <Chip Texto="Más corta" Estilo="cian" />
+                                        }
+                                    </button>
+                                }
+                            </div>
+                            @if (elegida.Pasos.Count > 0)
+                            {
+                                <div class="eb-sobretitulo eb-espacio-l">Indicaciones</div>
+                                <ol class="eb-pasos eb-espacio-xs">
+                                    @foreach (PasoDto paso in elegida.Pasos)
+                                    {
+                                        <li>@paso.Instruccion <small>· @Formato.Distancia(paso.DistanciaMetros)</small></li>
+                                    }
+                                </ol>
+                            }
+                        </Tarjeta>
+                    }
+
+                    @if (recomendacion != null)
+                    {
+                        RecomendacionDto r = recomendacion.Recomendacion;
+                        <Tarjeta>
+                            <div class="eb-encabezado">
+                                <IconoEnCaja IconoCaja="NombreIcono.Exito" Estilo="exito" Tamano="44" />
+                                <div class="eb-encabezado__textos">
+                                    <div class="eb-sobretitulo eb-texto-exito">Agencia más conveniente</div>
+                                    <div class="eb-h4">@r.Agencia.Nombre</div>
+                                </div>
+                                <Chip Texto="@(r.Metodo == "OSRM" ? "OSRM" : "Línea recta")" Estilo="@(r.Metodo == "OSRM" ? "cian" : "advertencia")" />
+                            </div>
+                            @if (recomendacion.Advertencia != null)
+                            {
+                                <div class="eb-espacio-m"><Alerta Mensaje="@recomendacion.Advertencia" /></div>
+                            }
+                            <hr class="eb-divisor eb-espacio-m" />
+                            <FilaDato Etiqueta="Distancia" Valor="@Formato.Distancia(r.DistanciaMetros)" Destacado="true" />
+                            <FilaDato Etiqueta="Duración estimada" Valor="@Formato.Duracion(r.DuracionSegundos)" />
+                            <FilaDato Etiqueta="Dirección" Valor="@Formato.ValorO(r.Agencia.Direccion)" />
+                            <div class="eb-espacio-m">
+                                <Boton Texto="Ver la ruta" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Ruta"
+                                       Cargando="cargando" AlPulsar="() => CalcularRuta(r.Agencia.Codigo)" />
+                            </div>
+                            @if (recomendacion.Comparacion.Count > 0)
+                            {
+                                <div class="eb-sobretitulo eb-espacio-l">Comparación (por duración)</div>
+                                <div class="eb-tabla-caja eb-espacio-xs">
+                                    <table class="eb-tabla">
+                                        <thead><tr><th>Agencia</th><th class="eb-num">Distancia</th><th class="eb-num">Duración</th></tr></thead>
+                                        <tbody>
+                                            @foreach (AgenciaDistanciaDto fila in recomendacion.Comparacion)
+                                            {
+                                                <tr class="@(fila.Codigo == r.Agencia.Codigo ? "eb-fila--elegida" : "")">
+                                                    <td>@fila.Nombre</td>
+                                                    <td class="eb-num">@Formato.Distancia(fila.DistanciaMetros)</td>
+                                                    <td class="eb-num">@Formato.Duracion(fila.DuracionSegundos)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </Tarjeta>
+                    }
+                </div>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private static readonly IReadOnlyList<(string, string)> puntos =
+        PuntoConocido.Quito.Select((p, i) => (i.ToString(CultureInfo.InvariantCulture), p.Nombre)).ToList();
+
+    private AgenciaControlador? controlador;
+    private IReadOnlyList<AgenciaDto> agencias = [];
+    private string? punto = "0";
+    private string? latitud;
+    private string? longitud;
+    private string? agenciaElegida;
+    private RutaDto? ruta;
+    private int alternativa;
+    private AgenciaConvenienteModelo? recomendacion;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        ElegirPunto(punto);
+        controlador = new AgenciaControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.ListarAsync() ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarAgencias(IReadOnlyList<AgenciaDto> lista)
+    {
+        agencias = lista;
+        StateHasChanged();
+    }
+
+    public void MostrarRuta(RutaDto resultado)
+    {
+        if (resultado.Alternativas.Count == 0)
+        {
+            MostrarMensaje("El servidor no encontró una ruta hasta esa agencia.", true);
+            return;
+        }
+        ruta = resultado;
+        agenciaElegida = resultado.Agencia.Codigo;
+        alternativa = Math.Clamp(resultado.IndiceMasRapida, 0, resultado.Alternativas.Count - 1);
+        StateHasChanged();
+    }
+
+    public void MostrarRecomendacion(AgenciaConvenienteModelo resultado)
+    {
+        recomendacion = resultado;
+        ruta = null;
+        agenciaElegida = null;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task CalcularRuta(string codigo) => controlador!.CalcularRutaAsync(codigo, latitud, longitud);
+
+    private Task MasConveniente() => controlador!.AgenciaMasConvenienteAsync(latitud, longitud);
+
+    private void ElegirPunto(string? valor)
+    {
+        punto = valor;
+        if (int.TryParse(valor, out int i) && i >= 0 && i < PuntoConocido.Quito.Count)
+        {
+            latitud = Formato.Coordenada(PuntoConocido.Quito[i].Latitud);
+            longitud = Formato.Coordenada(PuntoConocido.Quito[i].Longitud);
+        }
+    }
+
+    private void PuntoDelMapa((decimal Latitud, decimal Longitud) nuevo)
+    {
+        punto = "";
+        latitud = Formato.Coordenada(nuevo.Latitud);
+        longitud = Formato.Coordenada(nuevo.Longitud);
+        mensaje = null;
+    }
+
+    private decimal? LatitudActual() => Leer(latitud);
+
+    private decimal? LongitudActual() => Leer(longitud);
+
+    private static decimal? Leer(string? texto) =>
+        decimal.TryParse(texto?.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal valor) ? valor : null;
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

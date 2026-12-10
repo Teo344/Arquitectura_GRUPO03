@@ -1,0 +1,287 @@
+@page "/cobros"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+@inject IJSRuntime JS
+
+@*
+    Cobros QR dinámicos del comercio: generar un cobro con importe y vigencia y mostrar su QR (RF-17),
+    cancelarlo mientras está pendiente (RF-20) y ver todos los cobros con lo cobrado (RF-23). El QR lleva
+    solo una URL con un token aleatorio; el importe queda guardado en el servidor.
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Cobros QR" Subtitulo="@(esAdministrador ? "Cobros de todos los comercios" : "Cobros de tus comercios")"
+                       AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+
+                <div class="eb-columnas eb-columnas--mitad" style="max-width: none">
+                    <Tarjeta>
+                        <div class="eb-sobretitulo">Nuevo cobro</div>
+                        <div class="eb-h4 eb-espacio-xxs">Generar un cobro con QR</div>
+                        <div class="eb-espacio-m">
+                            <CampoSeleccion Etiqueta="Comercio" Opciones="OpcionesComercios(true)" @bind-Valor="comercio"
+                                            TextoVacio="Elige el comercio" Ayuda="Solo los comercios activos pueden cobrar" Habilitado="!cargando" />
+                        </div>
+                        <div class="eb-formulario eb-espacio-m">
+                            <CampoTexto Etiqueta="Importe" @bind-Valor="importe" Marcador="15.75" ModoTeclado="decimal"
+                                        Ayuda="En la moneda de la cuenta receptora" Habilitado="!cargando" />
+                            <CampoTexto Etiqueta="Vigencia (minutos)" @bind-Valor="minutos" Marcador="15" ModoTeclado="numeric"
+                                        Ayuda="De 1 a 60; por defecto 15" Habilitado="!cargando" />
+                            <div class="eb-formulario__ancho">
+                                <CampoTexto Etiqueta="Concepto (opcional)" @bind-Valor="concepto" Marcador="Compra en caja 2"
+                                            AlConfirmar="Generar" Habilitado="!cargando" />
+                            </div>
+                        </div>
+                        <div class="eb-espacio-l">
+                            <Boton Texto="Generar cobro" IconoBoton="NombreIcono.QR" Cargando="cargando" AlPulsar="Generar" />
+                        </div>
+                    </Tarjeta>
+
+                    <div>
+                        @if (cobro == null)
+                        {
+                            <EstadoVacio IconoVacio="NombreIcono.QR" Titulo="Sin cobro en pantalla"
+                                         Texto="Genera un cobro o elige uno de la lista para ver su código QR." />
+                        }
+                        else
+                        {
+                            <Tarjeta>
+                                <div class="eb-encabezado">
+                                    <IconoEnCaja IconoCaja="NombreIcono.QR" Estilo="cian" Tamano="44" />
+                                    <div class="eb-encabezado__textos">
+                                        <div class="eb-sobretitulo">@cobro.NombreEstablecimiento</div>
+                                        <div class="eb-h3">@Formato.Dinero(cobro.Importe, cobro.Moneda)</div>
+                                    </div>
+                                    <ChipEstado Estado="@cobro.Estado" />
+                                </div>
+                                @if (imagen != null)
+                                {
+                                    <div class="eb-qr eb-espacio-m">
+                                        <img src="@($"data:image/png;base64,{imagen}")" alt="Código QR del cobro" />
+                                    </div>
+                                }
+                                <FilaDato Etiqueta="Concepto" Valor="@Formato.ValorO(cobro.Concepto)" />
+                                <FilaDato Etiqueta="Creado" Valor="@Formato.FechaHora(cobro.FechaCreacion)" />
+                                <FilaDato Etiqueta="Vence" Valor="@Formato.FechaHora(cobro.FechaExpiracion)" />
+                                <div class="eb-sobretitulo eb-espacio-m">Contenido del QR</div>
+                                <div class="eb-texto-largo eb-espacio-xs">@cobro.Contenido</div>
+                                <div class="eb-acciones eb-espacio-m">
+                                    <Boton Texto="Copiar contenido" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Copiar"
+                                           AlPulsar="() => Copiar(cobro.Contenido)" />
+                                    @if (cobro.Estado == "PENDIENTE")
+                                    {
+                                        <Boton Texto="Cancelar cobro" Estilo="Boton.EstiloBoton.Peligro" IconoBoton="NombreIcono.Cerrar"
+                                               Cargando="cargando" AlPulsar="() => porCancelar = cobro" />
+                                    }
+                                </div>
+                            </Tarjeta>
+                        }
+                    </div>
+                </div>
+
+                <Tarjeta>
+                    <div class="eb-encabezado">
+                        <IconoEnCaja IconoCaja="NombreIcono.Recibo" Tamano="44" />
+                        <div class="eb-encabezado__textos">
+                            <div class="eb-sobretitulo">Cobros recibidos</div>
+                            <div class="eb-h4">@(resumen == null ? "Cargando..." : $"{resumen.Cantidad} pagos · total {Formato.Importe(resumen.Total)}")</div>
+                        </div>
+                        <div style="min-width: 220px">
+                            <CampoSeleccion Etiqueta="Comercio" Opciones="OpcionesComercios(false)" Valor="@filtroComercio"
+                                            ValorChanged="FiltrarComercio" TextoVacio="Todos" Habilitado="!cargando" />
+                        </div>
+                    </div>
+                    @if (resumen != null)
+                    {
+                        <div class="eb-sobretitulo eb-espacio-l">Cobros generados (del más reciente al más antiguo)</div>
+                        @if (resumen.Cobros.Count == 0)
+                        {
+                            <p class="eb-cuerpo eb-texto-secundario eb-espacio-xs">No hay cobros generados.</p>
+                        }
+                        else
+                        {
+                            <div class="eb-tabla-caja eb-espacio-xs">
+                                <table class="eb-tabla">
+                                    <thead><tr><th>Comercio</th><th>Concepto</th><th>Creado</th><th>Vence</th><th>Estado</th><th class="eb-num">Importe</th><th></th></tr></thead>
+                                    <tbody>
+                                        @foreach (CobroDto c in resumen.Cobros)
+                                        {
+                                            <tr class="@(c.TokenQR == cobro?.TokenQR ? "eb-fila--elegida" : "")">
+                                                <td>@c.NombreEstablecimiento</td>
+                                                <td>@Formato.ValorO(c.Concepto)</td>
+                                                <td>@Formato.FechaHora(c.FechaCreacion)</td>
+                                                <td>@Formato.FechaHora(c.FechaExpiracion)</td>
+                                                <td><ChipEstado Estado="@c.Estado" /></td>
+                                                <td class="eb-num">@Formato.Dinero(c.Importe, c.Moneda)</td>
+                                                <td class="eb-num">
+                                                    <Boton Texto="Ver QR" Estilo="Boton.EstiloBoton.Texto" Clase="eb-boton--compacto"
+                                                           Habilitado="!cargando" AlPulsar="() => controlador.VerAsync(c)" />
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        <div class="eb-sobretitulo eb-espacio-l">Pagos recibidos</div>
+                        @if (resumen.Pagos.Count == 0)
+                        {
+                            <p class="eb-cuerpo eb-texto-secundario eb-espacio-xs">Todavía no hay pagos.</p>
+                        }
+                        else
+                        {
+                            <TablaPagos Pagos="resumen.Pagos" MostrarCliente="true" />
+                        }
+                    }
+                </Tarjeta>
+            </div>
+        </main>
+    </div>
+
+    @if (porCancelar != null)
+    {
+        <DialogoConfirmacion Titulo="¿Cancelar el cobro?" TextoConfirmar="Cancelar cobro"
+                             Filas="@([("Comercio", porCancelar.NombreEstablecimiento), ("Importe", Formato.Dinero(porCancelar.Importe, porCancelar.Moneda)),
+                                      ("Concepto", Formato.ValorO(porCancelar.Concepto))])"
+                             AlConfirmar="Cancelar" AlCancelar="() => porCancelar = null" />
+    }
+}
+
+@code {
+    private CobroControlador? controlador;
+    private bool esAdministrador;
+    private IReadOnlyList<EstablecimientoDto> comercios = [];
+    private string? comercio;
+    private string? importe;
+    private string? concepto;
+    private string? minutos;
+    private CobroDto? cobro;
+    private string? imagen;
+    private CobroDto? porCancelar;
+    private ResumenCobrosDto? resumen;
+    private string? filtroComercio;
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        esAdministrador = sesion.EsAdministrador;
+        controlador = new CobroControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.CargarAsync() ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarComercios(IReadOnlyList<EstablecimientoDto> lista)
+    {
+        comercios = lista;
+        List<EstablecimientoDto> activos = lista.Where(e => e.Estado == "ACTIVO").ToList();
+        if (activos.Count == 1)
+        {
+            comercio = activos[0].Id.ToString(CultureInfo.InvariantCulture);
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarResumen(ResumenCobrosDto datos)
+    {
+        resumen = datos;
+        StateHasChanged();
+    }
+
+    public void MostrarCobro(CobroDto datos, string? imagenBase64, string? texto)
+    {
+        cobro = datos;
+        imagen = imagenBase64;
+        if (texto != null)
+        {
+            importe = null;
+            concepto = null;
+            mensaje = texto;
+            mensajeEsError = false;
+        }
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Generar() => controlador!.GenerarAsync(IdComercio(comercio), importe, concepto, minutos);
+
+    private Task Cancelar()
+    {
+        CobroDto elegido = porCancelar!;
+        porCancelar = null;
+        return controlador!.CancelarAsync(elegido);
+    }
+
+    private Task FiltrarComercio(string? valor)
+    {
+        filtroComercio = valor;
+        return controlador!.CobrosRecibidosAsync(IdComercio(valor));
+    }
+
+    private async Task Copiar(string texto)
+    {
+        await using IJSObjectReference modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/EurekaNube.Shared/js/eureka.js");
+        bool copiado = await modulo.InvokeAsync<bool>("copiar", texto);
+        MostrarMensaje(copiado ? "Contenido del QR copiado. Pégalo en \"Pagar con QR\" de otro cliente para probar." : "No se pudo copiar.", !copiado);
+    }
+
+    private IReadOnlyList<(string, string)> OpcionesComercios(bool soloActivos) =>
+        comercios.Where(e => !soloActivos || e.Estado == "ACTIVO")
+            .Select(e => (e.Id.ToString(CultureInfo.InvariantCulture), $"{e.Nombre} · {e.CuentaReceptora} {e.Moneda}"))
+            .ToList();
+
+    private static long? IdComercio(string? valor) =>
+        long.TryParse(valor, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id) ? id : null;
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}

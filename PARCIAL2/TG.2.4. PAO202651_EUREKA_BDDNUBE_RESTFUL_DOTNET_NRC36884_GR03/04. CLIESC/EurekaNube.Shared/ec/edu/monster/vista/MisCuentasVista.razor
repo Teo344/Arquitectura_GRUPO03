@@ -1,0 +1,199 @@
+@page "/mis-cuentas"
+@implements IDisposable
+@implements IVistaOperacion
+@inject IServicioEureka Servicio
+@inject EstadoSesion Estado
+@inject NavigationManager Navegacion
+
+@*
+    Banca en línea del Cliente: sus cuentas con saldos y totales por moneda (RF-08) y el equivalente de
+    todos sus saldos en otra moneda (RF-10, tasas de Frankfurter consultadas por el servidor).
+*@
+@if (controlador != null)
+{
+    <div class="eb-pantalla">
+        <BarraSuperior Titulo="Mis cuentas" Subtitulo="Saldos, totales y equivalente en otra moneda" AlVolver="Volver" />
+
+        <main class="eb-contenido">
+            <div class="eb-centrado eb-centrado--contenido">
+                @if (mensaje != null)
+                {
+                    <Alerta Mensaje="@mensaje" EsError="mensajeEsError" />
+                }
+
+                <Tarjeta>
+                    <div class="eb-encabezado">
+                        <IconoEnCaja IconoCaja="NombreIcono.Cuenta" Tamano="44" />
+                        <div class="eb-encabezado__textos">
+                            <div class="eb-sobretitulo">Resumen</div>
+                            <div class="eb-h4">Totales por moneda</div>
+                        </div>
+                        <Boton Texto="Actualizar" Estilo="Boton.EstiloBoton.Secundario" Clase="eb-boton--compacto"
+                               Cargando="cargando" AlPulsar="controlador.CargarAsync" />
+                    </div>
+                    @if (datos == null)
+                    {
+                        <p class="eb-cuerpo eb-texto-secundario eb-espacio-m">Cargando tus cuentas...</p>
+                    }
+                    else if (datos.Cuentas.Count == 0)
+                    {
+                        <p class="eb-cuerpo eb-texto-secundario eb-espacio-m">Todavía no tienes cuentas abiertas.</p>
+                    }
+                    else
+                    {
+                        <div class="eb-totales eb-espacio-m">
+                            @foreach (TotalMonedaDto total in datos.Totales)
+                            {
+                                <div class="eb-total">
+                                    <div class="eb-total__moneda">@total.Moneda</div>
+                                    <div class="eb-total__valor">@Formato.Importe(total.Total)</div>
+                                </div>
+                            }
+                        </div>
+                        <div class="eb-tabla-caja eb-espacio-l">
+                            <table class="eb-tabla">
+                                <thead>
+                                    <tr><th>Cuenta</th><th>Sucursal</th><th>Estado</th><th class="eb-num">Saldo</th><th>Moneda</th><th></th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (CuentaDto c in datos.Cuentas)
+                                    {
+                                        <tr>
+                                            <td><strong>@c.Codigo</strong></td>
+                                            <td>@c.Sucursal</td>
+                                            <td><ChipEstado Estado="@c.Estado" /></td>
+                                            <td class="eb-num">@Formato.Importe(c.Saldo)</td>
+                                            <td>@c.Moneda</td>
+                                            <td class="eb-num">
+                                                <button type="button" class="eb-boton eb-boton--texto eb-boton--compacto"
+                                                        @onclick="@(() => Navegacion.NavigateTo("cuenta/movimientos"))">Movimientos</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </Tarjeta>
+
+                <Tarjeta>
+                    <div class="eb-encabezado">
+                        <IconoEnCaja IconoCaja="NombreIcono.Conversion" Estilo="cian" Tamano="44" />
+                        <div class="eb-encabezado__textos">
+                            <div class="eb-sobretitulo">Mashup de saldos</div>
+                            <div class="eb-h4">Mis saldos en otra moneda</div>
+                        </div>
+                    </div>
+                    <div class="eb-acciones eb-espacio-m">
+                        <div style="flex: 1 1 220px">
+                            <CampoSeleccion Etiqueta="Moneda de destino" Opciones="monedas" @bind-Valor="monedaDestino" Habilitado="!cargando" />
+                        </div>
+                        <Boton Texto="Convertir saldos" IconoBoton="NombreIcono.Conversion" Clase="eb-boton--compacto"
+                               Cargando="cargando" AlPulsar="Convertir" />
+                    </div>
+                    @if (convertidos != null)
+                    {
+                        @if (convertidos.Advertencia != null)
+                        {
+                            <div class="eb-espacio-m"><Alerta Mensaje="@convertidos.Advertencia" /></div>
+                        }
+                        <div class="eb-tabla-caja eb-espacio-m">
+                            <table class="eb-tabla">
+                                <thead>
+                                    <tr><th>Cuenta</th><th class="eb-num">Saldo</th><th class="eb-num">Tasa</th><th class="eb-num">En @convertidos.MonedaDestino</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (SaldoConvertidoDto s in convertidos.Saldos)
+                                    {
+                                        <tr>
+                                            <td>@s.Cuenta</td>
+                                            <td class="eb-num">@Formato.Dinero(s.Saldo, s.Moneda)</td>
+                                            <td class="eb-num">@(s.Tasa?.ToString("0.######", CultureInfo.InvariantCulture) ?? "-")</td>
+                                            <td class="eb-num">@(s.SaldoConvertido == null ? "No disponible" : Formato.Importe(s.SaldoConvertido))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <FilaDato Etiqueta="@($"Total en {convertidos.MonedaDestino}")" Valor="@Formato.Dinero(convertidos.Total, convertidos.MonedaDestino)" Destacado="true" />
+                    }
+                </Tarjeta>
+            </div>
+        </main>
+    </div>
+}
+
+@code {
+    private static readonly IReadOnlyList<(string, string)> monedas = MonedasConocidas.Lista.Select(m => (m, m)).ToList();
+
+    private MisCuentasControlador? controlador;
+    private MisCuentasModelo? datos;
+    private SaldosConvertidosModelo? convertidos;
+    private string? monedaDestino = "EUR";
+    private string? mensaje;
+    private bool mensajeEsError;
+    private bool cargando;
+
+    protected override void OnInitialized()
+    {
+        SesionModelo? sesion = Estado.Sesion;
+        if (sesion == null)
+        {
+            Estado.Terminar("Inicia sesión para continuar.", true);
+            Navegacion.NavigateTo("", replace: true);
+            return;
+        }
+        controlador = new MisCuentasControlador(this, Servicio, sesion);
+    }
+
+    protected override Task OnInitializedAsync() => controlador?.CargarAsync() ?? Task.CompletedTask;
+
+    public void Dispose() => controlador?.Detener();
+
+    // ---- Métodos que usa el controlador ----
+
+    public void SetProcesando(bool procesando)
+    {
+        cargando = procesando;
+        if (procesando)
+        {
+            mensaje = null;
+        }
+        StateHasChanged();
+    }
+
+    public void MostrarMensaje(string texto, bool esError)
+    {
+        mensaje = texto;
+        mensajeEsError = esError;
+        StateHasChanged();
+    }
+
+    public void MostrarCuentas(MisCuentasModelo resultado)
+    {
+        datos = resultado;
+        StateHasChanged();
+    }
+
+    public void MostrarSaldosConvertidos(SaldosConvertidosModelo resultado)
+    {
+        convertidos = resultado;
+        StateHasChanged();
+    }
+
+    public void VolverAlLogin(string texto)
+    {
+        Estado.Terminar(texto + ". Inicia sesión nuevamente.", true);
+        Navegacion.NavigateTo("", replace: true);
+    }
+
+    // ---- Interfaz ----
+
+    private Task Convertir() => controlador!.ConvertirSaldosAsync(monedaDestino);
+
+    private void Volver()
+    {
+        controlador?.Detener();
+        Navegacion.NavigateTo("menu");
+    }
+}
