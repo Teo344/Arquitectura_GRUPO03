@@ -1,0 +1,193 @@
+TABLA|moneda|moneda|Moneda: Catálogo de monedas.|3|1
+COL|moneda|chr_monecodigo|chr_monecodigo|CHAR(2)|1||0|Código de moneda
+COL|moneda|vch_monedescripcion|vch_monedescripcion|VARCHAR(20)|1||0|Descripción de moneda
+PK|moneda|pk_moneda|chr_monecodigo
+TABLA|tipomovimiento|tipomovimiento|Tipo de movimiento: Catálogo de tipos de movimiento (INGRESO o SALIDA).|1|2
+COL|tipomovimiento|chr_tipocodigo|chr_tipocodigo|CHAR(3)|1||0|Código de tipo
+COL|tipomovimiento|vch_tipodescripcion|vch_tipodescripcion|VARCHAR(40)|1||0|Descripción de tipo
+COL|tipomovimiento|vch_tipoaccion|vch_tipoaccion|VARCHAR(10)|1||0|Acción
+COL|tipomovimiento|vch_tipoestado|vch_tipoestado|VARCHAR(15)|1|ACTIVO|0|Estado de tipo|df_tipomovimiento_estado
+PK|tipomovimiento|pk_tipomovimiento|chr_tipocodigo
+LOV|tipomovimiento|vch_tipoaccion|chk_tipomovimiento_accion|INGRESO;SALIDA
+LOV|tipomovimiento|vch_tipoestado|chk_tipomovimiento_estado|ACTIVO;ANULADO;CANCELADO
+TABLA|sucursal|sucursal|Sucursal: Sucursal del banco.|3|0
+COL|sucursal|chr_sucucodigo|chr_sucucodigo|CHAR(3)|1||0|Código de sucursal
+COL|sucursal|vch_sucunombre|vch_sucunombre|VARCHAR(50)|1||0|Nombre de sucursal
+COL|sucursal|vch_sucuciudad|vch_sucuciudad|VARCHAR(30)|1||0|Ciudad de sucursal
+COL|sucursal|vch_sucudireccion|vch_sucudireccion|VARCHAR(50)|0||0|Dirección de sucursal
+COL|sucursal|int_sucucontcuenta|int_sucucontcuenta|INT|1||0|Contador de cuentas
+PK|sucursal|pk_sucursal|chr_sucucodigo
+TABLA|empleado|empleado|Empleado: Empleado (cajero) que opera en ventanilla.|1|0
+COL|empleado|chr_emplcodigo|chr_emplcodigo|CHAR(4)|1||0|Código de empleado
+COL|empleado|vch_emplpaterno|vch_emplpaterno|VARCHAR(25)|1||0|Apellido paterno de empleado
+COL|empleado|vch_emplmaterno|vch_emplmaterno|VARCHAR(25)|1||0|Apellido materno de empleado
+COL|empleado|vch_emplnombre|vch_emplnombre|VARCHAR(30)|1||0|Nombre de empleado
+COL|empleado|vch_emplciudad|vch_emplciudad|VARCHAR(30)|1||0|Ciudad de empleado
+COL|empleado|vch_empldireccion|vch_empldireccion|VARCHAR(50)|0||0|Dirección de empleado
+PK|empleado|pk_empleado|chr_emplcodigo
+TABLA|usuario|usuario|Usuario: Credenciales del empleado (clave SHA-256) y su rol: ADMINISTRADOR o CAJERO.|0|0
+COL|usuario|chr_emplcodigo|chr_emplcodigo|CHAR(4)|1||0|Código de empleado
+COL|usuario|vch_emplusuario|vch_emplusuario|VARCHAR(20)|1||0|Usuario
+COL|usuario|vch_emplclave|vch_emplclave|CHAR(64)|1||0|Clave
+COL|usuario|vch_emplestado|vch_emplestado|VARCHAR(15)|1|ACTIVO|0|Estado de usuario|df_usuario_estado
+COL|usuario|rol|rol|VARCHAR(15)|1|CAJERO|0|Rol del empleado (ADMINISTRADOR o CAJERO)|df_usuario_rol
+PK|usuario|pk_usuario|chr_emplcodigo
+UQ|usuario|uq_usuario_login|vch_emplusuario
+LOV|usuario|vch_emplestado|chk_usuario_estado|ACTIVO;ANULADO;CANCELADO
+LOV|usuario|rol|chk_usuario_rol|ADMINISTRADOR;CAJERO
+TABLA|asignado|asignado|Asignado: Asignación vigente o histórica del empleado a una sucursal.|2|0
+COL|asignado|chr_asigcodigo|chr_asigcodigo|CHAR(6)|1||0|Código de asignación
+COL|asignado|chr_sucucodigo|chr_sucucodigo|CHAR(3)|1||0|Código de sucursal
+COL|asignado|chr_emplcodigo|chr_emplcodigo|CHAR(4)|1||0|Código de empleado
+COL|asignado|dtt_asigfechaalta|dtt_asigfechaalta|DATE|1||0|Fecha de alta
+COL|asignado|dtt_asigfechabaja|dtt_asigfechabaja|DATE|0||0|Fecha de baja
+PK|asignado|pk_asignado|chr_asigcodigo
+TABLA|logsession|logsession|Sesión: Registro de ingreso y salida de cada sesión del cajero.|0|1
+COL|logsession|int_logid|int_logid|INT|1||1|Id de sesión
+COL|logsession|chr_emplcodigo|chr_emplcodigo|CHAR(4)|1||0|Código de empleado
+COL|logsession|dtt_logingreso|dtt_logingreso|DATETIME|1||0|Fecha de ingreso
+COL|logsession|dtt_logsalida|dtt_logsalida|DATETIME|0||0|Fecha de salida
+COL|logsession|vch_logip|vch_logip|VARCHAR(45)|1|NONE|0|Dirección IP|df_logsession_ip
+COL|logsession|vch_loghostname|vch_loghostname|VARCHAR(100)|1|NONE|0|Nombre del equipo|df_logsession_hostname
+PK|logsession|pk_logsession|int_logid
+TABLA|cliente|cliente|Cliente: Titular de las cuentas.|2|2
+COL|cliente|chr_cliecodigo|chr_cliecodigo|CHAR(5)|1||0|Código de cliente
+COL|cliente|vch_cliepaterno|vch_cliepaterno|VARCHAR(25)|1||0|Apellido paterno de cliente
+COL|cliente|vch_cliematerno|vch_cliematerno|VARCHAR(25)|1||0|Apellido materno de cliente
+COL|cliente|vch_clienombre|vch_clienombre|VARCHAR(30)|1||0|Nombre de cliente
+COL|cliente|chr_cliedni|chr_cliedni|VARCHAR(10)|1||0|DNI
+COL|cliente|vch_clieciudad|vch_clieciudad|VARCHAR(30)|1||0|Ciudad de cliente
+COL|cliente|vch_cliedireccion|vch_cliedireccion|VARCHAR(50)|1||0|Dirección de cliente
+COL|cliente|vch_clietelefono|vch_clietelefono|VARCHAR(20)|0||0|Teléfono
+COL|cliente|vch_clieemail|vch_clieemail|VARCHAR(50)|0||0|Correo electrónico
+PK|cliente|pk_cliente|chr_cliecodigo
+TABLA|cuenta|cuenta|Cuenta: Cuenta bancaria del cliente.|2|1
+COL|cuenta|chr_cuencodigo|chr_cuencodigo|CHAR(8)|1||0|Número de cuenta
+COL|cuenta|chr_monecodigo|chr_monecodigo|CHAR(2)|1||0|Código de moneda
+COL|cuenta|chr_sucucodigo|chr_sucucodigo|CHAR(3)|1||0|Código de sucursal
+COL|cuenta|chr_emplcreacuenta|chr_emplcreacuenta|CHAR(4)|1||0|Empleado que crea la cuenta
+COL|cuenta|chr_cliecodigo|chr_cliecodigo|CHAR(5)|1||0|Código de cliente
+COL|cuenta|dec_cuensaldo|dec_cuensaldo|DECIMAL(12,2)|1||0|Saldo
+COL|cuenta|dtt_cuenfechacreacion|dtt_cuenfechacreacion|DATE|1||0|Fecha de creación
+COL|cuenta|vch_cuenestado|vch_cuenestado|VARCHAR(15)|1|ACTIVO|0|Estado de cuenta|df_cuenta_estado
+COL|cuenta|int_cuencontmov|int_cuencontmov|INT|1||0|Contador de movimientos
+COL|cuenta|chr_cuenclave|chr_cuenclave|CHAR(6)|1||0|Clave de cuenta
+PK|cuenta|pk_cuenta|chr_cuencodigo
+LOV|cuenta|vch_cuenestado|chk_cuenta_estado|ACTIVO;ANULADO;CANCELADO
+CHK|cuenta|dec_cuensaldo|chk_cuenta_saldo|dec_cuensaldo >= 0
+TABLA|movimiento|movimiento|Movimiento: Movimiento de una cuenta: depósito, retiro o transferencia.|1|1
+COL|movimiento|chr_cuencodigo|chr_cuencodigo|CHAR(8)|1||0|Número de cuenta
+COL|movimiento|int_movinumero|int_movinumero|INT|1||0|Número de movimiento
+COL|movimiento|dtt_movifecha|dtt_movifecha|DATE|1||0|Fecha de movimiento
+COL|movimiento|chr_emplcodigo|chr_emplcodigo|CHAR(4)|1||0|Código de empleado
+COL|movimiento|chr_tipocodigo|chr_tipocodigo|CHAR(3)|1||0|Código de tipo
+COL|movimiento|dec_moviimporte|dec_moviimporte|DECIMAL(12,2)|1||0|Importe
+COL|movimiento|chr_cuenreferencia|chr_cuenreferencia|CHAR(8)|0||0|Cuenta de referencia
+PK|movimiento|pk_movimiento|chr_cuencodigo,int_movinumero
+CHK|movimiento|dec_moviimporte|chk_movimiento_importe|dec_moviimporte > 0
+TABLA|usuario_cliente|usuario_cliente|Usuario cliente: Acceso del cliente a la banca en línea (clave BCrypt, bloqueo tras 5 fallos).|2|3
+COL|usuario_cliente|id_usuario|id_usuario|BIGINT|1||1|Id de usuario cliente
+COL|usuario_cliente|codigo_cliente|codigo_cliente|CHAR(5)|1||0|Código de cliente
+COL|usuario_cliente|username|username|VARCHAR(50)|1||0|Usuario (login)
+COL|usuario_cliente|password_hash|password_hash|VARCHAR(255)|1||0|Clave cifrada con BCrypt
+COL|usuario_cliente|activo|activo|BIT|1|1|0|Usuario activo|df_usuario_cliente_activo
+COL|usuario_cliente|intentos_fallidos|intentos_fallidos|INT|1|0|0|Intentos fallidos de inicio de sesión|df_usuario_cliente_intentos
+COL|usuario_cliente|bloqueado_hasta|bloqueado_hasta|DATETIME|0||0|Bloqueado hasta
+COL|usuario_cliente|ultimo_acceso|ultimo_acceso|DATETIME|0||0|Último acceso
+COL|usuario_cliente|fecha_registro|fecha_registro|DATETIME|1|GETDATE(|0|Fecha de registro|df_usuario_cliente_registro
+PK|usuario_cliente|pk_usuario_cliente|id_usuario
+UQ|usuario_cliente|uq_usuario_cliente_cliente|codigo_cliente
+UQ|usuario_cliente|uq_usuario_cliente_username|username
+CHK|usuario_cliente|intentos_fallidos|chk_usuario_cliente_intentos|intentos_fallidos >= 0
+TABLA|establecimientos|establecimientos|Establecimiento: Comercio de un cliente dueño que cobra con QR en su cuenta receptora.|3|3
+COL|establecimientos|id_establecimiento|id_establecimiento|BIGINT|1||1|Id de establecimiento
+COL|establecimientos|nombre|nombre|VARCHAR(120)|1||0|Nombre del comercio
+COL|establecimientos|ruc|ruc|VARCHAR(13)|1||0|RUC
+COL|establecimientos|direccion|direccion|VARCHAR(200)|0||0|Dirección del comercio
+COL|establecimientos|telefono|telefono|VARCHAR(20)|0||0|Teléfono del comercio
+COL|establecimientos|correo|correo|VARCHAR(120)|0||0|Correo del comercio
+COL|establecimientos|codigo_cliente_dueno|codigo_cliente_dueno|CHAR(5)|1||0|Cliente dueño del comercio
+COL|establecimientos|cuenta_receptora|cuenta_receptora|CHAR(8)|1||0|Cuenta que recibe los cobros
+COL|establecimientos|estado|estado|VARCHAR(10)|1|ACTIVO|0|Estado del comercio|df_establecimiento_estado
+COL|establecimientos|fecha_registro|fecha_registro|DATETIME|1|GETDATE(|0|Fecha de registro|df_establecimiento_registro
+PK|establecimientos|pk_establecimientos|id_establecimiento
+UQ|establecimientos|uq_establecimiento_ruc|ruc
+UQ|establecimientos|uq_establecimiento_cuenta|cuenta_receptora
+LOV|establecimientos|estado|chk_establecimiento_estado|ACTIVO;INACTIVO
+TABLA|solicitudes_qr|solicitudes_qr|Solicitud QR: Cobro QR dinámico: importe, vigencia y token de un solo uso.|4|3
+COL|solicitudes_qr|id_solicitud|id_solicitud|BIGINT|1||1|Id de solicitud de cobro
+COL|solicitudes_qr|id_establecimiento|id_establecimiento|BIGINT|1||0|Id de establecimiento
+COL|solicitudes_qr|token_qr|token_qr|VARCHAR(64)|1||0|Token del cobro (Base64Url)
+COL|solicitudes_qr|importe|importe|DECIMAL(12,2)|1||0|Importe del cobro
+COL|solicitudes_qr|moneda|moneda|CHAR(3)|1||0|Moneda de la cuenta receptora (ISO)
+COL|solicitudes_qr|concepto|concepto|VARCHAR(150)|0||0|Concepto del cobro
+COL|solicitudes_qr|fecha_creacion|fecha_creacion|DATETIME|1|GETDATE(|0|Fecha de creación|df_solicitud_creacion
+COL|solicitudes_qr|fecha_expiracion|fecha_expiracion|DATETIME|1||0|Fecha de expiración (NULL: no expira)
+COL|solicitudes_qr|estado|estado|VARCHAR(10)|1|PENDIENTE|0|Estado del cobro (PENDIENTE, PAGADO o CANCELADO)|df_solicitud_estado
+COL|solicitudes_qr|creado_por|creado_por|VARCHAR(50)|1||0|Usuario que generó el cobro
+PK|solicitudes_qr|pk_solicitudes_qr|id_solicitud
+UQ|solicitudes_qr|uq_solicitud_token|token_qr
+CHK|solicitudes_qr|importe|chk_solicitud_importe|importe > 0
+LOV|solicitudes_qr|moneda|chk_solicitud_moneda|PEN;USD
+LOV|solicitudes_qr|estado|chk_solicitud_estado|PENDIENTE;PAGADO;CANCELADO
+TCHK|solicitudes_qr|chk_solicitud_vigencia|fecha_expiracion > fecha_creacion
+TABLA|pagos_qr|pagos_qr|Pago QR: Pago de un cobro QR: débito 011 al cliente y crédito 012 al comercio; idempotente.|4|2
+COL|pagos_qr|id_pago|id_pago|BIGINT|1||1|Id de pago
+COL|pagos_qr|referencia|referencia|VARCHAR(40)|1||0|Referencia del comprobante
+COL|pagos_qr|id_solicitud|id_solicitud|BIGINT|1||0|Id de solicitud de cobro
+COL|pagos_qr|codigo_cliente|codigo_cliente|CHAR(5)|1||0|Cliente que paga
+COL|pagos_qr|cuenta_origen|cuenta_origen|CHAR(8)|1||0|Cuenta que paga
+COL|pagos_qr|id_establecimiento|id_establecimiento|BIGINT|1||0|Id de establecimiento
+COL|pagos_qr|cuenta_destino|cuenta_destino|CHAR(8)|1||0|Cuenta que recibe el pago
+COL|pagos_qr|importe|importe|DECIMAL(12,2)|1||0|Importe pagado
+COL|pagos_qr|moneda|moneda|CHAR(3)|1||0|Moneda (ISO)
+COL|pagos_qr|estado|estado|VARCHAR(12)|1|COMPLETADO|0|Estado del pago|df_pago_estado
+COL|pagos_qr|clave_idempotencia|clave_idempotencia|VARCHAR(64)|1||0|Clave de idempotencia
+COL|pagos_qr|mov_debito|mov_debito|INT|1||0|Número del movimiento de débito (011)
+COL|pagos_qr|mov_credito|mov_credito|INT|1||0|Número del movimiento de crédito (012)
+COL|pagos_qr|fecha_pago|fecha_pago|DATETIME|1|GETDATE(|0|Fecha del pago|df_pago_fecha
+PK|pagos_qr|pk_pagos_qr|id_pago
+UQ|pagos_qr|uq_pago_referencia|referencia
+UQ|pagos_qr|uq_pago_solicitud|id_solicitud
+UQ|pagos_qr|uq_pago_idempotencia|clave_idempotencia
+CHK|pagos_qr|importe|chk_pago_importe|importe > 0
+LOV|pagos_qr|estado|chk_pago_estado|COMPLETADO
+TABLA|agencias|agencias|Agencia: Agencia del banco con sus coordenadas para el mapa y la ruta (OSRM).|0|2
+COL|agencias|id_agencia|id_agencia|BIGINT|1||1|Id de agencia
+COL|agencias|codigo|codigo|VARCHAR(15)|1||0|Código de agencia
+COL|agencias|nombre|nombre|VARCHAR(100)|1||0|Nombre de agencia
+COL|agencias|direccion|direccion|VARCHAR(200)|1||0|Dirección de agencia
+COL|agencias|ciudad|ciudad|VARCHAR(80)|1||0|Ciudad
+COL|agencias|provincia|provincia|VARCHAR(80)|1||0|Provincia
+COL|agencias|telefono|telefono|VARCHAR(20)|0||0|Teléfono de agencia
+COL|agencias|correo|correo|VARCHAR(120)|0||0|Correo de agencia
+COL|agencias|latitud|latitud|DECIMAL(10,7)|1||0|Latitud
+COL|agencias|longitud|longitud|DECIMAL(10,7)|1||0|Longitud
+COL|agencias|horario|horario|VARCHAR(150)|0||0|Horario de atención
+COL|agencias|servicios|servicios|VARCHAR(500)|0||0|Servicios que ofrece
+COL|agencias|estado|estado|VARCHAR(10)|1|ACTIVA|0|Estado de agencia|df_agencia_estado
+COL|agencias|fecha_registro|fecha_registro|DATETIME|1|GETDATE(|0|Fecha de registro|df_agencia_registro
+PK|agencias|pk_agencias|id_agencia
+UQ|agencias|uq_agencia_codigo|codigo
+LOV|agencias|estado|chk_agencia_estado|ACTIVA;INACTIVA
+REF|fk_usuario_empleado|usuario|empleado|chr_emplcodigo|chr_emplcodigo|Tiene|0..1
+REF|fk_asignado_sucursal|asignado|sucursal|chr_sucucodigo|chr_sucucodigo|Recibe|0..*
+REF|fk_asignado_empleado|asignado|empleado|chr_emplcodigo|chr_emplcodigo|Es asignado|0..*
+REF|fk_logsession_empleado|logsession|empleado|chr_emplcodigo|chr_emplcodigo|Inicia|0..*
+REF|fk_cuenta_moneda|cuenta|moneda|chr_monecodigo|chr_monecodigo|Denomina|0..*
+REF|fk_cuenta_sucursal|cuenta|sucursal|chr_sucucodigo|chr_sucucodigo|Administra|0..*
+REF|fk_cuenta_empleado|cuenta|empleado|chr_emplcreacuenta|chr_emplcodigo|Crea|0..*
+REF|fk_cuenta_cliente|cuenta|cliente|chr_cliecodigo|chr_cliecodigo|Posee|0..*
+REF|fk_movimiento_cuenta|movimiento|cuenta|chr_cuencodigo|chr_cuencodigo|Registra|0..*
+REF|fk_movimiento_empleado|movimiento|empleado|chr_emplcodigo|chr_emplcodigo|Realiza|0..*
+REF|fk_movimiento_tipo|movimiento|tipomovimiento|chr_tipocodigo|chr_tipocodigo|Clasifica|0..*
+REF|fk_movimiento_referencia|movimiento|cuenta|chr_cuenreferencia|chr_cuencodigo|Es referencia de|0..*
+REF|fk_usuario_cliente_cliente|usuario_cliente|cliente|codigo_cliente|chr_cliecodigo|Accede con|0..1
+REF|fk_establecimiento_dueno|establecimientos|cliente|codigo_cliente_dueno|chr_cliecodigo|Es dueño de|0..*
+REF|fk_establecimiento_cuenta|establecimientos|cuenta|cuenta_receptora|chr_cuencodigo|Recibe los cobros de|0..1
+REF|fk_solicitud_establecimiento|solicitudes_qr|establecimientos|id_establecimiento|id_establecimiento|Genera|0..*
+REF|fk_pago_solicitud|pagos_qr|solicitudes_qr|id_solicitud|id_solicitud|Se paga con|0..1
+REF|fk_pago_cliente|pagos_qr|cliente|codigo_cliente|chr_cliecodigo|Realiza|0..*
+REF|fk_pago_cuenta_origen|pagos_qr|cuenta|cuenta_origen|chr_cuencodigo|Paga|0..*
+REF|fk_pago_cuenta_destino|pagos_qr|cuenta|cuenta_destino|chr_cuencodigo|Recibe|0..*
+REF|fk_pago_establecimiento|pagos_qr|establecimientos|id_establecimiento|id_establecimiento|Cobra|0..*

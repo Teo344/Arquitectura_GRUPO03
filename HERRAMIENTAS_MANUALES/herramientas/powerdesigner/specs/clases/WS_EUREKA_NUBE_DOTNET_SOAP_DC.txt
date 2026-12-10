@@ -9,6 +9,7 @@ PAQ|nucleo.modelo|EurekaNube.Nucleo.Modelo|5|0|3
 CLASE|nucleo.datos|ConfiguracionNucleo|static|C
 ATR|ConfiguracionNucleo|+|CadenaConexion|string|1|
 ATR|ConfiguracionNucleo|+|UrlBaseQr|string|1|
+ATR|ConfiguracionNucleo|+|UrlsQrAceptadas|IReadOnlyList<string>|1|
 ATR|ConfiguracionNucleo|+|MinutosSesion|int|1|
 OP|ConfiguracionNucleo|+|Cargar|void|string carpeta||1
 CLASE|nucleo.datos|Contexto|static|C
@@ -288,6 +289,9 @@ ATR|CodigoError|+|Mensaje|string|0|
 OP|CodigoError|-|CodigoError||string codigo;string mensaje|Constructor|0
 OP|CodigoError|+|ToString|string|||0
 CLASE|nucleo.modelo|Rol|Enum|C
+ATR|Rol|+|ADMINISTRADOR|Rol|1|
+ATR|Rol|+|CAJERO|Rol|1|
+ATR|Rol|+|CLIENTE|Rol|1|
 CLASE|nucleo.modelo|TipoMovimiento|static|C
 ATR|TipoMovimiento|+|Deposito|string|1|
 ATR|TipoMovimiento|+|Retiro|string|1|
@@ -307,7 +311,9 @@ ATR|Estados|+|Completado|string|1|
 CLASE|nucleo.modelo|Monedas|static|C
 OP|Monedas|+|Iso|string|string codigoMoneda||1
 CLASE|nucleo.modelo|Reloj|static|C
+ATR|Reloj|-|Ecuador|TimeZoneInfo|1|
 ATR|Reloj|+|Ahora|DateTime|1|
+OP|Reloj|+|DesdeUtc|DateTime|DateTime utc||1
 CLASE|nucleo.modelo|CuentaDto|DataContract|C
 ATR|CuentaDto|+|Codigo|string|0|
 ATR|CuentaDto|+|Titular|string|0|
@@ -847,6 +853,7 @@ DEP|Respuestas|RespuestaDto|use
 DEP|GestorToken|TokenEmitido|create
 DEP|GestorToken|ExcepcionServicio|throw
 DEP|GestorToken|RegistroSesion|use
+DEP|GestorToken|Reloj|use
 DEP|RegistroSesion|Transacciones|use
 DEP|ServicioAutorizacion|ExcepcionServicio|throw
 DEP|ServicioPagoQR|ExcepcionServicio|throw

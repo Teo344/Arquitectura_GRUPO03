@@ -120,9 +120,17 @@
 			<Model Expanded="Yes" ID="{44CB663C-1324-4EC8-BFD2-96B72D830CE3}" Loaded="No" Name="DS_35_Gestionar_Servicio_Externo_No_Disponible" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_35_Gestionar_Servicio_Externo_No_Disponible.oom"/>
 			<Model Expanded="Yes" ID="{4C82CA03-B966-42FA-BE83-488AA5BC7122}" Loaded="No" Name="DS_36_Gestionar_Falla_De_La_Base_De_Datos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_36_Gestionar_Falla_De_La_Base_De_Datos.oom"/>
 		</Folder>
-		<Folder Name="04. CLASES"/>
-		<Folder Name="05. ARQUITECTURA"/>
-		<Folder Name="06. MER"/>
+		<Folder Expanded="Yes" Name="04. CLASES">
+			<Model Expanded="Yes" ID="{D1E804E4-5A3B-4504-838C-5045AC713DAD}" Loaded="No" Name="WS_EUREKA_NUBE_DOTNET_REST_DC" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/04_CLASES/WS_EUREKA_NUBE_DOTNET_REST_DC.oom"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="05. ARQUITECTURA">
+			<Model Expanded="Yes" ID="{A3793FB7-DDE0-4BE6-90AA-DB817A0E6876}" Loaded="No" Name="Arquitectura_EurekaBank_v2_REST_DotNet_Nube" Type="{5215C79E-A9A1-4738-A627-36DA432EFE29}" URL="01. UML/03 DIAGRAMAS/05_ARQUITECTURA/Arquitectura_EurekaBank_v2_REST_DotNet_Nube.eam"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="06. MER">
+			<Model Expanded="Yes" ID="{73DF1E81-52D1-46D6-B7D8-F3E3E5F3C0F2}" Loaded="No" Name="MER Conceptual EurekaBank v2 RESTful .NET" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_EurekaBank_RESTFUL_DOTNET_Nube.cdm"/>
+			<Model Expanded="Yes" ID="{B5F05974-0A14-42F0-9113-F0178A112EDF}" Loaded="No" Name="MER Lógico EurekaBank v2 RESTful .NET" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_EurekaBank_RESTFUL_DOTNET_Nube.ldm"/>
+			<Model Expanded="Yes" ID="{1FC993B1-65F1-4F7E-8E38-DA8165B8F2A2}" Loaded="No" Name="MER Físico EurekaBank v2 RESTful .NET" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_EurekaBank_RESTFUL_DOTNET_Nube.pdm"/>
+		</Folder>
 	</Local>
 	<BrowserModule Name="Repository"/>
 </Workspace>

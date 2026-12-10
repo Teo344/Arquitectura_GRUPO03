@@ -1,6 +1,6 @@
 import sys,os,re
 """Extrae las clases de un servidor C# (.NET, espacio de nombres ec.edu.monster) y genera la especificación de un diagrama
-de clases para dc_detalle.vbs, con el mismo formato que extraer_clases_java.py (más REAL para las realizaciones).
+de clases para dc_detalle.vbs, con el mismo formato que extraer_clases_java.py (más REAL para las realizaciones y GEN para las herencias).
 Las propiedades se muestran como atributos. Se omiten el espacio de nombres de pruebas, los tipos anidados privados y
 Properties/AssemblyInfo.
 Si la carpeta no tiene ec/edu/monster (TG.2.x: proyectos EurekaNube.Nucleo y WS_EUREKA_NUBE_DOTNET_*), recorre todos los
@@ -16,6 +16,15 @@ OMITIR={'pruebas'}
 # TG.2.x: clave del paquete = 'nucleo.' o 'ws.' + resto del namespace en minúsculas
 DISPOSICION_NUBE={'ws.seguridad':(0,0,1),'nucleo.seguridad':(0,1,1),'ws.controladores':(1,0,2),'nucleo.servicios':(2,0,2),
                   'nucleo.datos':(3,0,1),'nucleo.integracion':(3,1,1),'nucleo.datos.entidades':(4,0,2),'nucleo.modelo':(5,0,3)}
+# TG.2.4: en 3 subcolumnas, con los cuerpos JSON a la derecha de los controladores que los reciben, para que la herencia
+# de ControladorEureka y los <<use>> no pasen por detrás de clases ajenas
+ORDEN_REST=['ControladorEureka','AutenticacionControlador','SolicitudLogin',
+            'CuentaControlador','TransaccionControlador','SolicitudTransaccion',
+            'ConversionControlador','ComercioControlador','SolicitudTransferencia',
+            'AgenciaControlador','CobroControlador','SolicitudEstado',
+            'ClienteControlador','PagoControlador','SolicitudCobro',
+            'ManejadorErrores','Parametros','SolicitudConsultaCobro',
+            'ErrorRest','PaginaInicio','SolicitudPago','CuerpoAttribute']
 VIS={'public':'+','private':'-','protected':'#','internal':'*'}
 MODS=('public','private','protected','internal','static','sealed','abstract','partial','readonly','const',
       'virtual','override','new','extern','unsafe','volatile','async')
@@ -126,6 +135,9 @@ def tipo(paq,encabezado,cuerpo,externo=None):
         if clase.startswith('record'):
             for t,pn in params: c['attrs'].append(('+',pn,t,0,'')); c['campos'].append((pn,t))
         else: c['ops'].append(('+',nombre,'',params,'Constructor',False))
+    if clase=='enum' and NUBE:
+        for v in dividir(cuerpo): c['attrs'].append(('+',sin_atributos(v)[1].split('=')[0].strip(),nombre,1,''))
+        return
     miembros_de(c,cuerpo)
 
 def miembros_de(c,cuerpo):
@@ -212,19 +224,25 @@ else:
                         if enc2: TITULO[clave(nombre_ns)]=nombre_ns; tipo(clave(nombre_ns),enc2,cu2)
                 elif ns and enc and TIPO.match(separar_mods(sin_atributos(enc)[1])[1].strip()):
                     TITULO[clave(ns)]=ns; tipo(clave(ns),enc,cu)
-    DISPOSICION=DISPOSICION_NUBE
+    DISPOSICION=dict(DISPOSICION_NUBE)
+    if 'ControladorEureka' in porNombre:
+        DISPOSICION['ws.controladores']=(1,0,3)
+        clases.sort(key=lambda c: ORDEN_REST.index(c['nombre']) if c['nombre'] in ORDEN_REST else -1)
 
 nombres={c['nombre'] for c in clases}
 interfaces={c['nombre'] for c in clases if c['interfaz']}
 def est_base(c): return c['est']
 def tipos_en(t): return [x for x in re.findall(r'\w+',t) if x in nombres]
-asoc=[]; dep=[]; real=[]; hay=set()
+asoc=[]; dep=[]; real=[]; gen=[]; hay=set()
 for c in clases:
     for b in c['bases']:
         b=re.match(r'\w+',b).group(0)
         if b in interfaces:
             real.append((c['nombre'],b)); hay.add((c['nombre'],b))
             if c['est']=='' : c['est']='WebService'
+        elif NUBE and b in nombres and b!=c['nombre']:       # herencia entre clases del proyecto (TG.2.4: ControladorEureka)
+            gen.append((c['nombre'],b)); hay.add((c['nombre'],b))
+            if c['est']=='' : c['est']=next(x['est'] for x in clases if x['nombre']==b)
     for n,t in c['campos']:
         for d in tipos_en(t):
             if d==c['nombre'] or (c['nombre'],d) in hay: continue
@@ -233,6 +251,8 @@ for c in clases:
             asoc.append((c['nombre'],d,n,mult)); hay.add((c['nombre'],d))
     if 'Protegido' in c['atrs_clase'] and 'ProtegidoAttribute' in nombres:
         dep.append((c['nombre'],'ProtegidoAttribute','Protegido')); hay.add((c['nombre'],'ProtegidoAttribute'))
+    if re.search(r'\[Cuerpo\]',c['cuerpo']) and 'CuerpoAttribute' in nombres:
+        dep.append((c['nombre'],'CuerpoAttribute','Cuerpo')); hay.add((c['nombre'],'CuerpoAttribute'))
     propio=c['cuerpo']
     for d in sorted(set(re.findall(r'typeof\((\w+)\)',propio))):   # ASP.NET Core: TypeFilterAttribute(typeof(X))
         if d in nombres and d!=c['nombre'] and (c['nombre'],d) not in hay and est_base(c)=='Attribute':
@@ -247,6 +267,13 @@ for c in clases:
         if d in nombres and d!=c['nombre'] and (c['nombre'],d) not in hay:
             dep.append((c['nombre'],d,'use')); hay.add((c['nombre'],d))
 
+# TG.2.4: los cuerpos de las peticiones (Solicitud*, ClienteDto...) son parámetros de los controladores que heredan
+for hijo,_ in gen:
+    for op in next(x['ops'] for x in clases if x['nombre']==hijo):
+        for t,_ in op[3]:
+            for d in tipos_en(t):
+                if (hijo,d) not in hay: dep.append((hijo,d,'use')); hay.add((hijo,d))
+
 paqs=sorted({c['paq'] for c in clases},key=lambda p:DISPOSICION.get(p,(9,0,1))[:2])
 out=[]
 for p in paqs:
@@ -259,6 +286,7 @@ for c in clases:
         out.append(f"OP|{c['nombre']}|{vis}|{n}|{ret}|{';'.join(t+' '+pn for t,pn in params)}|{e}|{1 if st else 0}")
 for a in asoc: out.append('ASOC|'+'|'.join(a))
 for r in real: out.append('REAL|'+'|'.join(r))
+for g in gen: out.append('GEN|'+'|'.join(g))
 for d in dep: out.append('DEP|'+'|'.join(d))
 open(salida,'w',encoding='utf8').write('\n'.join(out)+'\n')
-print(len(clases),'clases',len(asoc),'asociaciones',len(real),'realizaciones',len(dep),'dependencias')
+print(len(clases),'clases',len(asoc),'asociaciones',len(real),'realizaciones',len(gen),'herencias',len(dep),'dependencias')
