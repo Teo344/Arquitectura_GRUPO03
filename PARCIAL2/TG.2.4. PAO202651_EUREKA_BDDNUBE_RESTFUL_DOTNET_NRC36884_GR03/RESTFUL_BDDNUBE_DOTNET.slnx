@@ -13,6 +13,12 @@
     </Project>
     <Project Path="04. CLIESC/EurekaNube.Shared/EurekaNube.Shared.csproj" />
   </Folder>
-  <Folder Name="/04. CLIMOV/" />
-  <Folder Name="/04. CLIWEB/" />
+  <Folder Name="/04. CLIMOV/">
+    <Project Path="04. CLIMOV/EurekaNube.Mobile/EurekaNube.Mobile.csproj">
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/04. CLIWEB/">
+    <Project Path="04. CLIWEB/EurekaNube.Web/EurekaNube.Web.csproj" />
+  </Folder>
 </Solution>

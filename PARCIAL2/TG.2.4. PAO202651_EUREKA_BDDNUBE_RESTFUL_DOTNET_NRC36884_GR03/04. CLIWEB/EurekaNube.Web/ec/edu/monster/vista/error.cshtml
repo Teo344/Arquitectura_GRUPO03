@@ -1,0 +1,11 @@
+@* Error inesperado del cliente web: mensaje sin detalles técnicos y el enlace para volver. *@
+@{
+    ViewData["Titulo"] = "Algo salió mal";
+    ViewData["Subtitulo"] = "EurekaBank";
+}
+<main class="contenido">
+    <partial name="_EstadoVacio" model="@(new EstadoVacioVista("ERROR", "No se pudo completar la operación", "Ocurrió un error inesperado. Vuelve al menú e inténtalo nuevamente."))" />
+    <div class="centrado espacio-l">
+        <a class="boton boton-primario boton-auto" href="~/Menu">@Iconos.Svg("VOLVER", 18)<span class="boton-texto-contenido">Volver al menú</span></a>
+    </div>
+</main>

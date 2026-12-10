@@ -1,0 +1,122 @@
+@model MenuPantalla
+@* Menú principal: saludo, vigencia de la sesión y las opciones según el rol (administrador, cajero o cliente). *@
+@{
+    SesionModelo s = Model.Sesion!;
+    ViewData["Titulo"] = "Hola, " + (s.NombreEmpleado ?? "usuario");
+    ViewData["Subtitulo"] = s.EsCliente ? $"Cliente {Formato.ValorO(s.CodigoCliente)} · Banca en línea"
+        : $"{s.RolVisible} · Sucursal {Formato.ValorO(s.CodigoSucursal)} · {Formato.ValorO(s.Sucursal)}";
+    ViewData["Pestana"] = "Menú principal";
+}
+@section Accion {
+    <form method="post" action="~/Login/Salir">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="boton boton-peligro" data-cargando>
+            @Iconos.Svg("SALIR", 18)<span class="boton-texto-contenido">Cerrar sesión</span>
+        </button>
+    </form>
+}
+<main class="contenido">
+    <p class="sobretitulo">@(s.EsCliente ? "Mi banca en línea" : s.EsCajero ? "Panel de ventanilla" : "Panel de administración")</p>
+    <h2 class="titular-pequeno">¿Qué deseas hacer hoy?</h2>
+    <div class="espacio-m">
+        <partial name="_Chip" model="@(new ChipVista($"Sesión activa hasta las {Formato.HoraLocal(s.ExpiraEn)} · se renueva con cada operación", "cian", "INFO"))" />
+    </div>
+    <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+
+    @if (s.EsCajero)
+    {
+        <section class="seccion">
+            <p class="sobretitulo">Consultas</p>
+            <h3 class="titulo espacio-xxs">Información de cuentas</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Consultas?modo=cuenta"), "Consultar cuenta", "Titular, moneda, saldo y estado de una cuenta.", "CUENTA"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Consultas?modo=movimientos"), "Movimientos", "Historial de ingresos y salidas de una cuenta.", "MOVIMIENTOS"))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Transacciones</p>
+            <h3 class="titulo espacio-xxs">Registrar una operación</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Transacciones?tipo=deposito"), "Depósito", "Suma un importe al saldo de una cuenta.", "DEPOSITO"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Transacciones?tipo=retiro"), "Retiro", "Descuenta un importe con saldo suficiente.", "RETIRO"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Transacciones?tipo=transferencia"), "Transferencia", "Mueve fondos entre cuentas de la misma moneda.", "TRANSFERENCIA", true))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Servicios</p>
+            <h3 class="titulo espacio-xxs">Monedas y agencias</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Conversion"), "Convertir moneda", "Equivalencia de un importe con la tasa del día.", "CONVERSION"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Agencias"), "Agencias y ruta", "Mapa, cómo llegar y la agencia más conveniente.", "AGENCIA"))" />
+            </div>
+        </section>
+    }
+    else if (s.EsAdministrador)
+    {
+        <section class="seccion">
+            <p class="sobretitulo">Clientes</p>
+            <h3 class="titulo espacio-xxs">Clientes del banco</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Clientes?nuevo=1"), "Registrar cliente", "Datos del cliente y su usuario de banca en línea.", "AGREGAR", true))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Clientes"), "Consultar clientes", "Busca por cédula o nombre y mira sus cuentas.", "CLIENTES"))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Comercios y pagos con QR</p>
+            <h3 class="titulo espacio-xxs">Administrar comercios</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Comercios"), "Comercios y cobros QR", "Registra, activa o desactiva comercios y genera cobros.", "COMERCIO", true))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Cobros"), "Cobros de los comercios", "Cobros generados y pagos recibidos por todos.", "COBROS"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/PagosQR/Comprobante"), "Ver un comprobante", "Busca un pago con QR por su referencia.", "MOVIMIENTOS"))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Consultas y servicios</p>
+            <h3 class="titulo espacio-xxs">Cuentas, monedas y agencias</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Consultas?modo=cuenta"), "Consultar cuenta", "Titular, moneda, saldo y estado de una cuenta.", "CUENTA"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Consultas?modo=movimientos"), "Movimientos", "Historial de ingresos y salidas de una cuenta.", "MOVIMIENTOS"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Conversion"), "Convertir moneda", "Equivalencia de un importe con la tasa del día.", "CONVERSION"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Agencias"), "Agencias y ruta", "Mapa, cómo llegar y la agencia más conveniente.", "AGENCIA"))" />
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="seccion">
+            <p class="sobretitulo">Mis cuentas</p>
+            <h3 class="titulo espacio-xxs">Saldos y movimientos</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/MisCuentas"), "Mis cuentas y saldos", "Todas tus cuentas y el total por moneda.", "CUENTA"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Consultas?modo=movimientos"), "Movimientos", "Historial de ingresos y salidas de una cuenta tuya.", "MOVIMIENTOS"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Transacciones?tipo=transferencia"), "Transferir", "Envía dinero desde una de tus cuentas.", "TRANSFERENCIA", true))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Pagos con QR</p>
+            <h3 class="titulo espacio-xxs">Paga en comercios</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/PagosQR"), "Pagar con QR", "Escanea el código del comercio, revisa el importe y paga.", "QR", true))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/PagosQR/Historial"), "Historial de pagos", "Tus pagos con QR, del más reciente al más antiguo.", "HISTORIAL"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/PagosQR/Comprobante"), "Ver un comprobante", "Busca un pago por su referencia.", "MOVIMIENTOS"))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Mis comercios</p>
+            <h3 class="titulo espacio-xxs">Cobra con QR</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Comercios"), "Generar cobro QR", "Si tienes un comercio, crea un cobro con importe y vigencia.", "COMERCIO", true))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Cobros"), "Cobros recibidos", "Cobros generados y pagos recibidos en tus comercios.", "COBROS"))" />
+            </div>
+        </section>
+        <section class="seccion">
+            <p class="sobretitulo">Servicios</p>
+            <h3 class="titulo espacio-xxs">Monedas y agencias</h3>
+            <div class="cuadricula">
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Conversion?modo=importe"), "Convertir moneda", "Equivalencia de un importe con la tasa del día.", "CONVERSION"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Conversion?modo=saldos"), "Mis saldos en otra moneda", "Cuánto suman tus cuentas en USD, EUR, PEN...", "CONVERSION"))" />
+                <partial name="_TarjetaAccion" model="@(new TarjetaAccionVista(Url.Content("~/Agencias"), "Agencias y ruta", "Mapa, cómo llegar y la agencia más conveniente.", "AGENCIA"))" />
+            </div>
+        </section>
+    }
+</main>

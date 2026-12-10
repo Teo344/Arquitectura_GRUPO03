@@ -1,0 +1,78 @@
+@model CobrosPantalla
+@* Cobros recibidos (RF-23): cantidad y total de pagos completados, los cobros generados y el detalle de pagos.
+   El administrador ve todos los comercios; el cliente, solo los suyos. *@
+@{
+    bool admin = Model.Sesion!.EsAdministrador;
+    ViewData["Titulo"] = admin ? "Cobros de los comercios" : "Cobros recibidos";
+    ViewData["Subtitulo"] = admin ? "Pagos con QR de todos los comercios" : "Pagos con QR en tus comercios";
+    ViewData["Volver"] = "~/Menu";
+    CobrosModelo? r = Model.Cobros;
+}
+<main class="contenido">
+    <partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" />
+    @if (Model.Establecimientos.Count > 1)
+    {
+        <nav class="selector" aria-label="Comercio">
+            <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Cobros"), "Todos", "COBROS", Model.Comercio == null))" />
+            @foreach (EstablecimientoModelo est in Model.Establecimientos)
+            {
+                <partial name="_Segmento" model="@(new SegmentoVista(Url.Content("~/Cobros?comercio=" + est.Id), est.Nombre ?? "Comercio", "COMERCIO", est.Id == Model.Comercio))" />
+            }
+        </nav>
+    }
+    @if (r != null)
+    {
+        <div class="resumen-totales espacio-m">
+            <div class="tarjeta"><p class="cuerpo secundario">Pagos completados</p><p class="cifra">@r.Cantidad</p></div>
+            <div class="tarjeta"><p class="cuerpo secundario">Total cobrado</p><p class="cifra">@Formato.Importe(r.Total)</p></div>
+            <div class="tarjeta"><p class="cuerpo secundario">Cobros generados</p><p class="cifra">@r.Cobros.Count</p></div>
+        </div>
+        @if (r.Cobros.Count == 0 && r.Pagos.Count == 0)
+        {
+            <div class="espacio-l"><partial name="_EstadoVacio" model="@(new EstadoVacioVista("COBROS", "Sin cobros",
+                admin ? "Los comercios todavía no han generado cobros con QR." : "Tus comercios todavía no tienen cobros, o no tienes comercios registrados."))" /></div>
+        }
+        else
+        {
+            <div class="dos-columnas columnas-45 seccion">
+                <section class="tarjeta">
+                    <div class="encabezado">
+                        <div class="crece">
+                            <p class="sobretitulo">Cobros</p>
+                            <h3 class="titulo">Cobros generados</h3>
+                        </div>
+                        <partial name="_Chip" model="@(new ChipVista(r.Cobros.Count + " cobros"))" />
+                    </div>
+                    <ul class="lista-qr">
+                        @foreach (CobroModelo c in r.Cobros)
+                        {
+                            <li><partial name="_ItemCobro" model="c" /></li>
+                        }
+                    </ul>
+                </section>
+                <section class="tarjeta">
+                    <div class="encabezado">
+                        <div class="crece">
+                            <p class="sobretitulo">Detalle</p>
+                            <h3 class="titulo">Pagos recibidos</h3>
+                        </div>
+                        <partial name="_Chip" model="@(new ChipVista(r.Pagos.Count + " pagos"))" />
+                    </div>
+                    @if (r.Pagos.Count == 0)
+                    {
+                        <p class="cuerpo secundario espacio-m">Sin pagos para mostrar.</p>
+                    }
+                    else
+                    {
+                        <ul class="movimientos">
+                            @foreach (PagoModelo p in r.Pagos)
+                            {
+                                <partial name="_ItemPago" model="@(new ItemPagoVista(p, admin ? Url.Content("~/PagosQR/Comprobante?referencia=" + Uri.EscapeDataString(p.Referencia ?? "")) : null, true))" />
+                            }
+                        </ul>
+                    }
+                </section>
+            </div>
+        }
+    }
+</main>

@@ -1,0 +1,22 @@
+@model CampoVista
+@* CampoTexto: etiqueta visible encima, campo de 48 de alto y ayuda debajo. Las claves se pueden mostrar u ocultar. *@
+<div class="campo">
+    <label for="@Model.Nombre">@Model.Etiqueta</label>
+    <div class="campo-caja">
+        <input id="@Model.Nombre" name="@Model.Nombre" type="@(Model.Clave ? "password" : "text")" value="@Model.Valor"
+               placeholder="@Model.Marcador" inputmode="@Model.ModoEntrada" maxlength="@Model.Maximo"
+               aria-describedby="@(Model.Ayuda == null ? null : Model.Nombre + "-ayuda")"
+               autocomplete="@(Model.Autocompletar ?? "off")" autofocus="@(Model.Enfocar ? "autofocus" : null)">
+        @if (Model.Clave)
+        {
+            <button type="button" class="boton-icono boton-ver" data-ver-clave="@Model.Nombre"
+                    title="Mostrar contraseña" aria-label="Mostrar contraseña">
+                <span class="ver">@Iconos.Svg("VER")</span><span class="ocultar">@Iconos.Svg("OCULTAR")</span>
+            </button>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Model.Ayuda))
+    {
+        <p class="campo-ayuda" id="@(Model.Nombre)-ayuda">@Model.Ayuda</p>
+    }
+</div>

@@ -1,0 +1,26 @@
+@model ConfirmacionVista
+@* Confirmación: resumen antes de registrar una operación, con Cancelar y Registrar.
+   Se muestra abierto; eureka.js lo convierte en modal con el velo azul oscuro y Esc cancela. *@
+<dialog class="dialogo" open data-modal data-cancelar="@Model.Cancelar" aria-labelledby="dialogo-titulo">
+    <form method="post" action="@Model.Accion">
+        @Html.AntiForgeryToken()
+        @foreach (KeyValuePair<string, string?> campo in Model.Campos)
+        {
+            <input type="hidden" name="@campo.Key" value="@campo.Value">
+        }
+        <h2 class="titulo" id="dialogo-titulo">@Model.Titulo</h2>
+        <p class="cuerpo secundario">@(Model.Nota ?? "Revisa los datos antes de registrar la operación.")</p>
+        <dl class="ficha">
+            @foreach (string[] fila in Model.Filas)
+            {
+                <partial name="_FilaDato" model="@(new FilaDatoVista(fila[0], fila[1]))" />
+            }
+        </dl>
+        <div class="dialogo-acciones">
+            <a class="boton boton-texto" href="@Model.Cancelar">Cancelar</a>
+            <button type="submit" class="boton boton-primario" data-cargando autofocus>
+                @Iconos.Svg("EXITO", 18)<span class="boton-texto-contenido">@Model.TextoConfirmar</span>
+            </button>
+        </div>
+    </form>
+</dialog>

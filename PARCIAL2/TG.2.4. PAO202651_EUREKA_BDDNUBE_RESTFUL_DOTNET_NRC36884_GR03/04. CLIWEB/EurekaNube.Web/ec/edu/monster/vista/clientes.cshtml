@@ -1,0 +1,144 @@
+@model ClientesPantalla
+@* Clientes (RF-14 y RF-15, solo administrador): a la izquierda la búsqueda y la lista; a la derecha el detalle del
+   cliente elegido con sus cuentas, o el formulario para registrar uno nuevo con su usuario de banca en línea. *@
+@{
+    ViewData["Titulo"] = "Clientes";
+    ViewData["Subtitulo"] = "Registro y consulta de clientes del banco";
+    ViewData["Volver"] = "~/Menu";
+    ClienteModelo n = Model.Nuevo;
+}
+@section Accion {
+    <a class="boton boton-primario boton-auto" href="~/Clientes?nuevo=1">@Iconos.Svg("AGREGAR", 18)Registrar cliente</a>
+}
+<main class="contenido dos-columnas columnas-42">
+    <div class="pila">
+        <form class="tarjeta pila" method="get" action="~/Clientes">
+            <p class="sobretitulo">Buscar</p>
+            <h2 class="titulo espacio-xxs">Consultar clientes</h2>
+            <div class="espacio-m">
+                <partial name="_Campo" model="@(new CampoVista("filtro", "Cédula, nombre o apellido", Model.Filtro, "Ej. 1712345678 o Pérez",
+                    "Vacío muestra todos los clientes", Enfocar: !Model.Registrando))" />
+            </div>
+            <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                @Iconos.Svg("BUSCAR", 18)<span class="boton-texto-contenido">Buscar clientes</span>
+            </button>
+            <div class="espacio-m"><partial name="_Alerta" model="@(new AlertaVista(Model.Mensaje, Model.MensajeError))" /></div>
+        </form>
+
+        @if (Model.Clientes != null)
+        {
+            <section class="tarjeta espacio-m">
+                <div class="encabezado">
+                    <div class="crece">
+                        <p class="sobretitulo">Resultado</p>
+                        <h3 class="titulo">Clientes</h3>
+                    </div>
+                    <partial name="_Chip" model="@(new ChipVista(Model.Clientes.Count + " clientes"))" />
+                </div>
+                @if (Model.Clientes.Count == 0)
+                {
+                    <p class="cuerpo secundario espacio-m">Ningún cliente coincide con la búsqueda.</p>
+                }
+                <ul class="lista-qr">
+                    @foreach (ClienteModelo c in Model.Clientes)
+                    {
+                        <li>
+                            <span class="icono-caja icono-caja-36 @(c.Codigo == Model.Detalle?.Codigo ? "icono-caja-cian" : "icono-caja-azul")">@Iconos.Svg("CLIENTES", 18)</span>
+                            <span class="crece">
+                                <span class="cuerpo-grande-seminegrita">@c.NombreCompleto</span>
+                                <span class="leyenda secundario bloque">Código @c.Codigo · Cédula @Formato.ValorO(c.Cedula)</span>
+                            </span>
+                            <a class="boton boton-secundario boton-pequeno" href="@Url.Content($"~/Clientes?filtro={Uri.EscapeDataString(Model.Filtro ?? "")}&codigo={c.Codigo}")">
+                                @Iconos.Svg("VER", 16)Ver cliente
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+
+    <div class="resultado pegajoso">
+        @if (Model.Registrando)
+        {
+            <form class="tarjeta pila" method="post" action="~/Clientes/Registrar" novalidate>
+                @Html.AntiForgeryToken()
+                <p class="sobretitulo">Nuevo cliente</p>
+                <h2 class="titulo espacio-xxs">Registrar cliente</h2>
+                <p class="cuerpo secundario">El cliente podrá ingresar a la banca en línea con el usuario y la contraseña que escribas.</p>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("cedula", "Cédula", n.Cedula, "1712345678", "10 dígitos", ModoEntrada: "numeric", Enfocar: true, Maximo: 10))" /></div>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("nombres", "Nombres", n.Nombres, "Juan Carlos"))" /></div>
+                <div class="fila-campos espacio-m">
+                    <partial name="_Campo" model="@(new CampoVista("apellidoPaterno", "Apellido paterno", n.ApellidoPaterno, "Pérez"))" />
+                    <partial name="_Campo" model="@(new CampoVista("apellidoMaterno", "Apellido materno", n.ApellidoMaterno, "López"))" />
+                </div>
+                <div class="fila-campos espacio-m">
+                    <partial name="_Campo" model="@(new CampoVista("ciudad", "Ciudad", n.Ciudad, "Quito"))" />
+                    <partial name="_Campo" model="@(new CampoVista("telefono", "Teléfono", n.Telefono, "0991234567", ModoEntrada: "tel"))" />
+                </div>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("direccion", "Dirección", n.Direccion, "Av. Amazonas N24-03"))" /></div>
+                <div class="espacio-m"><partial name="_Campo" model="@(new CampoVista("correo", "Correo", n.Correo, "cliente@correo.com", ModoEntrada: "email"))" /></div>
+                <p class="etiqueta-grupo espacio-m">Banca en línea</p>
+                <div class="fila-campos espacio-xs">
+                    <partial name="_Campo" model="@(new CampoVista("usuario", "Usuario", n.Usuario, "juanperez"))" />
+                    <partial name="_Campo" model="@(new CampoVista("clave", "Contraseña", Ayuda: "Mínimo 8 caracteres", Clave: true, Autocompletar: "new-password"))" />
+                </div>
+                <button type="submit" class="boton boton-primario espacio-l" data-cargando>
+                    @Iconos.Svg("AGREGAR", 18)<span class="boton-texto-contenido">Registrar cliente</span>
+                </button>
+                <a class="boton boton-texto espacio-xs" href="~/Clientes">Cancelar</a>
+            </form>
+        }
+        else if (Model.Detalle != null)
+        {
+            ClienteModelo d = Model.Detalle;
+            <section class="tarjeta">
+                <div class="encabezado">
+                    <span class="icono-caja icono-caja-44 icono-caja-azul">@Iconos.Svg("CLIENTES", 22)</span>
+                    <div class="crece">
+                        <p class="sobretitulo">Cliente @d.Codigo</p>
+                        <h2 class="titulo">@d.NombreCompleto</h2>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(d.Estado))
+                    {
+                        <partial name="_ChipEstado" model="d.Estado" />
+                    }
+                </div>
+                <hr class="divisor">
+                <dl class="ficha">
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Cédula", d.Cedula))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Ciudad", d.Ciudad))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Dirección", d.Direccion))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Teléfono", d.Telefono))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Correo", d.Correo))" />
+                    <partial name="_FilaDato" model="@(new FilaDatoVista("Usuario de banca en línea", d.Usuario))" />
+                </dl>
+                <p class="sobretitulo espacio-l">Cuentas (@d.Cuentas.Count)</p>
+                @if (d.Cuentas.Count == 0)
+                {
+                    <p class="cuerpo secundario espacio-xs">El cliente todavía no tiene cuentas.</p>
+                }
+                <ul class="lista-qr">
+                    @foreach (CuentaModelo c in d.Cuentas)
+                    {
+                        <li>
+                            <span class="icono-caja icono-caja-36 icono-caja-azul">@Iconos.Svg("CUENTA", 18)</span>
+                            <span class="crece">
+                                <span class="cuerpo-grande-seminegrita">@c.Codigo · @Formato.Importe(c.Saldo, c.Moneda)</span>
+                                <span class="leyenda secundario bloque">Sucursal @Formato.ValorO(c.Sucursal)</span>
+                            </span>
+                            <partial name="_ChipEstado" model="c.Estado" />
+                            <a class="boton boton-secundario boton-pequeno" href="@Url.Content("~/Consultas?modo=movimientos&cuenta=" + c.Codigo)">
+                                @Iconos.Svg("MOVIMIENTOS", 16)Movimientos
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+        else
+        {
+            <partial name="_EstadoVacio" model="@(new EstadoVacioVista("CLIENTES", "Ningún cliente elegido", "Pulsa Ver cliente en la lista para ver sus datos y cuentas, o registra un cliente nuevo."))" />
+        }
+    </div>
+</main>

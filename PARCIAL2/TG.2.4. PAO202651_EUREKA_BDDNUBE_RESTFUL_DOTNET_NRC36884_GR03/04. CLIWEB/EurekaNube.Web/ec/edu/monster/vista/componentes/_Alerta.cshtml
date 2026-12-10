@@ -1,0 +1,10 @@
+@model AlertaVista
+@* Alerta: icono y texto, el estado nunca se comunica solo con color. No se muestra si no hay mensaje. *@
+@if (!string.IsNullOrEmpty(Model.Texto))
+{
+    <div class="alerta @(Model.Error ? "alerta-error" : "alerta-info")" role="@(Model.Error ? "alert" : "status")">
+        @Iconos.Svg(Model.Error ? "ERROR" : "INFO")
+        <span class="visualmente-oculto">@(Model.Error ? "Error:" : "Información:")</span>
+        <p>@Model.Texto</p>
+    </div>
+}
