@@ -203,6 +203,9 @@ Se generan las imágenes de las páginas con `pdftoppm -r 50` (incluido en MiKTe
 | `plantilla/plantilla_gr03.docx` | Portada, índices y estilos del manual GR03, sin el cuerpo |
 | `actualizar_indices.ps1` | Actualiza los índices con Word, exporta a PDF y limpia `updateFields` |
 | `requirements.txt` | Dependencia `lxml` |
+| `build_desde_manual.py` + `docxlib_tg2.py` | Manuales TG.2.x: usan un manual ya entregado (p. ej. el de TG.2.1) como plantilla, con su portada, índices, estilos y las capturas que se reutilizan (`Doc.reusar_`) |
+| `contenidos/manual_tg23_rest_java.py` | Contenido del manual TG.2.3 (REST Java con BDD en la nube, ≈233 págs.) |
+| `presentacion_tg23_rest_java.py` | Presentación TG.2.3 a partir de la de TG.2.1: textos y fragmentos REST, capturas SOAP cambiadas por "ESPACIO PARA IMAGEN" |
 
 Para regenerar un manual ya hecho, por ejemplo después de cambiar el código del proyecto:
 ```
