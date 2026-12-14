@@ -177,4 +177,16 @@ alrededor de la cancha).
   rechazado (CRE-002), QR pagado, QR vencido (ANULADA), mapa del estadio, reporte y conversión; `main()` de la
   factura OK. Datos de prueba revertidos; en bancodb quedan (sin DELETE) el crédito 2 CANCELADO, 2 cobros QR y 2
   movimientos PAGO_QR/COBRO_QR, que no afectan las reglas. Recargar banco/02 los quita.
-- Siguiente: fase 5 (CLIWEB).
+- Fase 5 (CLIWEB) hecha y desplegada (`/WS_TICKETPREMIUM_JAVA_REST_CLIWEB`): servlets + JSP, modelo con records y Gson,
+  CSRF, mapa del estadio por zonas, carrito con ocupante, cotización (crédito con evaluación del banco y conversión),
+  factura con QR y amortización, CRUD genérico y reporte. `PruebaClienteRest` (reserva, cotización, liberación) OK;
+  recorrido con curl y en el navegador sin facturar (no deja datos). El modelo y `ClienteRESTTicketPremium` se copian
+  tal cual a consola y escritorio.
+- Fases 6 y 7 hechas: CLICON (menú de consola, mapa del estadio en texto, QR en ASCII), CLIESC (Swing con pestañas,
+  mapa del estadio con botones por asiento, CRUD genérico, reporte y mapa de estadios con JXMapViewer2) y CLIMOV
+  (Java en servicio/controlador con HttpURLConnection, Kotlin Compose en la vista, permiso de red local en Android 17).
+  Consola y escritorio copian modelo y `ClienteRESTTicketPremium` del web; el móvil usa los mismos records con Gson.
+  Pruebas mínimas: consola guiada (login, mapa, conversión), captura del mapa Swing, APK en el emulador (login,
+  partidos y mapa). Compilar el móvil con el JBR de Android Studio.
+- Fase 8: README general en la raíz (sin README por carpeta, por indicación) y MER solo como imágenes en
+  `02. MER` (generadas desde el DDL, sin PowerDesigner). Falta el commit.
