@@ -87,7 +87,7 @@ Los scripts vienen en **T-SQL (SQL Server)**. Todo lo de esta sección es obliga
 |---|---|---|
 | GET | `/partidos` | `FechaHora >= fecha de referencia`, ordenados por fecha |
 | GET | `/partidos/{cod}/localidades` | solo las que tienen disponibilidad > 0, con precio |
-| POST | `/localidades/{cod}/decrementos` | `{cantidad}`; resta con bloqueo (`UPDLOCK`); 409 si no alcanza |
+| POST | `/localidades/{cod}/decrementos` | `{asientos, cantidad?}`: marca los asientos VENDIDO y resta su número, con `FOR UPDATE`; 409 si ya se vendieron |
 | GET | `/partidos/{cod}/asientos` | estado de cada asiento (para el mapa) |
 
 La **disponibilidad** se calcula como asientos `LIBRE` de la localidad, así no se guarda dos veces.
@@ -107,22 +107,26 @@ Comprobación: el ejemplo del caso (450, 6 cuotas, cuota 78.65 y saldo final 0.0
 .
 
 ### WS_TICKETPREMIUM_JAVA_REST
-- **Sesión**: login de ADMIN y CLIENTE (BCrypt, como el script), token y rol.
-- **CRUD MVC** (solo ADMIN): `/paises`, `/estadios`, `/localidades`, `/partidos`, `/clientes`.
-- **Catálogo** (lo consulta a FIFA): `/partidos/disponibles`, `/partidos/{cod}/localidades`, `/partidos/{cod}/asientos`.
-- **Reserva**: `POST /reservas` marca asientos como `RESERVADO` con `TimestampReserva`; vencen a los 10 minutos.
-- **Factura**: `POST /facturas` con varios partidos y varias localidades por partido.
-  - Subtotal; **EFECTIVO**: 12 % de descuento; **CREDITO**: consulta al Core, que crea la amortización;
-    **QR**: crea un pago QR en el Core y la factura queda pendiente hasta que se confirma.
+- **Sesión**: `POST /sesiones` (cédula o correo + clave BCrypt) → token Bearer y rol; `DELETE /sesiones/actual`.
+- **CRUD MVC**: `/paises`, `/estadios`, `/localidades`, `/partidos` (consultar es público; crear, modificar y eliminar
+  solo ADMIN) y `/clientes` (todo ADMIN). Un DAO y un recurso genéricos; 409 si el código existe o el registro está en uso.
+- **Catálogo** (lo consulta a FIFA): `/partidos/disponibles` (con el estadio), `/partidos/{cod}/localidades`.
+- **Reserva (carrito)**: `GET/POST /reservas`, `DELETE /reservas/{asiento}`; vencen a los 10 minutos.
+- **Factura**: `POST /facturas/cotizacion` (pantalla de pago) y `POST /facturas` con asientos de varios partidos y
+  localidades, cada uno con su ocupante. Precio de la Federación.
+  - **EFECTIVO**: 12 % de descuento. **CREDITO**: el Core aprueba (sujeto + monto máximo) y guarda la amortización.
+    **QR**: el Core crea el cobro, la factura queda PENDIENTE y se paga con `POST /facturas/{num}/pago-qr {cuenta}`;
+    si el QR o la reserva vencen, queda ANULADA.
   - **IVA 15 %** sobre (subtotal - descuento). Al emitir: decremento en FIFA, asientos `VENDIDO`, detalle por asiento.
-- `GET /facturas`, `/facturas/{num}` (mis compras para CLIENTE, todas para ADMIN).
-- **Reporte**: `GET /reportes/ventas-partido/{cod}` → localidad, vendidos y total recaudado.
+- `GET /facturas`, `/facturas/{num}` (mis compras para CLIENTE, todas para ADMIN), `/facturas/{num}/amortizacion`.
+- `GET /banca/evaluacion-credito` y `/banca/cuentas`: lo que el cliente ve de su banco sin llamarlo directamente.
+- **Reporte** (ADMIN): `GET /reportes/ventas-partido/{cod}` → localidad, vendidos y total recaudado.
 - **Mashups**:
-  - `GET /partidos/{cod}/mapa-estadio`: cada asiento con su estado LIBRE, RESERVADO o VENDIDO y, si está vendido,
-    la factura, el cliente y el ocupante (punto obligatorio del caso).
-  - `GET /estadios/mapa`: estadios con coordenadas; los clientes los dibujan sobre OpenStreetMap.
-  - `GET /conversiones?monto=&a=MXN|CAD|EUR`: tasa de Frankfurter con caché de 30 min, código tomado de TG.2.3.
-  - `GET /facturas/{num}/qr` y `/pagos-qr/{cod}/imagen`: PNG generado con ZXing (QR de pago y QR de boleto).
+  - `GET /partidos/{cod}/mapa-estadio`: cada asiento LIBRE, RESERVADO o VENDIDO; al ADMIN además la factura, el
+    cliente y el ocupante (punto obligatorio del caso); al cliente, cuáles son suyos.
+  - `GET /estadios`: estadios con coordenadas; los clientes los dibujan sobre OpenStreetMap.
+  - `GET /conversiones?monto=&a=MXN|CAD|EUR`: tasa de Frankfurter con caché de 30 min, como en el Taller 2.3.
+  - `GET /facturas/{num}/qr`: PNG con ZXing (QR de pago si está pendiente, QR del boleto si se emitió).
 
 Para el **ocupante** del asiento ("quién está sentado"), `DetallesFactura` recibe `NombreOcupante`, que se pide
 por asiento en el carrito (por defecto, el comprador).
@@ -165,4 +169,12 @@ alrededor de la cancha).
   usuarios y bases de otro proyecto con nombres parecidos: no tocarlos).
 - Fase 2 (WS_BANCO_JAVA_REST) hecha y desplegada en Payara: reglas, monto máximo, crédito con bloqueo, simulación y
   pago QR con idempotencia probados con curl contra RDS; prueba `main()` de amortización OK.
-- Siguiente: fase 3 (WS_FIFA_JAVA_REST).
+- Fase 3 (WS_FIFA_JAVA_REST) hecha y desplegada: 4 servicios con X-Api-Key, fecha de referencia 2026-06-01
+  (`microprofile-config.properties`), decremento por asientos (la disponibilidad siempre = asientos LIBRE), venta
+  simultánea del mismo asiento: una 200 y otra 409. Ventas de prueba revertidas; prueba `main()` de validación OK.
+- Fase 4 (WS_TICKETPREMIUM_JAVA_REST) hecha y desplegada: probados con curl el CRUD (permisos, duplicado, en uso,
+  referencia inexistente), compra en efectivo (2 partidos, 3 localidades), crédito aprobado con amortización, crédito
+  rechazado (CRE-002), QR pagado, QR vencido (ANULADA), mapa del estadio, reporte y conversión; `main()` de la
+  factura OK. Datos de prueba revertidos; en bancodb quedan (sin DELETE) el crédito 2 CANCELADO, 2 cobros QR y 2
+  movimientos PAGO_QR/COBRO_QR, que no afectan las reglas. Recargar banco/02 los quita.
+- Siguiente: fase 5 (CLIWEB).
