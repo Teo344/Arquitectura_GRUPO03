@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Core bancario - TicketPremium FIFA 2026</title></head>
+<body style="font-family: sans-serif">
+<h1>Core bancario (REST)</h1>
+<p>Solo lo consume TicketPremium, con la cabecera <code>X-Api-Key</code>. Base: <code>/api/v1</code></p>
+<ul>
+    <li>GET <code>/clientes/sujeto-credito?cedula=</code></li>
+    <li>GET <code>/clientes/{cedula}/monto-maximo</code></li>
+    <li>GET <code>/clientes/{cedula}/cuentas</code></li>
+    <li>POST <code>/creditos</code> · GET <code>/creditos/{codigo}</code> · GET <code>/creditos/simulacion?monto=&amp;cuotas=</code></li>
+    <li>POST <code>/cobros-qr</code> · GET <code>/cobros-qr/{token}</code> · POST <code>/cobros-qr/{token}/pagos</code></li>
+</ul>
+</body>
+</html>

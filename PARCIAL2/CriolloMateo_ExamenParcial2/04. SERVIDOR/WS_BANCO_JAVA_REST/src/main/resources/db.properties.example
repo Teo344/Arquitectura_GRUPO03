@@ -1,0 +1,10 @@
+# Configuracion del Core bancario. Copiar como db.properties (no se sube al repositorio).
+
+# BD en AWS RDS (grupo03-mysql) por el tunel SSM (ya cifrado): .\aws-bdd.ps1 tunel mysql
+# Usuario creado con 03. BDD/banco/00_usuario.sql
+db.url=jdbc:mysql://127.0.0.1:3307/bancodb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil
+db.usuario=tp_banco_app
+db.clave=cambiar_banco
+
+# Clave que TicketPremium envia en la cabecera X-Api-Key (igual a banco.claveApi de TicketPremium)
+api.clave=cambiar_clave_api
