@@ -1,10 +1,9 @@
 package ec.edu.monster.vista;
 
-import ec.edu.monster.controlador.Tarea;
 import ec.edu.monster.modelo.Estadio;
-import ec.edu.monster.servicio.ClienteRESTTicketPremium;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.geom.Point2D;
 import java.io.File;
@@ -29,8 +28,9 @@ import org.jxmapviewer.viewer.GeoPosition;
 public class MapaEstadiosVista extends JPanel {
 
     private List<Estadio> estadios = List.of();
+    private final JXMapViewer mapa;
 
-    public MapaEstadiosVista(ClienteRESTTicketPremium rest) {
+    public MapaEstadiosVista() {
         super(new BorderLayout());
         JXMapViewer mapa = new JXMapViewer();
         DefaultTileFactory teselas = new DefaultTileFactory(
@@ -61,15 +61,22 @@ public class MapaEstadiosVista extends JPanel {
                 g.fillOval(x - 7, y - 7, 14, 14);
                 g.setColor(Tema.FONDO);
                 g.drawOval(x - 7, y - 7, 14, 14);
-                g.setColor(new Color(0x0a1630));
-                g.drawString(e.nombre(), x + 10, y + 5);
+                var fm = g.getFontMetrics();
+                g.setColor(new Color(10, 22, 48, 200));
+                g.fillRoundRect(x + 9, y - 9, fm.stringWidth(e.nombre()) + 8, 18, 8, 8);
+                g.setColor(Tema.TEXTO);
+                g.drawString(e.nombre(), x + 13, y + 4);
             }
         });
         mapa.getAccessibleContext().setAccessibleName("Mapa de estadios sedes del Mundial 2026");
-        add(Tema.seccion("Mapa de estadios", mapa));
-        Tarea.ejecutar(this, rest::estadios, lista -> {
-            estadios = lista;
-            mapa.repaint();
-        });
+        add(mapa);
+        setPreferredSize(new Dimension(100, 420));
+        this.mapa = mapa;
+    }
+
+    /** InicioVista entrega los estadios (los usa también para las cifras). */
+    public void mostrar(List<Estadio> lista) {
+        estadios = lista;
+        mapa.repaint();
     }
 }

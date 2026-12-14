@@ -145,7 +145,7 @@ public class ControladorConsola {
             vendidos(mapa);
         }
         vista.linea("");
-        vista.linea("Escriba los asientos como zona-filaNúmero separados por espacio (ej.: 3-A5 3-A6).");
+        vista.linea("Escriba los asientos como zona-fila-número separados por espacio (ej.: 3-A5 3-A6).");
         String texto = vista.leer("Asientos a reservar (Enter = volver)");
         if (texto.isEmpty()) {
             return;

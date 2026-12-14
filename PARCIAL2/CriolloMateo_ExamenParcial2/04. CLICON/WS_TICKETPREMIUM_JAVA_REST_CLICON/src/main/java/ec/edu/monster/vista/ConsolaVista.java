@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Scanner;
 import javax.imageio.ImageIO;
 
@@ -16,8 +17,8 @@ import javax.imageio.ImageIO;
  */
 public class ConsolaVista {
 
-    private final Scanner entrada = new Scanner(System.in, StandardCharsets.UTF_8);
-    private final PrintStream salida = new PrintStream(System.out, true, StandardCharsets.UTF_8);
+    private final Scanner entrada = new Scanner(System.in);
+    private final java.io.PrintStream salida = System.out;
 
     public void titulo(String texto) {
         salida.println();
@@ -25,7 +26,7 @@ public class ConsolaVista {
     }
 
     public void linea(String formato, Object... valores) {
-        salida.println(valores.length == 0 ? formato : String.format(formato, valores));
+        salida.println(valores.length == 0 ? formato : String.format(Locale.forLanguageTag("es-EC"), formato, valores));
     }
 
     public void exito(String texto) {

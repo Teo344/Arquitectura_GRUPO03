@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>Federación de Fútbol - TicketPremium FIFA 2026</title></head>
+<body style="font-family: sans-serif">
+<h1>Federación de Fútbol (REST)</h1>
+<p>Solo lo consume TicketPremium, con la cabecera <code>X-Api-Key</code>. Base: <code>/api/v1</code></p>
+<ul>
+    <li>GET <code>/partidos</code> (fecha &gt;= hoy o la fecha de referencia)</li>
+    <li>GET <code>/partidos/{codigo}/localidades</code> (disponibilidad &gt; 0)</li>
+    <li>GET <code>/partidos/{codigo}/asientos</code></li>
+    <li>POST <code>/localidades/{codigo}/decrementos</code> <code>{"asientos": [...]}</code></li>
+</ul>
+</body>
+</html>

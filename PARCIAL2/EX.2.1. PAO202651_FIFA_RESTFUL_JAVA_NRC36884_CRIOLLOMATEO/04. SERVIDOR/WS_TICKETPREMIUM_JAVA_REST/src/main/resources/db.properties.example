@@ -1,0 +1,15 @@
+# Configuracion de TicketPremium. Copiar como db.properties (no se sube al repositorio).
+
+# BD en AWS RDS (grupo03-mysql) por el tunel SSM (ya cifrado): .\aws-bdd.ps1 tunel mysql
+# Usuario creado con 03. BDD/ticketpremium/00_usuario.sql
+db.url=jdbc:mysql://127.0.0.1:3307/ticketpremiumdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil
+db.usuario=tp_ticket_app
+db.clave=cambiar_ticket
+
+# Federacion de Futbol (WS_FIFA_JAVA_REST): igual a api.clave de su db.properties
+fifa.url=http://localhost:8080/WS_FIFA_JAVA_REST/api/v1
+fifa.claveApi=cambiar_clave_fifa
+
+# Core bancario (WS_BANCO_JAVA_REST): igual a api.clave de su db.properties
+banco.url=http://localhost:8080/WS_BANCO_JAVA_REST/api/v1
+banco.claveApi=cambiar_clave_banco

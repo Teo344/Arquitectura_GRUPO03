@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><title>TicketPremium FIFA 2026 - Servicio REST</title></head>
+<body style="font-family: sans-serif">
+<h1>TicketPremium (REST)</h1>
+<p>Único servidor con el que hablan los clientes. Base: <code>/api/v1</code>. Token: <code>Authorization: Bearer</code>.</p>
+<ul>
+    <li>POST <code>/sesiones</code> · DELETE <code>/sesiones/actual</code></li>
+    <li>CRUD <code>/paises</code>, <code>/estadios</code>, <code>/localidades</code>, <code>/partidos</code> (consulta pública; cambios ADMIN) y <code>/clientes</code> (ADMIN)</li>
+    <li>GET <code>/partidos/disponibles</code> · <code>/partidos/{codigo}/localidades</code> (Federación) · <code>/partidos/{codigo}/mapa-estadio</code></li>
+    <li>GET/POST <code>/reservas</code> · DELETE <code>/reservas/{asiento}</code></li>
+    <li>POST <code>/facturas/cotizacion</code> · POST <code>/facturas</code> · GET <code>/facturas</code> · GET <code>/facturas/{numero}</code></li>
+    <li>POST <code>/facturas/{numero}/pago-qr</code> · GET <code>/facturas/{numero}/amortizacion</code> · GET <code>/facturas/{numero}/qr</code> (PNG)</li>
+    <li>GET <code>/banca/evaluacion-credito</code> · <code>/banca/cuentas</code></li>
+    <li>GET <code>/reportes/ventas-partido/{codigo}</code> (ADMIN)</li>
+    <li>GET <code>/conversiones?monto=&amp;a=MXN</code></li>
+</ul>
+</body>
+</html>

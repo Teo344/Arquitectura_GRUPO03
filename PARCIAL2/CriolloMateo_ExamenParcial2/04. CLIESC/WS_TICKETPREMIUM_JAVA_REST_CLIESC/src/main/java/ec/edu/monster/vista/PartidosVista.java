@@ -4,58 +4,46 @@ import ec.edu.monster.controlador.Tarea;
 import ec.edu.monster.modelo.PartidoDisponible;
 import ec.edu.monster.servicio.ClienteRESTTicketPremium;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.util.List;
 import java.util.Locale;
+import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
 
 /**
- * Partidos disponibles (Federación) con búsqueda; "Elegir asientos" abre el
- * mapa del estadio.
+ * Partidos disponibles (Federación) en tarjetas, con buscador; "Elegir
+ * asientos" abre la página del estadio. Igual que partidos.jsp.
  *
  * @author Mateo Criollo
  */
 public class PartidosVista extends JPanel {
 
-    private final ClienteRESTTicketPremium rest;
-    private final DefaultTableModel modelo = Tema.modelo("Código", "Fecha", "Local", "Visitante", "Estadio", "Ciudad");
+    private final Navegacion nav;
+    private final JPanel rejilla = Tema.panel(new GridLayout(0, 4, 18, 18));
     private List<PartidoDisponible> partidos = List.of();
 
-    public PartidosVista(ClienteRESTTicketPremium rest, Runnable alReservar) {
+    public PartidosVista(ClienteRESTTicketPremium rest, Navegacion nav) {
         super(new BorderLayout());
-        this.rest = rest;
-        JTable tabla = new JTable(modelo);
-        JTextField buscar = new JTextField(24);
-        var botonBuscar = Tema.boton("Buscar", false);
-        var asientos = Tema.boton("Elegir asientos", true);
+        this.nav = nav;
+        setOpaque(false);
+        JTextField buscar = new JTextField(22);
+        buscar.putClientProperty("JTextField.placeholderText", "Equipo, estadio o ciudad");
+        buscar.setToolTipText("Equipo, estadio o ciudad");
+        buscar.getAccessibleContext().setAccessibleName("Buscar por equipo, estadio o ciudad");
+        var botonBuscar = Tema.boton("Buscar", Tema.Estilo.CONTORNO);
 
-        JPanel arriba = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JLabel etiqueta = new JLabel("Equipo, estadio o ciudad:");
-        etiqueta.setLabelFor(buscar);
-        arriba.add(etiqueta);
-        arriba.add(buscar);
-        arriba.add(botonBuscar);
-        arriba.add(asientos);
-        JPanel centro = new JPanel(new BorderLayout(0, 8));
-        centro.add(arriba, BorderLayout.NORTH);
-        centro.add(Tema.tabla(tabla), BorderLayout.CENTER);
-        add(Tema.seccion("Partidos disponibles", centro));
+        JPanel encabezado = Tema.panel(new BorderLayout());
+        encabezado.add(Tema.titulo("Partidos", "disponibles"), BorderLayout.WEST);
+        encabezado.add(Tema.fila(FlowLayout.RIGHT, 8, buscar, botonBuscar), BorderLayout.EAST);
+
+        add(Tema.pagina(Tema.columna(encabezado, rejilla)));
 
         botonBuscar.addActionListener(e -> filtrar(buscar.getText()));
         buscar.addActionListener(e -> filtrar(buscar.getText()));
-        asientos.addActionListener(e -> {
-            int fila = tabla.getSelectedRow();
-            if (fila < 0) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Elija un partido de la tabla.");
-                return;
-            }
-            String codigo = (String) modelo.getValueAt(tabla.convertRowIndexToModel(fila), 0);
-            new MapaEstadioDialogo(this, rest, codigo, alReservar).abrir();
-        });
         Tarea.ejecutar(this, rest::partidosDisponibles, lista -> {
             partidos = lista;
             filtrar("");
@@ -64,10 +52,42 @@ public class PartidosVista extends JPanel {
 
     private void filtrar(String texto) {
         String f = texto.trim().toLowerCase(Locale.ROOT);
-        modelo.setRowCount(0);
+        rejilla.removeAll();
         partidos.stream()
                 .filter(p -> (p.titulo() + " " + p.estadio() + " " + p.ciudad()).toLowerCase(Locale.ROOT).contains(f))
-                .forEach(p -> modelo.addRow(new Object[]{p.codigo(), Formato.fecha(p.fechaHora()), p.equipoLocal(),
-            p.equipoVisitante(), p.estadio(), p.ciudad()}));
+                .forEach(p -> rejilla.add(tarjeta(p)));
+        if (rejilla.getComponentCount() == 0) {
+            rejilla.add(Tema.tenue(Tema.texto("No hay partidos que coincidan.")));
+        }
+        rejilla.revalidate();
+        rejilla.repaint();
+    }
+
+    /** article.tarjeta.partido */
+    private JPanel tarjeta(PartidoDisponible p) {
+        JPanel t = Tema.tarjeta(null);
+        t.setLayout(new BoxLayout(t, BoxLayout.Y_AXIS));
+        JLabel titulo = new JLabel("<html><div style='width:210px'>" + Tema.escapar(p.equipoLocal())
+                + " <span style='color:#c9a74d'>vs</span> " + Tema.escapar(p.equipoVisitante()) + "</div></html>");
+        titulo.setFont(Tema.H3);
+        JLabel lugar = new JLabel("<html><div style='width:210px'>" + Tema.escapar(p.estadio() + " · " + p.ciudad())
+                + "</div></html>");
+        var elegir = Tema.boton("Elegir asientos", Tema.Estilo.ORO);
+        elegir.getAccessibleContext().setAccessibleName("Elegir asientos de " + p.titulo());
+        elegir.addActionListener(e -> nav.asientos(p.codigo()));
+        agregar(t, Tema.etiqueta(p.codigo()), 8);
+        agregar(t, titulo, 8);
+        agregar(t, Tema.tenue(lugar), 10);
+        agregar(t, Tema.mono(Formato.fecha(p.fechaHora())), 14);
+        agregar(t, elegir, 0);
+        return t;
+    }
+
+    private static void agregar(JPanel t, Component c, int despues) {
+        ((javax.swing.JComponent) c).setAlignmentX(LEFT_ALIGNMENT);
+        t.add(c);
+        if (despues > 0) {
+            t.add(javax.swing.Box.createVerticalStrut(despues));
+        }
     }
 }

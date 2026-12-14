@@ -44,4 +44,4 @@ Cambios respecto a los scripts del enunciado (ver encabezado de cada 01_crea_bd.
   - fifadb: Disponibilidad por localidad
   - ticketpremiumdb: coordenadas de estadios, reserva, estado de factura, crédito, QR, ocupante
   - bancodb: cuentas y movimientos de prueba, columnas de la amortización, tablas de pago QR
-  - Partidos de junio-julio 2026: el servidor FIFA usa una fecha de referencia configurable
+  - Partidos de junio-julio 2030: fechas proyectadas para la demo; no representan el calendario oficial, aún pendiente de FIFA. El servidor FIFA usa fecha de referencia 2030-06-13.

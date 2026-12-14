@@ -7,9 +7,9 @@ SELECT COUNT(*) AS asientos FROM Asientos;                        -- 23920
 SELECT lp.Codigo, lp.Disponibilidad, COUNT(a.CodigoAsiento) AS libres
 FROM LocalidadesPartido lp LEFT JOIN Asientos a ON a.LocalidadPartidoCodigo = lp.Codigo AND a.Estado = 'LIBRE'
 GROUP BY lp.Codigo, lp.Disponibilidad HAVING lp.Disponibilidad <> libres;
--- Servicio 3: partidos disponibles (fecha >= referencia; en la demo 2026-06-01)
+-- Servicio 3: partidos disponibles (fecha >= referencia; proyección de demo 2030-06-13)
 SELECT Codigo, EquipoLocal, EquipoVisitante, FechaHora FROM PartidosFutbol
-WHERE FechaHora >= '2026-06-01' ORDER BY FechaHora LIMIT 5;
+WHERE FechaHora >= '2030-06-13' ORDER BY FechaHora LIMIT 5;
 -- Servicio 4: localidades con disponibilidad de un partido
 SELECT Codigo, Descripcion, Disponibilidad, PrecioBase FROM LocalidadesPartido
 WHERE PartidoCodigo = 'PAR-045' AND Disponibilidad > 0;
