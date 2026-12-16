@@ -206,6 +206,8 @@ Se generan las imágenes de las páginas con `pdftoppm -r 50` (incluido en MiKTe
 | `build_desde_manual.py` + `docxlib_tg2.py` | Manuales TG.2.x: usan un manual ya entregado (p. ej. el de TG.2.1) como plantilla, con su portada, índices, estilos y las capturas que se reutilizan (`Doc.reusar_`) |
 | `contenidos/manual_tg23_rest_java.py` | Contenido del manual TG.2.3 (REST Java con BDD en la nube, ≈233 págs.) |
 | `presentacion_tg23_rest_java.py` | Presentación TG.2.3 a partir de la de TG.2.1: textos y fragmentos REST, capturas SOAP cambiadas por "ESPACIO PARA IMAGEN" |
+| `manual_tg22_soap_net.py` | Manual TG.2.2 (SOAP .NET con BDD en la nube, ≈342 págs.) a partir del de TG.2.4 y las capturas SOAP del de TG.1.2; el código se lee de TG.2.2 |
+| `presentacion_tg22_soap_net.py` | Presentación TG.2.2 a partir de la de TG.2.4: textos, fragmentos y capturas SOAP |
 
 Para regenerar un manual ya hecho, por ejemplo después de cambiar el código del proyecto:
 ```
