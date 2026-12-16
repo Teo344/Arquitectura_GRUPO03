@@ -2,8 +2,8 @@
 
     <!--
       Cliente móvil de EurekaBank v2 REST .NET con la BD en la nube (TG.2.4, Grupo 03): aplicación MAUI
-      Blazor Hybrid para Android, con el mismo molde de los móviles de TG.1.x. Solo aloja la vista y lo propio
-      de Android (escanear el QR con la cámara con ZXing.Net.Maui); modelo, controlador, servicio REST y
+      Blazor Hybrid para Android, con el mismo molde de los móviles de TG.1.x. Solo aloja la vista y los
+      permisos de Android (cámara y ubicación para BlazorWebView); modelo, controlador, servicio REST y
       pantallas están en EurekaNube.Shared (04. CLIESC), igual que en el escritorio.
       Nunca se conecta a la base de datos: todo pasa por WS_EUREKA_NUBE_DOTNET_REST.
     -->
@@ -41,8 +41,6 @@
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
-        <!-- Lectura del QR con la cámara (sección 3 del README del grupo: "Cámara (ZXing.Net.Maui)") -->
-        <PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />
     </ItemGroup>
 
     <ItemGroup>

@@ -2,13 +2,13 @@ using System.Text.Json;
 using ec.edu.monster.servicio;
 using ec.edu.monster.vista;
 using Microsoft.Extensions.Logging;
-using ZXing.Net.Maui.Controls;
 
 namespace ec.edu.monster;
 
 /// <summary>
 /// Registra los servicios de EurekaNube.Shared y la vista Blazor de la aplicación móvil, igual que el
-/// escritorio: IServicioEureka es ServicioEurekaRest (HttpClient) y el lector de QR es la cámara.
+/// escritorio: IServicioEureka es ServicioEurekaRest (HttpClient) y el lector de QR funciona en la vista
+/// con html5-qrcode (cámara en vivo o foto).
 /// </summary>
 public static class MauiProgram
 {
@@ -18,12 +18,9 @@ public static class MauiProgram
     {
         MauiAppBuilder builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
-        // Vista de cámara de ZXing.Net.Maui para la página del escáner
-        builder.UseBarcodeReader();
 
         builder.Services.AddSingleton(LeerOpciones());
         builder.Services.AddSingleton<IServicioEureka, ServicioEurekaRest>();
-        builder.Services.AddSingleton<ILectorQR, LectorQRCamara>();
         builder.Services.AddSingleton<EstadoSesion>();
 
         builder.Services.AddMauiBlazorWebView();

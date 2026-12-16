@@ -1,14 +1,14 @@
 @page "/pagar-qr"
-@implements IDisposable
+@implements IAsyncDisposable
 @implements IVistaOperacion
 @inject IServicioEureka Servicio
 @inject EstadoSesion Estado
 @inject NavigationManager Navegacion
-@inject IServiceProvider Proveedor
+@inject IJSRuntime JS
 
 @*
-    Pagar un cobro QR (solo Cliente): leer el QR (imagen en escritorio, cámara en el móvil, o pegar el
-    contenido), ver el cobro (RF-18), elegir una cuenta propia, confirmar y pagar (RF-19). El importe no se
+    Pagar un cobro QR (solo Cliente): leer el QR con la cámara (html5-qrcode), desde una foto o pegando el
+    contenido, ver el cobro (RF-18), elegir una cuenta propia, confirmar y pagar (RF-19). El importe no se
     escribe ni se envía: lo cobra el servidor del cobro guardado, una sola vez y en una transacción ACID.
 *@
 @if (controlador != null)
@@ -21,22 +21,29 @@
                 <div class="eb-lista">
                     <Tarjeta>
                         <div class="eb-sobretitulo">Paso 1</div>
-                        <div class="eb-h4 eb-espacio-xxs">Leer el código QR</div>
-                        @if (lector != null)
+                        <div class="eb-h4 eb-espacio-xxs">¿Qué cobro vas a pagar?</div>
+                        <p class="eb-cuerpo eb-texto-secundario eb-espacio-xxs">Escanea el código QR con tu cámara, elige una foto o pega el enlace/token.</p>
+                        <div class="eb-acciones eb-espacio-m">
+                            <Boton Texto="@(camaraAbierta ? "Cerrar cámara" : "Abrir cámara")"
+                                   Estilo="@(camaraAbierta ? Boton.EstiloBoton.Peligro : Boton.EstiloBoton.Primario)"
+                                   IconoBoton="NombreIcono.Camara" Habilitado="!cargando" AlPulsar="AlternarCamaraAsync" />
+                            <label class="eb-boton eb-boton--secundario" for="archivo-qr-blazor" style="cursor:pointer;">
+                                <Icono Nombre="NombreIcono.QR" Tamano="18" /><span>Leer foto del QR</span>
+                            </label>
+                            <input id="archivo-qr-blazor" type="file" accept="image/*" capture="environment" class="eb-oculto" @onchange="LeerFotoAsync" />
+                        </div>
+                        <div id="lector-qr-blazor" class="eb-lector eb-espacio-m"></div>
+                        @if (!string.IsNullOrWhiteSpace(estadoLector))
                         {
-                            <div class="eb-espacio-m">
-                                <Boton Texto="@lector.TextoAccion" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Imagen"
-                                       Cargando="cargando" AlPulsar="LeerQR" />
-                            </div>
-                            <p class="eb-campo__ayuda eb-espacio-xs">O pega el contenido del QR:</p>
+                            <p class="eb-campo__ayuda eb-espacio-xs">@estadoLector</p>
                         }
                         <div class="eb-espacio-m">
-                            <CampoTexto Etiqueta="Contenido del QR o token" @bind-Valor="contenido"
+                            <CampoTexto Etiqueta="O pega el contenido / token del QR" @bind-Valor="contenido"
                                         Marcador="https://.../PagosQR/Resolver/... o COBRO-PRUEBA-PENDIENTE"
                                         AlConfirmar="Consultar" Habilitado="!cargando" />
                         </div>
                         <div class="eb-espacio-l">
-                            <Boton Texto="Consultar cobro" IconoBoton="NombreIcono.Buscar" Cargando="cargando" AlPulsar="Consultar" />
+                            <Boton Texto="Consultar cobro" Estilo="Boton.EstiloBoton.Secundario" IconoBoton="NombreIcono.Buscar" Cargando="cargando" AlPulsar="Consultar" />
                         </div>
                         @if (mensaje != null)
                         {
@@ -109,7 +116,7 @@
 
 @code {
     private PagoQRControlador? controlador;
-    private ILectorQR? lector;
+    private DotNetObjectReference<PagarQRVista>? referenciaLector;
     private IReadOnlyList<CuentaDto> cuentasPropias = [];
     private string? contenido;
     private CobroDto? cobro;
@@ -117,6 +124,8 @@
     private bool confirmar;
     private string? cuentaConfirmada;
     private PagoDto? comprobante;
+    private bool camaraAbierta;
+    private string? estadoLector;
     private string? mensaje;
     private bool mensajeEsError;
     private bool cargando;
@@ -130,13 +139,17 @@
             Navegacion.NavigateTo("", replace: true);
             return;
         }
-        lector = Proveedor.GetService(typeof(ILectorQR)) as ILectorQR;
         controlador = new PagoQRControlador(this, Servicio, sesion);
     }
 
     protected override Task OnInitializedAsync() => controlador?.CargarCuentasAsync() ?? Task.CompletedTask;
 
-    public void Dispose() => controlador?.Detener();
+    public async ValueTask DisposeAsync()
+    {
+        controlador?.Detener();
+        try { await JS.InvokeVoidAsync("eurekaLectorQr.liberar"); } catch { }
+        referenciaLector?.Dispose();
+    }
 
     // ---- Métodos que usa el controlador ----
 
@@ -152,6 +165,7 @@
 
     public void MostrarMensaje(string texto, bool esError)
     {
+        estadoLector = null;
         mensaje = texto;
         mensajeEsError = esError;
         StateHasChanged();
@@ -171,6 +185,7 @@
 
     public void MostrarCobro(CobroDto datos)
     {
+        estadoLector = null;
         cobro = datos;
         // Se sugiere la primera cuenta en la moneda del cobro
         if (cuenta == null || cuentasPropias.All(c => c.Codigo != cuenta || c.Moneda != datos.Moneda))
@@ -204,11 +219,66 @@
         Navegacion.NavigateTo("", replace: true);
     }
 
+    // ---- Llamadas desde el lector (js/lector-qr.js) ----
+
+    [JSInvokable]
+    public async Task AlLeerQr(string texto)
+    {
+        camaraAbierta = false;
+        contenido = texto;
+        estadoLector = "Código QR leído. Consultando cobro...";
+        StateHasChanged();
+        await controlador!.ConsultarAsync(texto);
+    }
+
+    [JSInvokable]
+    public void AlErrorLector(string error)
+    {
+        camaraAbierta = false;
+        estadoLector = null;
+        MostrarMensaje(error, true);
+    }
+
     // ---- Interfaz ----
 
-    private Task LeerQR() => controlador!.LeerQRAsync(lector!);
+    private async Task AlternarCamaraAsync()
+    {
+        mensaje = null;
+        referenciaLector ??= DotNetObjectReference.Create(this);
+        if (camaraAbierta)
+        {
+            try { await JS.InvokeVoidAsync("eurekaLectorQr.detener"); } catch { }
+            camaraAbierta = false;
+            estadoLector = null;
+            return;
+        }
+        estadoLector = "Abriendo cámara... apunta al código QR del comercio.";
+        camaraAbierta = await JS.InvokeAsync<bool>("eurekaLectorQr.iniciarCamara", "lector-qr-blazor", referenciaLector);
+        if (!camaraAbierta && string.IsNullOrWhiteSpace(mensaje))
+        {
+            estadoLector = null;
+        }
+    }
 
-    private Task Consultar() => controlador!.ConsultarAsync(contenido);
+    private async Task LeerFotoAsync()
+    {
+        mensaje = null;
+        referenciaLector ??= DotNetObjectReference.Create(this);
+        camaraAbierta = false;
+        estadoLector = "Leyendo código QR de la imagen...";
+        await JS.InvokeVoidAsync("eurekaLectorQr.leerArchivo", "archivo-qr-blazor", "lector-qr-blazor", referenciaLector);
+    }
+
+    private async Task Consultar()
+    {
+        if (camaraAbierta)
+        {
+            try { await JS.InvokeVoidAsync("eurekaLectorQr.detener"); } catch { }
+            camaraAbierta = false;
+        }
+        estadoLector = null;
+        await controlador!.ConsultarAsync(contenido);
+    }
 
     private void Preparar() => controlador!.PrepararPago(cobro!, cuenta);
 

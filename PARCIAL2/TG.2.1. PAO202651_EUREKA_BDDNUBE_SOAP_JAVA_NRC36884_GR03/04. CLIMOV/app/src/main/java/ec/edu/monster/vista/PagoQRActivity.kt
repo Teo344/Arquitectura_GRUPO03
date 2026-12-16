@@ -1,5 +1,9 @@
 package ec.edu.monster.vista
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +20,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.NotFoundException
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.GlobalHistogramBinarizer
+import com.google.zxing.common.HybridBinarizer
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import ec.edu.monster.R
@@ -29,14 +42,17 @@ import ec.edu.monster.servicio.CuentaSoapService
 import ec.edu.monster.servicio.PagoQRSoapService
 
 /**
- * Pago con QR (RF-15 y RF-16) en tres pasos: 1) escanear el QR con la cámara (ZXing) o pegar su
- * contenido; 2) elegir la cuenta y el importe; 3) confirmar. Al terminar muestra el comprobante.
- * Si la comunicación falla al pagar, "Reintentar pago" envía la misma clave de idempotencia.
+ * Pago con QR (RF-15 y RF-16) en tres pasos: 1) leer el QR con la cámara, desde una foto o
+ * pegando su contenido; 2) elegir la cuenta y el importe; 3) confirmar. Al terminar muestra el
+ * comprobante. Si la comunicación falla al pagar, "Reintentar pago" envía la misma clave de
+ * idempotencia.
  */
 class PagoQRActivity : ActividadBase() {
 
     private lateinit var controlador: PagoQRControlador
     private var contenido by mutableStateOf("")
+    private var estadoLector by mutableStateOf<String?>(null)
+    private var leyendoFoto by mutableStateOf(false)
     private var validado by mutableStateOf<QRValidadoModelo?>(null)
     private var cuentasPropias by mutableStateOf<List<CuentaModelo>>(emptyList())
     private var cuenta by mutableStateOf<CuentaModelo?>(null)
@@ -47,12 +63,21 @@ class PagoQRActivity : ActividadBase() {
 
     // Lector de ZXing: abre la cámara (pide el permiso si hace falta) y devuelve el texto del QR
     private val escanear = registerForActivityResult(ScanContract()) { resultado ->
-        val texto = resultado.contents
-        if (texto == null) {
-            mostrarMensaje("Lectura cancelada. Puedes pegar el contenido del QR.", false)
+        val texto = resultado.contents?.trim()
+        if (texto.isNullOrEmpty()) {
+            estadoLector = null
+            mostrarMensaje("Lectura cancelada. Puedes leer una foto del QR o pegar el contenido.", false)
         } else {
             contenido = texto
+            estadoLector = "Código QR leído. Consultando cobro..."
             controlador.validar(texto)
+        }
+    }
+
+    // Selector de foto o imagen de la galería para decodificar el QR sin abrir la cámara
+    private val seleccionarFoto = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            decodificarFoto(uri)
         }
     }
 
@@ -64,6 +89,7 @@ class PagoQRActivity : ActividadBase() {
     // ---- Métodos que usa el controlador ----
 
     fun mostrarComercio(resultado: QRValidadoModelo) {
+        estadoLector = null
         validado = resultado
         comprobante = null
         porReintentar = null
@@ -97,6 +123,8 @@ class PagoQRActivity : ActividadBase() {
     }
 
     private fun abrirCamara() {
+        mensaje = null
+        estadoLector = "Abriendo cámara... apunta al código QR del comercio."
         escanear.launch(
             ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
@@ -106,11 +134,91 @@ class PagoQRActivity : ActividadBase() {
         )
     }
 
+    private fun abrirFoto() {
+        mensaje = null
+        seleccionarFoto.launch("image/*")
+    }
+
+    private fun decodificarFoto(uri: Uri) {
+        mensaje = null
+        leyendoFoto = true
+        estadoLector = "Leyendo código QR de la imagen..."
+        Thread {
+            var bitmap: Bitmap? = null
+            val texto = try {
+                bitmap = cargarBitmapEscalado(uri)
+                bitmap?.let { decodificarQrDeBitmap(it) }
+            } catch (_: Exception) {
+                null
+            } finally {
+                bitmap?.recycle()
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                leyendoFoto = false
+                if (!texto.isNullOrBlank()) {
+                    contenido = texto
+                    estadoLector = "Código QR leído. Consultando cobro..."
+                    controlador.validar(texto)
+                } else {
+                    estadoLector = null
+                    mostrarMensaje("No se encontró un código QR en esa imagen. Prueba con otra foto más nítida.", true)
+                }
+            }
+        }.start()
+    }
+
+    private fun cargarBitmapEscalado(uri: Uri, maxLado: Int = 1600): Bitmap? {
+        val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, limites) }
+        val ancho = limites.outWidth
+        val alto = limites.outHeight
+        if (ancho <= 0 || alto <= 0) return null
+        var escala = 1
+        while (ancho / escala > maxLado || alto / escala > maxLado) {
+            escala *= 2
+        }
+        val opciones = BitmapFactory.Options().apply {
+            inSampleSize = escala
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        return contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opciones) }
+    }
+
+    private fun decodificarQrDeBitmap(bitmap: Bitmap): String? {
+        val ancho = bitmap.width
+        val alto = bitmap.height
+        val pixeles = IntArray(ancho * alto)
+        bitmap.getPixels(pixeles, 0, ancho, 0, 0, ancho, alto)
+        val fuente: LuminanceSource = RGBLuminanceSource(ancho, alto, pixeles)
+        val hints = mapOf(
+            DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+            DecodeHintType.TRY_HARDER to true,
+            DecodeHintType.CHARACTER_SET to "UTF-8"
+        )
+        val lector = MultiFormatReader()
+        val intentos = listOf(
+            BinaryBitmap(HybridBinarizer(fuente)),
+            BinaryBitmap(GlobalHistogramBinarizer(fuente)),
+            BinaryBitmap(HybridBinarizer(fuente.invert()))
+        )
+        for (binario in intentos) {
+            try {
+                val texto = lector.decode(binario, hints).text?.trim()
+                if (!texto.isNullOrEmpty()) return texto
+            } catch (_: NotFoundException) {
+                lector.reset()
+            }
+        }
+        return null
+    }
+
     private fun empezarDeNuevo() {
         controlador.empezarDeNuevo()
         validado = null
         comprobante = null
         porReintentar = null
+        estadoLector = null
         importe = ""
         contenido = ""
         mensaje = null
@@ -171,19 +279,26 @@ class PagoQRActivity : ActividadBase() {
 
     @Composable
     private fun PasoLeer() {
-        Text("Lee el código QR del comercio", color = Texto, style = MaterialTheme.typography.titleLarge)
-        Text("Apunta la cámara al código. Se valida solo al leerlo.", color = TextoSecundario,
+        val ocupado = cargando || leyendoFoto
+        Text("¿Qué cobro vas a pagar?", color = Texto, style = MaterialTheme.typography.titleLarge)
+        Text("Escanea el código QR con tu cámara, elige una foto o pega el contenido/token.", color = TextoSecundario,
             style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(Espacio.m))
-        BotonPrimario("Escanear con la cámara", { abrirCamara() }, cargando = cargando, icono = R.drawable.ic_camara)
+        BotonPrimario("Abrir cámara", { abrirCamara() }, cargando = ocupado, icono = R.drawable.ic_camara)
+        Spacer(Modifier.height(Espacio.xs))
+        BotonSecundario("Leer foto del QR", { abrirFoto() }, habilitado = !ocupado, icono = R.drawable.ic_qr)
+        if (!estadoLector.isNullOrBlank() && mensaje == null) {
+            Spacer(Modifier.height(Espacio.xs))
+            Text(estadoLector!!, color = TextoSecundario, style = MaterialTheme.typography.bodySmall)
+        }
         Spacer(Modifier.height(Espacio.l))
-        Text("o pega el código", color = TextoSecundario, style = MaterialTheme.typography.labelMedium)
+        Text("O pega el contenido / token del QR", color = TextoSecundario, style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(Espacio.xs))
         CampoTexto("Contenido del QR o token", contenido, { contenido = it },
             ayuda = "Pegue el contenido del QR (EUREKABANK|PAY|...) o su token.", marcador = "EUREKABANK|PAY|...",
-            accionTeclado = ImeAction.Done, alConfirmar = { controlador.validar(contenido) }, habilitado = !cargando)
+            accionTeclado = ImeAction.Done, alConfirmar = { controlador.validar(contenido) }, habilitado = !ocupado)
         Spacer(Modifier.height(Espacio.m))
-        BotonSecundario("Validar código", { controlador.validar(contenido) }, habilitado = !cargando,
+        BotonSecundario("Validar código", { controlador.validar(contenido) }, habilitado = !ocupado,
             icono = R.drawable.ic_exito)
     }
 

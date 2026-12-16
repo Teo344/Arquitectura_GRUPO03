@@ -327,6 +327,7 @@ hr.eb-divisor:not([class*="eb-espacio"]) { margin-top: 0; }
 
 /* Fila de dos campos (latitud y longitud, importe y vigencia) */
 .eb-fila-campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s); }
+.eb-fila-campos .eb-boton { width: 100%; height: 48px; }
 
 /* Totales grandes (saldos por moneda, distancia y tiempo, cobros) */
 .eb-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s); }

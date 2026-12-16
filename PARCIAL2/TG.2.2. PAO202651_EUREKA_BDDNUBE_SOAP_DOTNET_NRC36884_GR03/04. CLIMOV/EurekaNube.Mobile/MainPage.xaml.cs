@@ -10,16 +10,17 @@ public partial class MainPage : ContentPage
     }
 
     /// <summary>
-    /// El lector de QR (html5-qrcode, el mismo del cliente web) usa la cámara desde la vista. En
-    /// Android la vista web pide ese permiso a la aplicación: aquí se concede si el usuario lo acepta.
+    /// Configura el BlazorWebView de Android para el lector de QR (cámara en vivo y foto) y la
+    /// geolocalización del mapa, igual que en TicketPremium FIFA.
     /// </summary>
     private void AlIniciarVista(object? sender, BlazorWebViewInitializedEventArgs e)
     {
 #if ANDROID
-        if (OperatingSystem.IsAndroidVersionAtLeast(26) && e.WebView.WebChromeClient is Android.Webkit.WebChromeClient original)
-        {
-            e.WebView.SetWebChromeClient(new ClienteChromeCamara(original));
-        }
+        Android.Webkit.WebView webView = e.WebView;
+        webView.Settings.MediaPlaybackRequiresUserGesture = false;
+        webView.Settings.SetGeolocationEnabled(true);
+        Android.Webkit.WebChromeClient? anterior = OperatingSystem.IsAndroidVersionAtLeast(26) ? webView.WebChromeClient : null;
+        webView.SetWebChromeClient(new ClienteChromeCamara(anterior));
 #endif
     }
 }
