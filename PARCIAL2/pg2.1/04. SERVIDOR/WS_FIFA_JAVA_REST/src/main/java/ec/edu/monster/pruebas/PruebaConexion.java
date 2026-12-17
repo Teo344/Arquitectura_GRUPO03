@@ -1,0 +1,33 @@
+package ec.edu.monster.pruebas;
+
+import ec.edu.monster.datos.ConexionBD;
+import ec.edu.monster.datos.UtilSql;
+import java.sql.Connection;
+import java.util.Map;
+
+/**
+ * Prueba del singleton de conexión contra FifaDB. Solo cuenta tablas que el sistema no modifica.
+ *
+ * @author carlo
+ */
+public class PruebaConexion {
+
+    public static void main(String[] args) throws Exception {
+        System.out.println("=== PruebaConexion (FifaDB) ===");
+        ClienteRestPrueba prueba = new ClienteRestPrueba();
+        prueba.comprobar("getInstancia devuelve siempre la misma instancia", ConexionBD.getInstancia() == ConexionBD.getInstancia());
+        try (Connection a = ConexionBD.getInstancia().obtenerConexion(); Connection b = ConexionBD.getInstancia().obtenerConexion()) {
+            prueba.comprobar("cada llamada entrega una conexión distinta", a != b);
+            for (Map.Entry<String, Integer> tabla : Map.of("PartidosFutbol", 104, "LocalidadesPartido", 520, "Asientos", 23920).entrySet()) {
+                prueba.comprobar(tabla.getKey() + " tiene " + tabla.getValue() + " registros",
+                        UtilSql.entero(a, "SELECT COUNT(*) FROM [dbo].[" + tabla.getKey() + "]").equals(tabla.getValue()));
+            }
+            prueba.comprobar("existe la tabla MovimientosDisponibilidad del complemento",
+                    UtilSql.entero(a, "SELECT COUNT(*) FROM sys.tables WHERE name = N'MovimientosDisponibilidad'") == 1);
+            prueba.comprobar("no quedan nombres de equipos dañados", UtilSql.entero(a,
+                    "SELECT COUNT(*) FROM [dbo].[PartidosFutbol] WHERE [EquipoLocal] LIKE N'%áá%' OR [EquipoVisitante] LIKE N'%áá%' "
+                    + "OR [EquipoLocal] LIKE N'%íí%' OR [EquipoVisitante] LIKE N'%íí%'") == 0);
+        }
+        prueba.terminar();
+    }
+}
