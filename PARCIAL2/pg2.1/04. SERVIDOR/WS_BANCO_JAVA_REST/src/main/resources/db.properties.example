@@ -1,0 +1,16 @@
+# Copiar este archivo como db.properties en la MISMA carpeta (src/main/resources). El real NO se
+# sube al repositorio (.gitignore: **/db.properties).
+#
+# SQL Server local (.\\SQLEXPRESS): requiere el protocolo TCP/IP habilitado en el puerto 1433.
+db.url=jdbc:sqlserver://127.0.0.1:1433;databaseName=BancoDB;encrypt=true;trustServerCertificate=true
+# SQL Server en la nube (AWS RDS) por el túnel SSM (.\aws-bdd.ps1 tunel sqlserver):
+#db.url=jdbc:sqlserver://127.0.0.1:1434;databaseName=BancoDB;encrypt=true;trustServerCertificate=true
+# La clave del login es la de 03. BDD/00_usuario_local.sql
+db.usuario=usr_banco
+db.clave=cambiar_usr_banco
+
+# Conexiones máximas del pool HikariCP (opcional, por defecto 10)
+#db.pool.maximo=10
+
+# Clave que debe enviar TicketPremium en la cabecera X-Clave-Api
+api.clave=cambiar-clave
