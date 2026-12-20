@@ -1,41 +1,41 @@
 TABLA|Clientes|Clientes|Cliente: Cliente del banco; la cédula es única (persona o empresa).|1|0
-COL|Clientes|Id|Id|UNIQUEIDENTIFIER|1|NEWID()|0|Identificador del cliente (UUID)|DF_Clientes_Id
-COL|Clientes|Cedula|Cedula|NVARCHAR(50)|1||0|Cédula o RUC
-COL|Clientes|Nombre|Nombre|NVARCHAR(200)|1||0|Nombre
-COL|Clientes|Apellido|Apellido|NVARCHAR(200)|1||0|Apellido
-COL|Clientes|FechaNacimiento|FechaNacimiento|DATETIME2|1||0|Fecha de nacimiento
-COL|Clientes|Genero|Genero|NVARCHAR(50)|1||0|Género (MASCULINO, FEMENINO o EMPRESA)
-COL|Clientes|Estado|Estado|NVARCHAR(50)|1||0|Estado del cliente (ACTIVO o INACTIVO)
+COL|Clientes|Id|Id|CHAR(36)|1||0|Identificador del cliente (UUID)
+COL|Clientes|Cedula|Cedula|VARCHAR(50)|1||0|Cédula o RUC
+COL|Clientes|Nombre|Nombre|VARCHAR(200)|1||0|Nombre
+COL|Clientes|Apellido|Apellido|VARCHAR(200)|1||0|Apellido
+COL|Clientes|FechaNacimiento|FechaNacimiento|DATETIME|1||0|Fecha de nacimiento
+COL|Clientes|Genero|Genero|VARCHAR(50)|1||0|Género (MASCULINO, FEMENINO o EMPRESA)
+COL|Clientes|Estado|Estado|VARCHAR(50)|1||0|Estado del cliente (ACTIVO o INACTIVO)
 PK|Clientes|PK_Clientes|Id
 UQ|Clientes|UQ_Clientes_Cedula|Cedula
 LOV|Clientes|Genero|CK_Clientes_Genero|MASCULINO;FEMENINO;EMPRESA
 LOV|Clientes|Estado|CK_Clientes_Estado|ACTIVO;INACTIVO
 TABLA|Cuentas|Cuentas|Cuenta: Cuenta de ahorros o corriente del cliente.|2|0
-COL|Cuentas|Numero|Numero|NVARCHAR(50)|1||0|Número de cuenta
-COL|Cuentas|ClienteId|ClienteId|UNIQUEIDENTIFIER|1||0|Cliente titular
-COL|Cuentas|Tipo|Tipo|NVARCHAR(50)|1||0|Tipo de cuenta
+COL|Cuentas|Numero|Numero|VARCHAR(50)|1||0|Número de cuenta
+COL|Cuentas|ClienteId|ClienteId|CHAR(36)|1||0|Cliente titular
+COL|Cuentas|Tipo|Tipo|VARCHAR(50)|1||0|Tipo de cuenta
 COL|Cuentas|Saldo|Saldo|DECIMAL(18,2)|1||0|Saldo de la cuenta
 PK|Cuentas|PK_Cuentas|Numero
 LOV|Cuentas|Tipo|CK_Cuentas_Tipo|AHORROS;CORRIENTE
 CHK|Cuentas|Saldo|CK_Cuentas_Saldo|Saldo >= 0
 TABLA|Movimientos|Movimientos|Movimiento: Depósito (DEP), retiro (RET), pago QR (PQR) o cobro QR recibido (CQR).|1|1
 COL|Movimientos|Codigo|Codigo|INT|1||1|Código de movimiento
-COL|Movimientos|CuentaNumero|CuentaNumero|NVARCHAR(50)|1||0|Cuenta del movimiento
-COL|Movimientos|Tipo|Tipo|NVARCHAR(50)|1||0|Tipo (DEP, RET, PQR o CQR)
+COL|Movimientos|CuentaNumero|CuentaNumero|VARCHAR(50)|1||0|Cuenta del movimiento
+COL|Movimientos|Tipo|Tipo|VARCHAR(50)|1||0|Tipo (DEP, RET, PQR o CQR)
 COL|Movimientos|Monto|Monto|DECIMAL(18,2)|1||0|Monto del movimiento
-COL|Movimientos|Fecha|Fecha|DATETIME2|1||0|Fecha del movimiento
+COL|Movimientos|Fecha|Fecha|DATETIME|1||0|Fecha del movimiento
 PK|Movimientos|PK_Movimientos|Codigo
 LOV|Movimientos|Tipo|CK_Movimientos_Tipo|DEP;RET;PQR;CQR
 CHK|Movimientos|Monto|CK_Movimientos_Monto|Monto > 0
 TABLA|Creditos|Creditos|Crédito: Crédito directo de cuota fija (tasa anual 16.5 %, 3 a 18 meses) de una venta de TicketPremium.|0|0
 COL|Creditos|Codigo|Codigo|INT|1||1|Código de crédito
-COL|Creditos|ClienteId|ClienteId|UNIQUEIDENTIFIER|1||0|Cliente titular
+COL|Creditos|ClienteId|ClienteId|CHAR(36)|1||0|Cliente titular
 COL|Creditos|Monto|Monto|DECIMAL(18,2)|1||0|Monto del crédito
 COL|Creditos|PlazoMeses|PlazoMeses|INT|1||0|Plazo en meses
 COL|Creditos|TasaAnual|TasaAnual|DECIMAL(18,2)|1||0|Tasa de interés anual
-COL|Creditos|FechaAprobacion|FechaAprobacion|DATETIME2|1||0|Fecha de aprobación
-COL|Creditos|Estado|Estado|NVARCHAR(50)|1||0|Estado (ACTIVO, ANULADO o CANCELADO)
-COL|Creditos|Referencia|Referencia|NVARCHAR(50)|0||0|Factura de TicketPremium que lo origina
+COL|Creditos|FechaAprobacion|FechaAprobacion|DATETIME|1||0|Fecha de aprobación
+COL|Creditos|Estado|Estado|VARCHAR(50)|1||0|Estado (ACTIVO, ANULADO o CANCELADO)
+COL|Creditos|Referencia|Referencia|VARCHAR(50)|0||0|Factura de TicketPremium que lo origina
 PK|Creditos|PK_Creditos|Codigo
 CHK|Creditos|Monto|CK_Creditos_Monto|Monto > 0
 CHK|Creditos|PlazoMeses|CK_Creditos_Plazo|PlazoMeses BETWEEN 3 AND 18
@@ -45,32 +45,32 @@ COL|Amortizaciones|Codigo|Codigo|INT|1||1|Código de cuota
 COL|Amortizaciones|CreditoCodigo|CreditoCodigo|INT|1||0|Crédito amortizado
 COL|Amortizaciones|NumeroCuota|NumeroCuota|INT|1||0|Número de cuota
 COL|Amortizaciones|ValorCuota|ValorCuota|DECIMAL(18,2)|1||0|Valor de la cuota
-COL|Amortizaciones|FechaPago|FechaPago|DATETIME2|1||0|Fecha de pago de la cuota
+COL|Amortizaciones|FechaPago|FechaPago|DATETIME|1||0|Fecha de pago de la cuota
 COL|Amortizaciones|InteresPagado|InteresPagado|DECIMAL(18,2)|1||0|Interés de la cuota
 COL|Amortizaciones|CapitalPagado|CapitalPagado|DECIMAL(18,2)|1||0|Capital de la cuota
 COL|Amortizaciones|Saldo|Saldo|DECIMAL(18,2)|1||0|Saldo después de la cuota
 PK|Amortizaciones|PK_Amortizaciones|Codigo
 UQ|Amortizaciones|UQ_Amortizaciones_Cuota|CreditoCodigo,NumeroCuota
 TABLA|CobrosQr|CobrosQr|Cobro QR: Cobro con código QR que genera TicketPremium por una factura; vence en minutos.|3|0
-COL|CobrosQr|Token|Token|NVARCHAR(64)|1||0|Token del cobro (va en el código QR)
-COL|CobrosQr|CuentaDestino|CuentaDestino|NVARCHAR(50)|1||0|Cuenta que recibe el pago
+COL|CobrosQr|Token|Token|VARCHAR(64)|1||0|Token del cobro (va en el código QR)
+COL|CobrosQr|CuentaDestino|CuentaDestino|VARCHAR(50)|1||0|Cuenta que recibe el pago
 COL|CobrosQr|Importe|Importe|DECIMAL(18,2)|1||0|Importe a cobrar
-COL|CobrosQr|Concepto|Concepto|NVARCHAR(200)|1||0|Concepto del cobro
-COL|CobrosQr|Referencia|Referencia|NVARCHAR(50)|1||0|Factura que se cobra
-COL|CobrosQr|Estado|Estado|NVARCHAR(20)|1||0|Estado (PENDIENTE, PAGADO o ANULADO)
-COL|CobrosQr|FechaCreacion|FechaCreacion|DATETIME2|1||0|Fecha de creación
-COL|CobrosQr|FechaVencimiento|FechaVencimiento|DATETIME2|1||0|Fecha de vencimiento
-COL|CobrosQr|FechaPago|FechaPago|DATETIME2|0||0|Fecha en que se pagó
+COL|CobrosQr|Concepto|Concepto|VARCHAR(200)|1||0|Concepto del cobro
+COL|CobrosQr|Referencia|Referencia|VARCHAR(50)|1||0|Factura que se cobra
+COL|CobrosQr|Estado|Estado|VARCHAR(20)|1||0|Estado (PENDIENTE, PAGADO o ANULADO)
+COL|CobrosQr|FechaCreacion|FechaCreacion|DATETIME|1||0|Fecha de creación
+COL|CobrosQr|FechaVencimiento|FechaVencimiento|DATETIME|1||0|Fecha de vencimiento
+COL|CobrosQr|FechaPago|FechaPago|DATETIME|0||0|Fecha en que se pagó
 PK|CobrosQr|PK_CobrosQr|Token
 UQ|CobrosQr|UQ_CobrosQr_Referencia|Referencia
 CHK|CobrosQr|Importe|CK_CobrosQr_Importe|Importe > 0
 LOV|CobrosQr|Estado|CK_CobrosQr_Estado|PENDIENTE;PAGADO;ANULADO
 TABLA|PagosQr|PagosQr|Pago QR: Pago de un cobro QR: débito en la cuenta de origen y crédito en la de destino.|3|1
-COL|PagosQr|Token|Token|NVARCHAR(64)|1||0|Cobro QR pagado
-COL|PagosQr|CuentaOrigen|CuentaOrigen|NVARCHAR(50)|1||0|Cuenta que paga
-COL|PagosQr|ClaveIdempotencia|ClaveIdempotencia|NVARCHAR(64)|1||0|Clave de idempotencia
+COL|PagosQr|Token|Token|VARCHAR(64)|1||0|Cobro QR pagado
+COL|PagosQr|CuentaOrigen|CuentaOrigen|VARCHAR(50)|1||0|Cuenta que paga
+COL|PagosQr|ClaveIdempotencia|ClaveIdempotencia|VARCHAR(64)|1||0|Clave de idempotencia
 COL|PagosQr|Importe|Importe|DECIMAL(18,2)|1||0|Importe pagado
-COL|PagosQr|Fecha|Fecha|DATETIME2|1||0|Fecha del pago
+COL|PagosQr|Fecha|Fecha|DATETIME|1||0|Fecha del pago
 COL|PagosQr|MovimientoDebito|MovimientoDebito|INT|1||0|Movimiento de débito (PQR)
 COL|PagosQr|MovimientoCredito|MovimientoCredito|INT|1||0|Movimiento de crédito (CQR)
 PK|PagosQr|PK_PagosQr|Token

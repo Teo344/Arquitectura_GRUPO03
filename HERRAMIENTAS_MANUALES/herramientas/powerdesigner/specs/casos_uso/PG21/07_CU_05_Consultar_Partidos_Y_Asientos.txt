@@ -1,0 +1,12 @@
+#|CU_05_Consultar_Partidos_Y_Asientos|Caso de uso Consultar partidos y asientos|ECUD5: CONSULTAR PARTIDOS Y ASIENTOS – REST JAVA MYSQL
+CU|ECUD5: Consultar partidos y asientos|ECUD5|0|0|30000
+CU|ECUD16: Validar token y rol de sesión|ECUD16|47472|7094|30000
+CU|ECUD21: Gestionar servicio no disponible|ECUD21|47472|-7094|30000
+DEP|ECUD5|ECUD16|include
+DEP|ECUD21|ECUD5|extend
+ACTOR|Usuario|Usuario|-42000|0
+ASOC|Usuario|ECUD5
+RECT|-19000|16894|66472|-12894
+TITULO|-17000|16394|64472|12394
+ACTOR|Federación FIFA|FederacionFIFA|0|24894|sistema
+ASOC|FederacionFIFA|ECUD5

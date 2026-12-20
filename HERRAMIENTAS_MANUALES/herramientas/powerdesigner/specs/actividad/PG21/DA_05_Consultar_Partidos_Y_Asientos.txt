@@ -1,0 +1,57 @@
+# DA5: Consultar partidos y asientos
+AREA|15000|-85900
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|TicketPremium (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|TicketPremiumDB (MySQL)|22000|39000
+CALLE|EXT|Federación FIFA|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Abrir el catálogo de partidos
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/catalogo/partidos con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD16)
+ACT|N6|SRV|10000|-9200|15000|3600|ServicioCatalogo obtiene los partidos que aún no empiezan
+ACT|N7|BD|30500|-9200|14000|3600|SELECT Partidos, Estadios
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible?
+ACT|N9|SRV|10000|-19800|15000|3600|ClienteFifaRest consulta precio y disponibilidad (ECUD11)
+ACT|N10|EXT|47500|-19800|14000|3600|FIFA: GET /api/partidos/{codigo}/localidades
+DEC|N11|SRV|10000|-25100|20000|4400|¿La Federación respondió? (ECUD21)
+ACT|N12|SRV|10000|-30400|15000|3600|Responder 200 con RespuestaDto OK-000 y partidos y localidades con precio y disponibilidad
+ACT|N13|SRV|-4500|-35700|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N14|CLI|-21000|-35700|15000|4400|Mostrar el mensaje de error con su código
+FIN|N15|CLI|-21000|-41000
+ACT|N16|CLI|-21000|-46300|15000|4400|Elegir un partido y enviar GET /api/catalogo/partidos/{codigo}/asientos
+DEC|N17|SRV|10000|-51600|20000|4400|¿El partido existe y está a la venta?
+ACT|N18|SRV|10000|-56900|15000|3600|AsientoDao obtiene el mapa de asientos por localidad
+ACT|N19|BD|30500|-56900|14000|3600|SELECT Asientos (y factura y ocupante si es ADMIN)
+ACT|N20|SRV|10000|-62200|15000|3600|Responder 200 con RespuestaDto OK-000 y los asientos con su estado LIBRE, RESERVADO o VENDIDO
+ACT|N21|SRV|-4500|-67500|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP (2.ª petición)
+ACT|N22|CLI|-21000|-67500|15000|4400|Mostrar el mensaje de error con su código (2.ª petición)
+FIN|N23|CLI|-21000|-72800
+ACT|N24|CLI|-21000|-78100|15000|4400|Mostrar el mapa de asientos
+FIN|N25|CLI|-21000|-83400
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10||
+FLU|N10|N11||47500,-22450;10000,-22450
+FLU|N11|N12|Sí|
+FLU|N5|N13|No: AUTH-003 · 401|-4500,-3900
+FLU|N8|N13|No: SYS-001 · 500|-4500,-14500
+FLU|N11|N13|No: INT-001 · 503|-4500,-25100
+FLU|N13|N14||
+FLU|N14|N15||
+FLU|N12|N16||10000,-46300
+FLU|N16|N17||-21000,-51600
+FLU|N17|N18|Sí|
+FLU|N18|N19||
+FLU|N19|N20||30500,-59550;10000,-59550
+FLU|N17|N21|No: PAR-001 · 404|-4500,-51600
+FLU|N21|N22||
+FLU|N22|N23||
+FLU|N20|N24||10000,-78100
+FLU|N24|N25||

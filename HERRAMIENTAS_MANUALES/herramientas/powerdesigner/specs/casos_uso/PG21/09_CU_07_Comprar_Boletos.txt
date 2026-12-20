@@ -1,0 +1,20 @@
+#|CU_07_Comprar_Boletos|Caso de uso Comprar boletos|ECUD7: COMPRAR BOLETOS – REST JAVA MYSQL
+CU|ECUD7: Comprar boletos|ECUD7|0|0|30000
+CU|ECUD16: Validar token y rol de sesión|ECUD16|48739|23247|30000
+CU|ECUD19: Gestionar compra rechazada|ECUD19|53406|7981|30000
+CU|ECUD20: Gestionar crédito o pago rechazado|ECUD20|53406|-7981|30000
+CU|ECUD21: Gestionar servicio no disponible|ECUD21|48739|-23247|30000
+DEP|ECUD7|ECUD16|include
+DEP|ECUD19|ECUD7|extend
+DEP|ECUD20|ECUD7|extend
+DEP|ECUD21|ECUD7|extend
+ACTOR|Usuario|Usuario|-42000|0
+ASOC|Usuario|ECUD7
+RECT|-19000|33047|72406|-29047
+TITULO|-17000|32547|70406|28547
+ACTOR|Federación FIFA|FederacionFIFA|-36000|41047|sistema
+ASOC|FederacionFIFA|ECUD7
+ACTOR|Core bancario|CoreBancario|0|41047|sistema
+ASOC|CoreBancario|ECUD7
+ACTOR|Frankfurter|Frankfurter|36000|41047|sistema
+ASOC|Frankfurter|ECUD7

@@ -43,6 +43,7 @@ def columnas_de(expr):
     return {i.strip('[]') for i in re.findall(r'\[?[A-Za-z_]\w*\]?', sin_cadenas) if i.strip('[]').upper() not in PALABRAS}
 
 sql_path, clave, perfil = sys.argv[1:4]
+perfil, _, destino = perfil.partition('@')   # perfil@mysql: script T-SQL dibujado como modelo MySQL
 TABLAS, COLUMNAS, RELACIONES = (PERFILES[perfil][k] for k in ('TABLAS', 'COLUMNAS', 'RELACIONES'))
 sql = '\n'.join(open(s, encoding='utf-8-sig').read() for s in sql_path.split('|'))
 sql = re.sub(r'--[^\n]*', '', sql)
@@ -113,7 +114,13 @@ for m in re.finditer(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\[?(\
         df = re.search(r'CONSTRAINT\s+(\w+)\s+DEFAULT', resto, re.I)
         desc = COLUMNAS.get(f'{tabla}.{col}', COLUMNAS.get(col))
         assert desc, f'falta la descripción de {tabla}.{col} en el perfil {perfil}'
-        lineas.append(f'COL|{tabla}|{col}|{col}|{tipo}|{obligatoria}|{d.group(1) if d else ""}|{ident}|{desc}'
+        defecto = d.group(1) if d else ''
+        if destino == 'mysql':
+            tipo = re.sub(r'^NVARCHAR', 'VARCHAR', re.sub(r'^NCHAR', 'CHAR', tipo))
+            tipo = {'DATETIME2': 'DATETIME', 'UNIQUEIDENTIFIER': 'CHAR(36)', 'BIT': 'BOOLEAN'}.get(tipo, tipo)
+            defecto = {'NEWID()': '', 'SYSDATETIME()': 'CURRENT_TIMESTAMP', 'GETDATE()': 'CURRENT_TIMESTAMP'}.get(defecto, defecto)
+            df = None   # MySQL no nombra las restricciones DEFAULT
+        lineas.append(f'COL|{tabla}|{col}|{col}|{tipo}|{obligatoria}|{defecto}|{ident}|{desc}'
                       + (f'|{df.group(1)}' if df else ''))
     lineas += pend; pend = []
 # CREATE [UNIQUE] INDEX sueltos de T-SQL (los filtrados WHERE ... IS NOT NULL quedan como clave alterna o índice)

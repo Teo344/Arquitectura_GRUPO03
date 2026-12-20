@@ -1,0 +1,11 @@
+#|CU_General_Federacion_FIFA_REST_Java|Casos de uso de la Federación FIFA|FEDERACIÓN FIFA – REST JAVA MYSQL
+ACTOR|TicketPremium|TicketPremium|-46000|0|sistema
+CU|ECUD11: Consultar partidos y disponibilidad|ECUD11|3513|6958|30000
+ASOC|TicketPremium|ECUD11
+CU|ECUD12: Actualizar disponibilidad|ECUD12|3513|-6958|30000
+ASOC|TicketPremium|ECUD12
+CU|ECUD17: Validar clave de API|ECUD17|66000|0|30000
+DEP|ECUD11|ECUD17|include
+DEP|ECUD12|ECUD17|include
+RECT|-15487|16758|85000|-12758
+TITULO|-13487|16258|83000|12258

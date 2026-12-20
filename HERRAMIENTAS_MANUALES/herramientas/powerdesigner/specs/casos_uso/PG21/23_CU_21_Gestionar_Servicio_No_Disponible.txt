@@ -1,0 +1,16 @@
+#|CU_21_Gestionar_Servicio_No_Disponible|Caso de uso Gestionar servicio no disponible|ECUD21: GESTIONAR SERVICIO NO DISPONIBLE – REST JAVA MYSQL
+CU|ECUD21: Gestionar servicio no disponible|ECUD21|0|0|30000
+CU|ECUD3: Gestionar catálogos del Mundial|ECUD3|-39597|39597|30000
+CU|ECUD5: Consultar partidos y asientos|ECUD5|-49896|25423|30000
+CU|ECUD7: Comprar boletos|ECUD7|-55310|8760|30000
+CU|ECUD8: Pagar con código QR|ECUD8|-55310|-8760|30000
+CU|ECUD9: Consultar facturas y crédito|ECUD9|-49896|-25423|30000
+CU|ECUD10: Consultar mapa y ruta al estadio|ECUD10|-39597|-39597|30000
+DEP|ECUD21|ECUD3|extend
+DEP|ECUD21|ECUD5|extend
+DEP|ECUD21|ECUD7|extend
+DEP|ECUD21|ECUD8|extend
+DEP|ECUD21|ECUD9|extend
+DEP|ECUD21|ECUD10|extend
+RECT|-74310|49397|19000|-45397
+TITULO|-72310|48897|17000|44897

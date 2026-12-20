@@ -1,0 +1,66 @@
+# DA8: Pagar con código QR
+AREA|15000|-91200
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|TicketPremium (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|TicketPremiumDB (MySQL)|22000|39000
+CALLE|EXT|Core bancario|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Abrir el cobro de la factura pendiente (o leer el QR)
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/pagos-qr/{token} con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD16)
+ACT|N6|SRV|10000|-9200|15000|3600|ServicioPagoQr busca la factura por el token
+ACT|N7|BD|30500|-9200|14000|3600|SELECT Facturas WHERE TokenQr
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible?
+DEC|N9|SRV|10000|-19800|20000|4400|¿Es una factura PENDIENTE_QR?
+ACT|N10|SRV|10000|-25100|15000|3600|ClienteBancoRest consulta el cobro y las cuentas del cliente
+ACT|N11|EXT|47500|-25100|14000|3600|Banco: GET /api/cobros-qr/{token} y /clientes/{cedula}/cuentas
+ACT|N12|SRV|10000|-30400|15000|3600|Responder 200 con RespuestaDto OK-000 y importe, vencimiento, imagen QR y cuentas
+ACT|N13|SRV|-4500|-35700|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N14|CLI|-21000|-35700|15000|4400|Mostrar el mensaje de error con su código
+FIN|N15|CLI|-21000|-41000
+ACT|N16|CLI|-21000|-46300|15000|4400|Elegir la cuenta y enviar POST /api/pagos-qr/{token}/pagar
+ACT|N17|SRV|10000|-46300|15000|3600|ClienteBancoRest paga el cobro con la claveIdempotencia (ECUD15)
+ACT|N18|EXT|47500|-46300|14000|3600|Banco: POST /api/cobros-qr/{token}/pagar
+DEC|N19|SRV|10000|-51600|20000|4400|¿El banco respondió? (ECUD21)
+DEC|N20|SRV|10000|-56900|20000|4400|¿Cobro vigente, cuenta propia y saldo suficiente? (ECUD20)
+ACT|N21|SRV|10000|-62200|15000|3600|Conciliar: la factura pasa a PAGADA y los asientos a VENDIDO
+ACT|N22|BD|30500|-62200|14000|3600|UPDATE Facturas PAGADA; UPDATE Asientos VENDIDO
+ACT|N23|SRV|10000|-67500|15000|3600|Responder 200 con RespuestaDto OK-000 y el comprobante del pago y la factura PAGADA
+ACT|N24|SRV|-4500|-72800|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP (2.ª petición)
+ACT|N25|CLI|-21000|-72800|15000|4400|Mostrar el mensaje de error con su código (2.ª petición)
+FIN|N26|CLI|-21000|-78100
+ACT|N27|CLI|-21000|-83400|15000|4400|Mostrar el comprobante
+ACT|N28|SRV|10000|-83400|15000|3600|ConciliadorQr (cada 30 s): pagadas a PAGADA, vencidas a ANULADA y reintegrar a la FIFA
+FIN|N29|CLI|-21000|-88700
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N10|N11||
+FLU|N11|N12||47500,-27750;10000,-27750
+FLU|N5|N13|No: AUTH-003 · 401|-4500,-3900
+FLU|N8|N13|No: SYS-001 · 500|-4500,-14500
+FLU|N9|N13|No: FAC-005 · 404|-4500,-19800
+FLU|N13|N14||
+FLU|N14|N15||
+FLU|N12|N16||10000,-43650;-21000,-43650
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N18|N19||47500,-48950;10000,-48950
+FLU|N19|N20|Sí|
+FLU|N20|N21|Sí|
+FLU|N21|N22||
+FLU|N22|N23||30500,-64850;10000,-64850
+FLU|N19|N24|No: INT-002 · 503|-4500,-51600
+FLU|N20|N24|No: QR-002/003, CTA-002 · 409|-4500,-56900
+FLU|N24|N25||
+FLU|N25|N26||
+FLU|N23|N27||10000,-80750;-21000,-80750
+FLU|N27|N28||
+FLU|N28|N29||10000,-88700

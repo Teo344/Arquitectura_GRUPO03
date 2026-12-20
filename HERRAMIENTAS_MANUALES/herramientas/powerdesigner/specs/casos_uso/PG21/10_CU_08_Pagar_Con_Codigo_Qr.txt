@@ -1,0 +1,14 @@
+#|CU_08_Pagar_Con_Codigo_Qr|Caso de uso Pagar con código QR|ECUD8: PAGAR CON CÓDIGO QR – REST JAVA MYSQL
+CU|ECUD8: Pagar con código QR|ECUD8|0|0|30000
+CU|ECUD16: Validar token y rol de sesión|ECUD16|45902|14033|30000
+CU|ECUD20: Gestionar crédito o pago rechazado|ECUD20|48000|0|30000
+CU|ECUD21: Gestionar servicio no disponible|ECUD21|45902|-14033|30000
+DEP|ECUD8|ECUD16|include
+DEP|ECUD20|ECUD8|extend
+DEP|ECUD21|ECUD8|extend
+ACTOR|Cliente|Cliente|-42000|0
+ASOC|Cliente|ECUD8
+RECT|-19000|23833|67000|-19833
+TITULO|-17000|23333|65000|19333
+ACTOR|Core bancario|CoreBancario|0|31833|sistema
+ASOC|CoreBancario|ECUD8

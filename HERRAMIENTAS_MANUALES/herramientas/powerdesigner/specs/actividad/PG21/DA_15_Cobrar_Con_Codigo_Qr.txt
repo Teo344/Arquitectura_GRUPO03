@@ -1,0 +1,69 @@
+# DA15: Cobrar con código QR
+AREA|15000|-101800
+CALLE|CLI|TicketPremium (ClienteBancoRest)|-30000|-12000
+CALLE|SRV|Core bancario (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|BancoDB (MySQL)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|En una compra con QR, enviar POST /api/cobros-qr
+ACT|N3|CLI|-21000|1400|15000|4400|Adjuntar cuenta destino, importe, referencia, vigencia y X-Clave-Api
+ACT|N4|SRV|10000|1400|15000|3600|FiltroClaveApi lee la cabecera X-Clave-Api
+DEC|N5|SRV|10000|-3900|20000|4400|¿Clave de API correcta? (ECUD17)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Importe mayor que cero con 2 decimales?
+ACT|N7|SRV|10000|-14500|15000|3600|ServicioCobroQr guarda el cobro PENDIENTE con token aleatorio
+ACT|N8|BD|30500|-14500|14000|3600|INSERT CobrosQr (o el mismo si la referencia ya existe)
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible?
+ACT|N10|SRV|10000|-25100|15000|3600|Responder 200 con RespuestaDto OK-000 y el token, el vencimiento y la imagen (GeneradorQR, ZXing)
+ACT|N11|SRV|-4500|-30400|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N12|CLI|-21000|-30400|15000|4400|Reenviar el código al usuario y compensar la saga si aplica
+FIN|N13|CLI|-21000|-35700
+ACT|N14|CLI|-21000|-41000|15000|4400|Al pagar el cliente: POST /api/cobros-qr/{token}/pagar
+ACT|N15|SRV|10000|-41000|15000|3600|Buscar un pago con la misma claveIdempotencia
+ACT|N16|BD|30500|-41000|14000|3600|SELECT PagosQr WHERE ClaveIdempotencia
+DEC|N17|SRV|10000|-46300|20000|4400|¿Clave nueva? (si ya existe, devuelve el mismo pago)
+ACT|N18|SRV|10000|-51600|15000|3600|Transacción: bloquear el cobro y las dos cuentas
+ACT|N19|BD|30500|-51600|14000|3600|SELECT CobrosQr, Cuentas FOR UPDATE
+DEC|N20|SRV|10000|-56900|20000|4400|¿Cobro PENDIENTE y vigente? (ECUD20)
+DEC|N21|SRV|10000|-62200|20000|4400|¿Cuenta del cliente y distinta de la que cobra?
+DEC|N22|SRV|10000|-67500|20000|4400|¿Saldo suficiente? (ECUD20)
+ACT|N23|SRV|10000|-72800|15000|3600|Débito PQR, crédito CQR, saldos, pago y cobro PAGADO; commit
+ACT|N24|BD|30500|-72800|14000|3600|INSERT Movimientos, PagosQr; UPDATE Cuentas, CobrosQr
+ACT|N25|SRV|10000|-78100|15000|3600|Responder 200 con el pago, los movimientos y el saldo
+ACT|N26|SRV|-4500|-83400|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP (2.ª petición)
+ACT|N27|CLI|-21000|-83400|15000|4400|Reenviar el código al usuario y compensar la saga si aplica (2.ª petición)
+FIN|N28|CLI|-21000|-88700
+ACT|N29|CLI|-21000|-94000|15000|4400|Conciliar la factura (ECUD8); si vence o falla: PUT …/anular
+FIN|N30|CLI|-21000|-99300
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N5|N11|No: API-001 · 401|-4500,-3900
+FLU|N6|N11|No: MOV-001 · 400|-4500,-9200
+FLU|N9|N11|No: SYS-001 · 500|-4500,-19800
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-38350;-21000,-38350
+FLU|N14|N15||
+FLU|N15|N16||
+FLU|N16|N17||30500,-43650;10000,-43650
+FLU|N17|N18|Sí|
+FLU|N18|N19||
+FLU|N19|N20||30500,-54250;10000,-54250
+FLU|N20|N21|Sí|
+FLU|N21|N22|Sí|
+FLU|N22|N23|Sí|
+FLU|N23|N24||
+FLU|N24|N25||30500,-75450;10000,-75450
+FLU|N20|N26|No: QR-002/003 · 409|-4500,-56900
+FLU|N21|N26|No: CTA-001, QR-005 · 404/400|-4500,-62200
+FLU|N22|N26|No: CTA-002 · 409|-4500,-67500
+FLU|N26|N27||
+FLU|N27|N28||
+FLU|N25|N29||10000,-94000
+FLU|N29|N30||
+FLU|N17|N25|No: mismo pago|-1000,-46300;-1000,-78100

@@ -1,0 +1,8 @@
+#|CU_02_Cerrar_Sesion|Caso de uso Cerrar sesión|ECUD2: CERRAR SESIÓN – REST JAVA MYSQL
+CU|ECUD2: Cerrar sesión|ECUD2|0|0|30000
+CU|ECUD16: Validar token y rol de sesión|ECUD16|48000|0|30000
+DEP|ECUD2|ECUD16|include
+ACTOR|Usuario|Usuario|-42000|0
+ASOC|Usuario|ECUD2
+RECT|-19000|9800|67000|-5800
+TITULO|-17000|9300|65000|5300

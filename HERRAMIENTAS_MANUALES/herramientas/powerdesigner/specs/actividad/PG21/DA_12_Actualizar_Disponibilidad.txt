@@ -1,0 +1,69 @@
+# DA12: Actualizar disponibilidad
+AREA|15000|-107100
+CALLE|CLI|TicketPremium (ClienteFifaRest)|-30000|-12000
+CALLE|SRV|Federación FIFA (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|FifaDB (MySQL)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|En una compra, enviar POST /api/localidades/{codigo}/decrementar
+ACT|N3|CLI|-21000|1400|15000|4400|Adjuntar cantidad, referencia (n.º de factura) y X-Clave-Api
+ACT|N4|SRV|10000|1400|15000|3600|FiltroClaveApi lee la cabecera X-Clave-Api
+DEC|N5|SRV|10000|-3900|20000|4400|¿Clave de API correcta? (ECUD17)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Cantidad y referencia válidas?
+ACT|N7|SRV|10000|-14500|15000|3600|ServicioDisponibilidad bloquea la localidad (FOR UPDATE) en una transacción
+ACT|N8|BD|30500|-14500|14000|3600|SELECT LocalidadesPartido FOR UPDATE
+DEC|N9|SRV|10000|-19800|20000|4400|¿Base de datos disponible?
+DEC|N10|SRV|10000|-25100|20000|4400|¿La localidad existe?
+ACT|N11|SRV|10000|-30400|15000|3600|Buscar un movimiento DEC con la misma referencia
+ACT|N12|BD|30500|-30400|14000|3600|SELECT MovimientosDisponibilidad
+DEC|N13|SRV|10000|-35700|20000|4400|¿Referencia nueva? (si ya existe, devuelve el resultado anterior)
+DEC|N14|SRV|10000|-41000|20000|4400|¿La disponibilidad alcanza? (ECUD19)
+ACT|N15|SRV|10000|-46300|15000|3600|Restar la cantidad y registrar el movimiento DEC
+ACT|N16|BD|30500|-46300|14000|3600|UPDATE LocalidadesPartido; INSERT movimiento DEC
+ACT|N17|SRV|10000|-51600|15000|3600|Responder 200 con la disponibilidad resultante
+ACT|N18|SRV|-4500|-56900|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N19|CLI|-21000|-56900|15000|4400|Reenviar el código al usuario y compensar la saga si aplica
+FIN|N20|CLI|-21000|-62200
+ACT|N21|CLI|-21000|-67500|15000|4400|Si la compra se anula: POST /reintegrar con la misma referencia
+DEC|N22|SRV|10000|-72800|20000|4400|¿Existe una venta con esa referencia?
+ACT|N23|SRV|10000|-78100|15000|3600|Sumar la cantidad y registrar el movimiento REI
+ACT|N24|BD|30500|-78100|14000|3600|UPDATE LocalidadesPartido; INSERT movimiento REI
+ACT|N25|SRV|10000|-83400|15000|3600|Responder 200 con RespuestaDto OK-000 y la disponibilidad reintegrada
+ACT|N26|SRV|-4500|-88700|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP (2.ª petición)
+ACT|N27|CLI|-21000|-88700|15000|4400|Reenviar el código al usuario y compensar la saga si aplica (2.ª petición)
+FIN|N28|CLI|-21000|-94000
+ACT|N29|CLI|-21000|-99300|15000|4400|Continuar la compensación de la saga
+FIN|N30|CLI|-21000|-104600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||30500,-17150;10000,-17150
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12||
+FLU|N12|N13||30500,-33050;10000,-33050
+FLU|N13|N14|Sí|
+FLU|N14|N15|Sí|
+FLU|N15|N16||
+FLU|N16|N17||30500,-48950;10000,-48950
+FLU|N5|N18|No: API-001 · 401|-4500,-3900
+FLU|N6|N18|No: DATA-001 · 400|-4500,-9200
+FLU|N9|N18|No: SYS-001 · 500|-4500,-19800
+FLU|N10|N18|No: FIFA-002 · 404|-4500,-25100
+FLU|N14|N18|No: FIFA-003 · 409|-4500,-41000
+FLU|N18|N19||
+FLU|N19|N20||
+FLU|N17|N21||10000,-67500
+FLU|N21|N22||-21000,-72800
+FLU|N22|N23|Sí|
+FLU|N23|N24||
+FLU|N24|N25||30500,-80750;10000,-80750
+FLU|N22|N26|No: FIFA-005 · 404|-4500,-72800
+FLU|N26|N27||
+FLU|N27|N28||
+FLU|N25|N29||10000,-99300
+FLU|N29|N30||
+FLU|N13|N17|No: misma respuesta|-1000,-35700;-1000,-51600

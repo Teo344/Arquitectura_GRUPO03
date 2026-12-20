@@ -1,0 +1,282 @@
+PAQ|seguridad|ec.edu.monster.seguridad|0|0|1
+PAQ|controladores.recursos|ec.edu.monster.controladores.recursos|1|0|2
+PAQ|vista|ec.edu.monster.vista|1|1|2
+PAQ|servicios|ec.edu.monster.servicios|2|0|2
+PAQ|datos|ec.edu.monster.datos|3|0|1
+PAQ|modelo|ec.edu.monster.modelo|4|0|1
+CLASE|controladores.recursos|ConfiguracionJaxRs|ApplicationPath|C
+OP|ConfiguracionJaxRs|+|getProperties|Map<String,Object>|||0
+CLASE|controladores.recursos|LocalidadRecurso|Resource|C
+ATR|LocalidadRecurso|-|servicioPartido|ServicioPartido|0|
+ATR|LocalidadRecurso|-|servicioDisponibilidad|ServicioDisponibilidad|0|
+OP|LocalidadRecurso|+|localidad|RespuestaDto|String codigo||0
+OP|LocalidadRecurso|+|decrementar|RespuestaDto|String codigo;SolicitudDisponibilidadDto solicitud||0
+OP|LocalidadRecurso|+|reintegrar|RespuestaDto|String codigo;SolicitudDisponibilidadDto solicitud||0
+CLASE|controladores.recursos|MapeadorExcepciones|Provider|C
+OP|MapeadorExcepciones|+|toResponse|Response|Throwable error||0
+OP|MapeadorExcepciones|+|respuesta|Response|ExcepcionServicio error||1
+OP|MapeadorExcepciones|-|mensaje|String|Response.StatusType estado||1
+OP|MapeadorExcepciones|-|construir|Response|int estado;ErrorServicio cuerpo||1
+CLASE|controladores.recursos|PartidoRecurso|Resource|C
+ATR|PartidoRecurso|-|servicio|ServicioPartido|0|
+ATR|PartidoRecurso|-|cabeceras|HttpHeaders|0|
+OP|PartidoRecurso|+|disponibles|RespuestaDto|||0
+OP|PartidoRecurso|+|partido|RespuestaDto|String codigo||0
+OP|PartidoRecurso|+|localidades|RespuestaDto|String codigo||0
+OP|PartidoRecurso|+|crear|RespuestaDto|SolicitudPartidoFifaDto solicitud||0
+OP|PartidoRecurso|+|actualizar|RespuestaDto|String codigo;SolicitudPartidoFifaDto solicitud||0
+OP|PartidoRecurso|+|eliminar|RespuestaDto|String codigo||0
+OP|PartidoRecurso|-|cuerpo|SolicitudPartidoFifaDto|SolicitudPartidoFifaDto solicitud||0
+CLASE|controladores.recursos|ProveedorJson|Provider|C
+ATR|ProveedorJson|-|PAQUETE|String|1|
+OP|ProveedorJson|+|isReadable|boolean|Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio||0
+OP|ProveedorJson|+|readFrom|Object|Class<Object> tipo;Type generico;Annotation[] anotaciones;MediaType medio;MultivaluedMap<String,String> cabeceras;InputStream entrada||0
+OP|ProveedorJson|+|isWriteable|boolean|Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio||0
+OP|ProveedorJson|+|writeTo|void|Object valor;Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio;MultivaluedMap<String,Object> cabeceras;OutputStream salida||0
+OP|ProveedorJson|-|esJson|boolean|MediaType medio||1
+CLASE|datos|CierreAplicacion||C
+OP|CierreAplicacion|+|contextDestroyed|void|ServletContextEvent evento||0
+CLASE|datos|ConexionBD||C
+ATR|ConexionBD|-|ARCHIVO|String|1|
+ATR|ConexionBD|-|propiedades|Properties|0|
+ATR|ConexionBD|-|pool|HikariDataSource|0|
+OP|ConexionBD|-|ConexionBD|||Constructor|0
+OP|ConexionBD|+|getInstancia|ConexionBD|||1
+OP|ConexionBD|+|propiedad|String|String nombre||0
+OP|ConexionBD|+|obtenerConexion|Connection|||0
+OP|ConexionBD|+|cerrar|void|||0
+CLASE|datos|LocalidadDao||C
+ATR|LocalidadDao|-|COLUMNAS|String|1|
+OP|LocalidadDao|+|conDisponibilidad|List<LocalidadPartido>|Connection cn;String partido||0
+OP|LocalidadDao|+|buscar|LocalidadPartido|Connection cn;String codigo||0
+OP|LocalidadDao|+|buscarBloqueando|LocalidadPartido|Connection cn;String codigo||0
+OP|LocalidadDao|+|decrementar|Integer|Connection cn;String codigo;int cantidad||0
+OP|LocalidadDao|+|sumar|int|Connection cn;String codigo;int cantidad||0
+OP|LocalidadDao|+|movimiento|Integer|Connection cn;String referencia;String localidad;String tipo||0
+OP|LocalidadDao|+|registrarMovimiento|void|Connection cn;String referencia;String localidad;String tipo;int cantidad||0
+OP|LocalidadDao|+|insertar|void|Connection cn;LocalidadPartido l||0
+OP|LocalidadDao|+|actualizarDatos|void|Connection cn;LocalidadPartido l||0
+OP|LocalidadDao|+|eliminarPorPartido|void|Connection cn;String partido||0
+OP|LocalidadDao|-|leer|LocalidadPartido|ResultSet rs||1
+CLASE|datos|PartidoDao||C
+ATR|PartidoDao|-|COLUMNAS|String|1|
+OP|PartidoDao|+|disponibles|List<PartidoFutbol>|Connection cn;LocalDateTime fechaReferencia||0
+OP|PartidoDao|+|buscar|PartidoFutbol|Connection cn;String codigo||0
+OP|PartidoDao|+|insertar|void|Connection cn;PartidoFutbol p||0
+OP|PartidoDao|+|actualizar|void|Connection cn;PartidoFutbol p||0
+OP|PartidoDao|+|tieneVentas|boolean|Connection cn;String codigo||0
+OP|PartidoDao|+|eliminar|void|Connection cn;String codigo||0
+OP|PartidoDao|-|leer|PartidoFutbol|ResultSet rs||1
+CLASE|datos|UtilSql||C
+OP|UtilSql|-|UtilSql|||Constructor|0
+OP|UtilSql|+|lista|List<T>|Connection cn;String sql;Lector<T> lector;Object... parametros||1
+OP|UtilSql|+|uno|T|Connection cn;String sql;Lector<T> lector;Object... parametros||1
+OP|UtilSql|+|entero|Integer|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|+|ejecutar|int|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|+|fecha|LocalDateTime|ResultSet rs;int columna||1
+OP|UtilSql|+|enteroONull|Integer|ResultSet rs;int columna||1
+OP|UtilSql|+|recortar|String|String valor;int tamano||1
+OP|UtilSql|+|esDuplicado|boolean|SQLException e||1
+OP|UtilSql|+|esDeadlock|boolean|SQLException e||1
+OP|UtilSql|-|preparar|PreparedStatement|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|-|asignar|void|PreparedStatement ps;int indice;Object valor||1
+CLASE|datos|Lector||I
+OP|Lector|+|leer|T|ResultSet rs||0
+CLASE|modelo|CodigoError|Enum|C
+ATR|CodigoError|+|API_001||0|EnumConstant
+ATR|CodigoError|+|DATA_001||0|EnumConstant
+ATR|CodigoError|+|FIFA_001||0|EnumConstant
+ATR|CodigoError|+|FIFA_002||0|EnumConstant
+ATR|CodigoError|+|FIFA_003||0|EnumConstant
+ATR|CodigoError|+|FIFA_004||0|EnumConstant
+ATR|CodigoError|+|FIFA_005||0|EnumConstant
+ATR|CodigoError|+|SYS_001||0|EnumConstant
+ATR|CodigoError|-|codigo|String|0|
+ATR|CodigoError|-|mensaje|String|0|
+ATR|CodigoError|-|estadoHttp|int|0|
+OP|CodigoError|+|getCodigo|String|||0
+OP|CodigoError|+|getMensaje|String|||0
+OP|CodigoError|+|getEstadoHttp|int|||0
+CLASE|modelo|LocalidadPartido|record|C
+ATR|LocalidadPartido|+|codigo|String|0|
+ATR|LocalidadPartido|+|descripcion|String|0|
+ATR|LocalidadPartido|+|partidoCodigo|String|0|
+ATR|LocalidadPartido|+|disponibilidad|int|0|
+ATR|LocalidadPartido|+|precio|BigDecimal|0|
+OP|LocalidadPartido|+|conDisponibilidad|LocalidadPartido|int nueva||0
+CLASE|modelo|PartidoFutbol|record|C
+ATR|PartidoFutbol|+|codigo|String|0|
+ATR|PartidoFutbol|+|equipoLocal|String|0|
+ATR|PartidoFutbol|+|equipoVisitante|String|0|
+ATR|PartidoFutbol|+|fechaHora|LocalDateTime|0|
+ATR|PartidoFutbol|+|estadioCodigo|String|0|
+CLASE|modelo|ResultadoDisponibilidad|record|C
+ATR|ResultadoDisponibilidad|+|localidad|LocalidadPartido|0|
+ATR|ResultadoDisponibilidad|+|referencia|String|0|
+ATR|ResultadoDisponibilidad|+|cantidad|int|0|
+ATR|ResultadoDisponibilidad|+|repetida|boolean|0|
+CLASE|seguridad|FiltroClaveApi|Provider|C
+ATR|FiltroClaveApi|+|CABECERA|String|1|
+OP|FiltroClaveApi|+|filter|void|ContainerRequestContext contexto||0
+CLASE|servicios|ExcepcionServicio||C
+ATR|ExcepcionServicio|-|codigo|String|0|
+ATR|ExcepcionServicio|-|estadoHttp|int|0|
+ATR|ExcepcionServicio|-|detalles|List<String>|0|
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError error|Constructor|0
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError error;List<String> detalles|Constructor|0
+OP|ExcepcionServicio|#|ExcepcionServicio||String codigo;String mensaje;int estadoHttp;List<String> detalles|Constructor|0
+OP|ExcepcionServicio|+|getCodigo|String|||0
+OP|ExcepcionServicio|+|getEstadoHttp|int|||0
+OP|ExcepcionServicio|+|es|boolean|CodigoError error||0
+OP|ExcepcionServicio|+|getErrorServicio|ErrorServicio|||0
+CLASE|servicios|ErrorServicio||C
+ATR|ErrorServicio|+|estado|String|0|
+ATR|ErrorServicio|+|codigo|String|0|
+ATR|ErrorServicio|+|mensaje|String|0|
+ATR|ErrorServicio|+|detalles|List<String>|0|
+OP|ErrorServicio|+|ErrorServicio||String codigo;String mensaje;List<String> detalles|Constructor|0
+CLASE|servicios|ServicioDisponibilidad|ApplicationScoped|C
+ATR|ServicioDisponibilidad|-|DECREMENTO|String|1|
+ATR|ServicioDisponibilidad|-|REINTEGRO|String|1|
+ATR|ServicioDisponibilidad|-|localidadDao|LocalidadDao|0|
+ATR|ServicioDisponibilidad|-|validacion|ServicioValidacion|0|
+OP|ServicioDisponibilidad|+|decrementar|ResultadoDisponibilidad|String localidad;Integer cantidad;String referencia||0
+OP|ServicioDisponibilidad|+|reintegrar|ResultadoDisponibilidad|String localidad;String referencia||0
+OP|ServicioDisponibilidad|-|bloquear|LocalidadPartido|Connection cn;String codigo||0
+CLASE|servicios|ServicioPartido|ApplicationScoped|C
+ATR|ServicioPartido|-|partidoDao|PartidoDao|0|
+ATR|ServicioPartido|-|localidadDao|LocalidadDao|0|
+ATR|ServicioPartido|-|validacion|ServicioValidacion|0|
+ATR|ServicioPartido|*|fechaReferencia|Optional<String>|0|
+OP|ServicioPartido|+|disponibles|List<PartidoFutbol>|||0
+OP|ServicioPartido|+|partido|PartidoFutbol|String codigo||0
+OP|ServicioPartido|+|localidades|List<LocalidadPartido>|String partido||0
+OP|ServicioPartido|+|localidad|LocalidadPartido|String codigo||0
+OP|ServicioPartido|+|sincronizar|PartidoFutbol|SolicitudPartidoFifaDto s||0
+OP|ServicioPartido|+|eliminar|void|String codigo||0
+OP|ServicioPartido|-|sincronizarLocalidad|void|Connection cn;String partido;SolicitudLocalidadFifaDto l||0
+OP|ServicioPartido|-|existente|PartidoFutbol|Connection cn;String codigo||0
+OP|ServicioPartido|-|mayusculas|String|String valor||1
+CLASE|servicios|ServicioValidacion||C
+ATR|ServicioValidacion|-|CODIGO|Pattern|1|
+OP|ServicioValidacion|+|validarCodigo|String|String valor||0
+OP|ServicioValidacion|+|validarCantidad|int|Integer cantidad||0
+OP|ServicioValidacion|+|validarTexto|String|String valor||0
+OP|ServicioValidacion|+|validarFechaHora|LocalDateTime|String valor||0
+CLASE|servicios|Transaccion||C
+OP|Transaccion|-|Transaccion|||Constructor|0
+OP|Transaccion|+|ejecutar|T|Trabajo<T> trabajo||1
+OP|Transaccion|+|consultar|T|Trabajo<T> consulta||1
+OP|Transaccion|+|ahora|LocalDateTime|Connection cn||1
+OP|Transaccion|-|intentar|T|Trabajo<T> trabajo||1
+OP|Transaccion|-|deshacer|void|Connection cn||1
+OP|Transaccion|-|traducir|RuntimeException|SQLException e||1
+CLASE|servicios|Trabajo||I
+OP|Trabajo|+|ejecutar|T|Connection cn||0
+CLASE|servicios|ExcepcionDuplicado||C
+OP|ExcepcionDuplicado|+|ExcepcionDuplicado||SQLException causa|Constructor|0
+CLASE|vista|ConversorJson||C
+ATR|ConversorJson|-|GSON|Gson|1|
+OP|ConversorJson|-|ConversorJson|||Constructor|0
+OP|ConversorJson|+|escribir|String|Object valor||1
+OP|ConversorJson|+|leer|T|String texto;Class<T> tipo||1
+OP|ConversorJson|+|leer|T|JsonElement valor;Type tipo||1
+OP|ConversorJson|+|analizar|JsonElement|String texto||1
+OP|ConversorJson|-|validar|JsonElement|JsonElement valor;Type tipo||1
+OP|ConversorJson|-|validarLista|JsonElement|JsonElement valor;Type elemento||1
+OP|ConversorJson|-|validarObjeto|JsonElement|JsonElement valor;Class<?> clase||1
+OP|ConversorJson|-|campo|Field|Class<?> clase;String nombre||1
+OP|ConversorJson|-|esNumero|boolean|JsonElement valor||1
+OP|ConversorJson|-|esEntero|boolean|String texto||1
+OP|ConversorJson|-|exigir|void|boolean correcto;JsonElement valor;Class<?> clase||1
+CLASE|vista|DisponibilidadDto||C
+ATR|DisponibilidadDto|+|localidad|String|0|
+ATR|DisponibilidadDto|+|referencia|String|0|
+ATR|DisponibilidadDto|+|cantidad|int|0|
+ATR|DisponibilidadDto|+|disponibilidad|int|0|
+ATR|DisponibilidadDto|+|repetida|boolean|0|
+CLASE|vista|LocalidadDto||C
+ATR|LocalidadDto|+|codigo|String|0|
+ATR|LocalidadDto|+|descripcion|String|0|
+ATR|LocalidadDto|+|partidoCodigo|String|0|
+ATR|LocalidadDto|+|disponibilidad|int|0|
+ATR|LocalidadDto|+|precio|BigDecimal|0|
+CLASE|vista|Mapeador||C
+ATR|Mapeador|-|FECHA_HORA|DateTimeFormatter|1|
+OP|Mapeador|-|Mapeador|||Constructor|0
+OP|Mapeador|+|partido|PartidoDto|PartidoFutbol p||1
+OP|Mapeador|+|localidad|LocalidadDto|LocalidadPartido l||1
+OP|Mapeador|+|disponibilidad|DisponibilidadDto|ResultadoDisponibilidad r||1
+CLASE|vista|PartidoDto||C
+ATR|PartidoDto|+|codigo|String|0|
+ATR|PartidoDto|+|equipoLocal|String|0|
+ATR|PartidoDto|+|equipoVisitante|String|0|
+ATR|PartidoDto|+|fechaHora|String|0|
+ATR|PartidoDto|+|estadioCodigo|String|0|
+CLASE|vista|RespuestaDto||C
+ATR|RespuestaDto|+|estado|String|0|
+ATR|RespuestaDto|+|codigo|String|0|
+ATR|RespuestaDto|+|mensaje|String|0|
+ATR|RespuestaDto|+|datos|Object|0|
+OP|RespuestaDto|+|ok|RespuestaDto|Object datos||1
+OP|RespuestaDto|+|ok|RespuestaDto|Object datos;String mensaje||1
+CLASE|vista|SolicitudDisponibilidadDto||C
+ATR|SolicitudDisponibilidadDto|+|cantidad|Integer|0|
+ATR|SolicitudDisponibilidadDto|+|referencia|String|0|
+CLASE|vista|SolicitudLocalidadFifaDto||C
+ATR|SolicitudLocalidadFifaDto|+|codigo|String|0|
+ATR|SolicitudLocalidadFifaDto|+|descripcion|String|0|
+ATR|SolicitudLocalidadFifaDto|+|capacidad|int|0|
+ATR|SolicitudLocalidadFifaDto|+|precioBase|BigDecimal|0|
+CLASE|vista|SolicitudPartidoFifaDto||C
+ATR|SolicitudPartidoFifaDto|+|codigo|String|0|
+ATR|SolicitudPartidoFifaDto|+|equipoLocal|String|0|
+ATR|SolicitudPartidoFifaDto|+|equipoVisitante|String|0|
+ATR|SolicitudPartidoFifaDto|+|fechaHora|String|0|
+ATR|SolicitudPartidoFifaDto|+|estadioCodigo|String|0|
+ATR|SolicitudPartidoFifaDto|+|localidades|List<SolicitudLocalidadFifaDto>|0|
+ASOC|LocalidadRecurso|ServicioPartido|servicioPartido|1
+ASOC|LocalidadRecurso|ServicioDisponibilidad|servicioDisponibilidad|1
+ASOC|PartidoRecurso|ServicioPartido|servicio|1
+ASOC|ResultadoDisponibilidad|LocalidadPartido|localidad|1
+ASOC|ServicioDisponibilidad|LocalidadDao|localidadDao|1
+ASOC|ServicioDisponibilidad|ServicioValidacion|validacion|1
+ASOC|ServicioPartido|PartidoDao|partidoDao|1
+ASOC|ServicioPartido|LocalidadDao|localidadDao|1
+ASOC|ServicioPartido|ServicioValidacion|validacion|1
+ASOC|SolicitudPartidoFifaDto|SolicitudLocalidadFifaDto|localidades|0..*
+DEP|LocalidadRecurso|SolicitudDisponibilidadDto|create
+DEP|LocalidadRecurso|Mapeador|use
+DEP|LocalidadRecurso|RespuestaDto|use
+DEP|MapeadorExcepciones|ExcepcionServicio|create
+DEP|MapeadorExcepciones|ErrorServicio|create
+DEP|PartidoRecurso|ExcepcionServicio|create
+DEP|PartidoRecurso|Mapeador|use
+DEP|PartidoRecurso|RespuestaDto|use
+DEP|ProveedorJson|ExcepcionServicio|throw
+DEP|ProveedorJson|ConversorJson|use
+DEP|CierreAplicacion|ConexionBD|use
+DEP|ConexionBD|ExcepcionServicio|throw
+DEP|LocalidadDao|LocalidadPartido|create
+DEP|LocalidadDao|UtilSql|use
+DEP|PartidoDao|PartidoFutbol|create
+DEP|PartidoDao|UtilSql|use
+DEP|FiltroClaveApi|ExcepcionServicio|create
+DEP|FiltroClaveApi|ConexionBD|use
+DEP|FiltroClaveApi|MapeadorExcepciones|use
+DEP|ExcepcionServicio|ErrorServicio|create
+DEP|ServicioDisponibilidad|ExcepcionServicio|throw
+DEP|ServicioDisponibilidad|ResultadoDisponibilidad|create
+DEP|ServicioDisponibilidad|Transaccion|use
+DEP|ServicioPartido|ExcepcionServicio|throw
+DEP|ServicioPartido|PartidoFutbol|create
+DEP|ServicioPartido|LocalidadPartido|create
+DEP|ServicioPartido|Transaccion|use
+DEP|ServicioValidacion|ExcepcionServicio|throw
+DEP|Transaccion|ExcepcionDuplicado|create
+DEP|Transaccion|ExcepcionServicio|create
+DEP|Transaccion|ConexionBD|use
+DEP|Transaccion|UtilSql|use
+DEP|Mapeador|PartidoDto|create
+DEP|Mapeador|LocalidadDto|create
+DEP|Mapeador|DisponibilidadDto|create

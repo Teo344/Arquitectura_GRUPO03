@@ -1,0 +1,8 @@
+#|CU_01_Iniciar_Sesion|Caso de uso Iniciar sesión|ECUD1: INICIAR SESIÓN – REST JAVA MYSQL
+CU|ECUD1: Iniciar sesión|ECUD1|0|0|30000
+CU|ECUD18: Gestionar acceso denegado|ECUD18|48000|0|30000
+DEP|ECUD18|ECUD1|extend
+ACTOR|Usuario|Usuario|-42000|0
+ASOC|Usuario|ECUD1
+RECT|-19000|9800|67000|-5800
+TITULO|-17000|9300|65000|5300

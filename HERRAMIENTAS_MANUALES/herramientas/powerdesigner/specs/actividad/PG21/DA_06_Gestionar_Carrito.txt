@@ -1,0 +1,49 @@
+# DA6: Gestionar carrito
+AREA|15000|-70000
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|TicketPremium (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|TicketPremiumDB (MySQL)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Pulsar un asiento libre del mapa
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar POST /api/carrito/asientos/{codigo} con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD16)
+ACT|N6|SRV|10000|-9200|15000|3600|ServicioCarrito libera las reservas vencidas y busca el asiento
+ACT|N7|BD|30500|-9200|14000|3600|UPDATE Asientos vencidos a LIBRE; SELECT Asientos
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible?
+DEC|N9|SRV|10000|-19800|20000|4400|¿El asiento existe?
+DEC|N10|SRV|10000|-25100|20000|4400|¿El partido aún no empieza? (ECUD19)
+ACT|N11|SRV|10000|-30400|15000|3600|Reservarlo por 10 minutos solo si sigue LIBRE (UPDATE condicional)
+ACT|N12|BD|30500|-30400|14000|3600|UPDATE Asientos SET RESERVADO, ReservadoPor WHERE libre
+DEC|N13|SRV|10000|-35700|20000|4400|¿Se reservó (estaba libre)? (ECUD19)
+DEC|N14|SRV|10000|-41000|20000|4400|¿El carrito tiene 20 asientos o menos? (ECUD19)
+ACT|N15|SRV|10000|-46300|15000|3600|Responder 200 con RespuestaDto OK-000 y el carrito con precios y vencimiento
+ACT|N16|SRV|-4500|-51600|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N17|CLI|-21000|-51600|15000|4400|Mostrar el mensaje de error con su código
+FIN|N18|CLI|-21000|-56900
+ACT|N19|CLI|-21000|-62200|15000|4400|Mostrar el carrito; quitar un asiento o vaciarlo libera la reserva
+FIN|N20|CLI|-21000|-67500
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N10|N11|Sí|
+FLU|N11|N12||
+FLU|N12|N13||30500,-33050;10000,-33050
+FLU|N13|N14|Sí|
+FLU|N14|N15|Sí|
+FLU|N5|N16|No: AUTH-003 · 401|-4500,-3900
+FLU|N8|N16|No: SYS-001 · 500|-4500,-14500
+FLU|N9|N16|No: ASI-001 · 404|-4500,-19800
+FLU|N10|N16|No: PAR-002 · 409|-4500,-25100
+FLU|N13|N16|No: ASI-002 · 409|-4500,-35700
+FLU|N14|N16|No: CAR-002 · 409|-4500,-41000
+FLU|N16|N17||
+FLU|N17|N18||
+FLU|N15|N19||10000,-62200
+FLU|N19|N20||

@@ -1,0 +1,64 @@
+# Arquitectura pg2.1 - TicketPremium FIFA 2026 RESTful Java (tres servidores sobre MySQL en AWS RDS)
+TITULO|Arquitectura SOA – TicketPremium FIFA 2026 RESTful Java|Patrón MVC · 3 servicios REST por capas en Payara 7 · AWS RDS MySQL 8.4 (us-east-2) por túnel SSM 127.0.0.1:3307 · Frankfurter, OSRM y OpenStreetMap
+AREA|MAPA|Mapa base (internet)|-|-90000|30000|-72000|-50000|15399421
+SRV|OSM|Teselas de OpenStreetMap (tile.openstreetmap.org)|MAPA|-81000|-10000|5000|5000
+AREA|CONS|Consumidores (clientes)|-|-66000|30000|-42000|-50000|15399421
+AREA|MVC1|MVC – Consola|CONS|-64000|26000|-44000|9000|16777088
+AREA|MVC2|MVC – Escritorio|CONS|-64000|6500|-44000|-10500|16777088
+AREA|MVC3|MVC – Web|CONS|-64000|-13000|-44000|-30000|16777088
+AREA|MVC4|MVC – Móvil|CONS|-64000|-32500|-44000|-49500|16777088
+APP|CLI1|Cliente Consola (Java, HttpClient + Gson)|MVC1|-54000|19500|5500|5500
+APP|CLI2|Cliente Escritorio (Java Swing, HttpClient + Gson, mapa y QR)|MVC2|-54000|-3000|5500|5500
+APP|CLI3|Cliente Web (Servlets, JSP y Leaflet, HttpClient + Gson)|MVC3|-54000|-22500|5500|5500
+APP|CLI4|Cliente Móvil (Android: Java + Kotlin Jetpack Compose, osmdroid y ZXing)|MVC4|-54000|-42000|5500|5500
+AREA|SRV|PC del grupo – Payara Server 7 (Jakarta EE 11 · Java 21), puerto 8080, y túnel SSM|-|-34000|30000|46000|-50000|15399421
+AREA|TP|WS_TICKETPREMIUM_JAVA_REST /api – comercializadora|SRV|-32000|27500|44000|-14500|16777088
+AREA|CTRL|Controlador y vista · controladores.recursos / vista|TP|-30000|25000|2000|7000|8454143
+AREA|SEG|Seguridad · seguridad|TP|6000|25000|42000|7000|8454143
+AREA|MOD|Modelo · servicios / datos / integracion / modelo|TP|-30000|4000|42000|-13500|8454143
+SRV|WS|Recursos REST (Autenticacion, Catalogo, Partido, Localidad, Estadio, Pais, Cliente, Carrito, Factura, PagoQr, Conversion, MapaEstadios, Reporte)|CTRL|-22000|19500|5000|5000
+COMP|MAP|MapeadorExcepciones, ProveedorJson y DTO JSON (Respuesta, Carrito, Factura...)|CTRL|-6000|13500|5500|5500
+COMP|MAN|ManejadorAutenticacion (ContainerRequestFilter @Protegido)|SEG|15000|19500|5500|5500
+COMP|TOK|GestorToken (token Bearer con rol ADMIN o CLIENTE)|SEG|33000|19500|5500|5500
+COMP|SER|Servicios de negocio (Autenticacion, Catalogo, Carrito, Venta con saga y compensación, PagoQr, Conversion, MapaEstadios, Validacion)|MOD|-22000|-1000|5500|5500
+COMP|DAO|DAO JDBC y ConexionBD con HikariCP (Cliente, Estadio, Pais, Partido, Localidad, Asiento, Factura, Reporte)|MOD|5000|-1000|5500|5500
+COMP|INT|Integración (ClienteFifaRest, ClienteBancoRest, FrankfurterClient, OsrmClient)|MOD|30000|-1000|5500|5500
+AREA|FI|WS_FIFA_JAVA_REST /api – Federación|SRV|-32000|-18000|6000|-48500|16777088
+SRV|WSF|Recursos REST (Partido, Localidad: decrementar / reintegrar)|FI|-22000|-26000|5000|5000
+COMP|FCF|FiltroClaveApi de la FIFA (cabecera X-Clave-Api)|FI|-4000|-26000|5500|5500
+COMP|SVF|Servicios (Partido, Disponibilidad) y DAO JDBC con HikariCP|FI|-13000|-40000|5500|5500
+AREA|BA|WS_BANCO_JAVA_REST /api – Core bancario|SRV|8000|-18000|44000|-48500|16777088
+SRV|WSB|Recursos REST (Cliente, Credito, CobroQr: pagar / anular / imagen)|BA|17000|-26000|5000|5000
+COMP|FCB|FiltroClaveApi del Banco (cabecera X-Clave-Api)|BA|35000|-26000|5500|5500
+COMP|SVB|Servicios (Credito, CobroQr, GeneradorQR con ZXing) y DAO JDBC con HikariCP|BA|26000|-40000|5500|5500
+AREA|EXT|APIs externas (internet)|-|52000|30000|70000|-14500|15399421
+SRV|FRA|Frankfurter (tasas USD, MXN, CAD, EUR)|EXT|61000|19500|5000|5000
+SRV|OSRM|OSRM (router.project-osrm.org, ruta al estadio)|EXT|61000|-1000|5000|5000
+AREA|SQL|AWS us-east-2 – Amazon RDS MySQL 8.4 grupo03-mysql (privada, vía EC2 puente con agente SSM)|-|76000|30000|98000|-50000|15399421
+BD|BDT|TicketPremiumDB (9 tablas) – usr_ticket|SQL|87000|-1000|5500|5500
+BD|BDF|FifaDB (4 tablas) – usr_fifa|SQL|87000|-28000|5500|5500
+BD|BDB|BancoDB (7 tablas) – usr_banco|SQL|87000|-40000|5500|5500
+ENLACE|CLI1|WS|HTTP/JSON (Authorization: Bearer)|-38000,19500;-38000,19500
+ENLACE|CLI2|WS|HTTP/JSON (Authorization: Bearer)|-38000,-3000;-38000,19500
+ENLACE|CLI3|WS|HTTP/JSON (Authorization: Bearer)|-38000,-22500;-38000,19500
+ENLACE|CLI4|WS|HTTP/JSON (Authorization: Bearer)|-38000,-42000;-38000,19500
+ENLACE|CLI2|OSM|teselas (HTTPS)|-69000,-3000;-69000,-10000
+ENLACE|CLI3|OSM|teselas (HTTPS)|-69000,-22500;-69000,-10000
+ENLACE|CLI4|OSM|teselas (HTTPS)|-69000,-42000;-69000,-10000
+ENLACE|WS|MAN|filtra (@Protegido)
+ENLACE|MAN|TOK|valida el token y el rol
+ENLACE|WS|SER|invoca
+ENLACE|WS|MAP|arma la respuesta JSON|-14000,19500;-14000,13500
+ENLACE|SER|DAO|usa
+ENLACE|SER|INT|consulta y compensa|-22000,-11500;30000,-11500
+ENLACE|DAO|BDT|JDBC por túnel SSM 127.0.0.1:3307 (commit / rollback)|5000,-12500;74000,-12500;74000,-1000
+ENLACE|INT|OSRM|HTTPS / JSON
+ENLACE|INT|FRA|HTTPS / JSON|33000,5500;49000,5500;49000,19500
+ENLACE|INT|WSF|HTTP/JSON + X-Clave-Api|28000,-15500;-22000,-15500
+ENLACE|INT|WSB|HTTP/JSON + X-Clave-Api|32000,-16500;17000,-16500
+ENLACE|WSF|FCF|filtra la clave
+ENLACE|WSF|SVF|invoca
+ENLACE|WSB|FCB|filtra la clave
+ENLACE|WSB|SVB|invoca
+ENLACE|SVF|BDF|JDBC por túnel SSM|-13000,-46500;74000,-46500;74000,-28000
+ENLACE|SVB|BDB|JDBC por túnel SSM

@@ -1,0 +1,56 @@
+# DA10: Consultar mapa y ruta al estadio
+AREA|15000|-85900
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|TicketPremium (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|TicketPremiumDB (MySQL)|22000|39000
+CALLE|EXT|OSRM (rutas)|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Abrir Mapa de estadios
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/mapa-estadios/estadios con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD16)
+ACT|N6|SRV|10000|-9200|15000|3600|ServicioMapaEstadios obtiene estadios y puntos de partida
+ACT|N7|BD|30500|-9200|14000|3600|SELECT Estadios, PuntosPartida
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible?
+ACT|N9|SRV|10000|-19800|15000|3600|Responder 200 con RespuestaDto OK-000 y los estadios con coordenadas y punto sugerido
+ACT|N10|SRV|-4500|-25100|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N11|CLI|-21000|-25100|15000|4400|Mostrar el mensaje de error con su código
+FIN|N12|CLI|-21000|-30400
+ACT|N13|CLI|-21000|-35700|15000|4400|Elegir estadio y punto de partida; enviar GET /api/mapa-estadios/ruta
+DEC|N14|SRV|10000|-41000|20000|4400|¿Latitud y longitud dentro de rango?
+DEC|N15|SRV|10000|-46300|20000|4400|¿El estadio tiene ubicación registrada?
+ACT|N16|SRV|10000|-51600|15000|3600|OsrmClient pide la ruta en vehículo
+ACT|N17|EXT|47500|-51600|14000|3600|OSRM: GET /route/v1/driving
+DEC|N18|SRV|10000|-56900|20000|4400|¿OSRM respondió? (ECUD21)
+ACT|N19|SRV|10000|-62200|15000|3600|Responder 200 con RespuestaDto OK-000 y distancia, duración, geometría y pasos
+ACT|N20|SRV|-4500|-67500|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP (2.ª petición)
+ACT|N21|CLI|-21000|-67500|15000|4400|Mostrar el mensaje de error con su código (2.ª petición)
+FIN|N22|CLI|-21000|-72800
+ACT|N23|CLI|-21000|-78100|15000|4400|Dibujar la ruta en el mapa (la consola lista los pasos)
+FIN|N24|CLI|-21000|-83400
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N5|N10|No: AUTH-003 · 401|-4500,-3900
+FLU|N8|N10|No: SYS-001 · 500|-4500,-14500
+FLU|N10|N11||
+FLU|N11|N12||
+FLU|N9|N13||10000,-35700
+FLU|N13|N14||-21000,-41000
+FLU|N14|N15|Sí|
+FLU|N15|N16|Sí|
+FLU|N16|N17||
+FLU|N17|N18||47500,-54250;10000,-54250
+FLU|N18|N19|Sí|
+FLU|N14|N20|No: DATA-001 · 400|-4500,-41000
+FLU|N15|N20|No: EST-001 · 404|-4500,-46300
+FLU|N18|N20|No: EXT-004 · 503|-4500,-56900
+FLU|N20|N21||
+FLU|N21|N22||
+FLU|N19|N23||10000,-78100
+FLU|N23|N24||

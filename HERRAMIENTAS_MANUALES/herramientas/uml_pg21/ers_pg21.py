@@ -1,4 +1,4 @@
-"""Genera el ERS de pg2.1 TicketPremium FIFA 2026 (RESTful Java, SQL Server).
+"""Genera el ERS de pg2.1 TicketPremium FIFA 2026 (RESTful Java, MySQL).
 
 Uso:  py -3.15 -X utf8 ers_pg21.py
 
@@ -173,20 +173,20 @@ def contenido():
     caso = [
         ('p', 'La empresa TicketPremium S.A. comercializa los boletos del Mundial de Fútbol FIFA 2026, que se juega en dieciséis estadios de Estados Unidos, México y Canadá. Para vender necesita integrarse con dos sistemas externos: el de la Federación Internacional de Fútbol (FIFA), dueño de los partidos y de la disponibilidad de cada localidad, y el Core de un banco, que otorga crédito directo a los compradores y procesa los pagos con código QR.'),
         ('p', 'Se desea implementar un sistema de servicios de software basado en una Arquitectura Orientada a Servicios (SOA), la cual se atiene a las siguientes características:'),
-        ('li_caso', '**Tres sistemas independientes:** TicketPremium (comercializadora), la Federación FIFA y el Core bancario son tres servicios web RESTful, cada uno con su propia base de datos en SQL Server (TicketPremiumDB, FifaDB y BancoDB). Ningún sistema accede a la base de otro: se comunican solo por sus API REST, protegidas con una clave de API.'),
+        ('li_caso', '**Tres sistemas independientes:** TicketPremium (comercializadora), la Federación FIFA y el Core bancario son tres servicios web RESTful, cada uno con su propia base de datos en MySQL (TicketPremiumDB, FifaDB y BancoDB). Ningún sistema accede a la base de otro: se comunican solo por sus API REST, protegidas con una clave de API.'),
         ('li_caso', '**Dos roles de usuario:** el administrador mantiene los catálogos (países, estadios, localidades y partidos) y los clientes, vende a cualquier cliente y consulta el reporte de ventas; el cliente compra para sí mismo, paga con código QR y consulta sus facturas. Ambos inician sesión con su cédula o correo y reciben un token con su rol.'),
         ('li_caso', '**Venta de boletos:** el usuario reserva asientos en un carrito (10 minutos, hasta 20 asientos) y los factura con una de tres formas de pago: efectivo (12 % de descuento), crédito directo del banco (3 a 18 meses) o código QR del banco. La factura aplica IVA del 15 % y registra el nombre y la cédula del ocupante de cada asiento.'),
         ('li_caso', '**Integración entre sistemas (saga):** cada compra baja la disponibilidad en la Federación y, según la forma de pago, aprueba un crédito o genera un cobro QR en el banco; si un paso falla, los anteriores se compensan (el banco anula, la Federación reintegra y los asientos vuelven al carrito).'),
         ('li_caso', '**Servicios externos (mashup):** TicketPremium convierte los importes a USD, MXN, CAD o EUR con la API Frankfurter y calcula la ruta hasta el estadio con OSRM; el banco dibuja el código QR con ZXing. Los clientes reciben todo por la misma API REST.'),
         ('li_caso', '**Multicanal:** la aplicación se despliega como cliente de consola, cliente de escritorio (Java Swing), aplicación web y aplicación móvil (Android con Java (modelo, controlador y servicio) y Kotlin con Jetpack Compose (vista)); todos consumen la API de TicketPremium y aplican el patrón MVC.'),
         ('li_caso', 'Las reglas de negocio se validan siempre en el servidor y toda respuesta es estructurada: estado, código, mensaje y datos.'),
-        ('li_caso', 'El sistema será desarrollado con Java 21, Jakarta EE 11 y Payara Server 7, con una API REST (Jakarta RESTful Web Services) en JSON y bases de datos SQL Server.'),
+        ('li_caso', 'El sistema será desarrollado con Java 21, Jakarta EE 11 y Payara Server 7, con una API REST (Jakarta RESTful Web Services) en JSON y bases de datos MySQL.'),
     ]
 
     lista = lambda filas: [['Código', 'Requerimiento', 'Caso de uso', 'Actor']] + filas
     B = []
     B += [('h1', 'Introducción'),
-          ('p', 'Este documento de Especificación de Requerimientos de Software (ERS) sigue la norma IEEE 830 y forma parte de la documentación previa al desarrollo del sistema “TicketPremium FIFA 2026” (pg2.1). Detalla la arquitectura, las interfaces y los comportamientos funcionales de una solución de venta de boletos basada en servicios web RESTful en Java, compuesta por tres sistemas —TicketPremium, la Federación FIFA y el Core bancario— con bases de datos SQL Server, que integra servicios externos y es consumida por cuatro clientes: consola, escritorio Java Swing, web y móvil Android.'),
+          ('p', 'Este documento de Especificación de Requerimientos de Software (ERS) sigue la norma IEEE 830 y forma parte de la documentación previa al desarrollo del sistema “TicketPremium FIFA 2026” (pg2.1). Detalla la arquitectura, las interfaces y los comportamientos funcionales de una solución de venta de boletos basada en servicios web RESTful en Java, compuesta por tres sistemas —TicketPremium, la Federación FIFA y el Core bancario— con bases de datos MySQL, que integra servicios externos y es consumida por cuatro clientes: consola, escritorio Java Swing, web y móvil Android.'),
           ('h1', 'Propósito'),
           ('p', 'El propósito del presente documento es listar, definir y detallar los requerimientos funcionales y no funcionales de los tres sistemas, de manera que sirva como referencia única para el diseño, la implementación y las pruebas de los servidores, de las bases de datos y de los cuatro clientes.'),
           ('p', 'Está dirigido a los integrantes del equipo de desarrollo y al docente tutor, y establece el escenario para la fase de diseño (casos de uso detallados, diagramas UML y modelo de datos).'),
@@ -249,15 +249,15 @@ def contenido():
               ['6.', 'Frankfurter API', 'https://frankfurter.dev/', '2026', 'Frankfurter'],
               ['7.', 'OSRM API Documentation', 'https://project-osrm.org/docs/v5.24.0/api/', '2026', 'Project OSRM'],
               ['8.', 'Jakarta EE 11 Platform', 'https://jakarta.ee/specifications/platform/11/', '2025', 'Eclipse Foundation'],
-              ['9.', 'Microsoft SQL Server documentation', 'https://learn.microsoft.com/sql/sql-server/', '2026', 'Microsoft'],
+              ['9.', 'MySQL 8.4 Reference Manual', 'https://dev.mysql.com/doc/refman/8.4/en/', '2026', 'Oracle'],
           ]),
           ('h1', 'Visión General del Documento'),
           ('p', 'Este documento consta de tres módulos. El primero contiene la introducción y una visión general de la ERS. El segundo describe el sistema: su perspectiva, funciones, entorno, usuarios, restricciones y dependencias. El tercero define, por sistema (TicketPremium, Federación FIFA y Core bancario), los requisitos, las reglas de negocio, los códigos de respuesta y los requisitos no funcionales.'),
           ('h1', 'Descripción General'),
-          ('p', 'El sistema se compone de tres servicios web RESTful publicados en Payara Server 7, cada uno con su base de datos SQL Server. TicketPremium es el único que atiende a los usuarios: orquesta la venta e integra, desde el servidor, la Federación FIFA, el Core bancario, Frankfurter y OSRM.'),
+          ('p', 'El sistema se compone de tres servicios web RESTful publicados en Payara Server 7, cada uno con su base de datos MySQL. TicketPremium es el único que atiende a los usuarios: orquesta la venta e integra, desde el servidor, la Federación FIFA, el Core bancario, Frankfurter y OSRM.'),
           ('h2', 'Perspectiva del Producto'),
           ('p', 'Los tres servidores (WS_TICKETPREMIUM_JAVA_REST, WS_FIFA_JAVA_REST y WS_BANCO_JAVA_REST) se organizan en las mismas capas: recursos JAX-RS (controladores), servicios con las reglas de negocio, acceso a datos (DAO con JDBC y HikariCP), modelo, seguridad y vista (DTO). TicketPremium agrega la capa de integración con los clientes REST de la Federación y del banco y con Frankfurter y OSRM. Los cuatro clientes consumen solo la API de TicketPremium y aplican internamente el patrón MVC.'),
-          ('figura', 'Diagrama de arquitectura del sistema', 'arquitectura con los 4 clientes, Payara con los 3 servicios por capas, SQL Server con las 3 bases, Frankfurter y OSRM (05_ARQUITECTURA)'),
+          ('figura', 'Diagrama de arquitectura del sistema', 'arquitectura con los 4 clientes, Payara con los 3 servicios por capas, AWS RDS MySQL con las 3 bases, Frankfurter y OSRM (05_ARQUITECTURA)'),
           ('h2', 'Funciones del Producto (software)'),
           ('p', 'Las funciones del sistema se agrupan por sistema:'),
           ('li', 'TicketPremium: autenticar al usuario y emitir un token con su rol, mantener catálogos y clientes, mostrar partidos y asientos, reservar en el carrito, facturar con efectivo, crédito o QR, pagar el QR, consultar facturas, convertir monedas y calcular la ruta al estadio.'),
@@ -266,11 +266,11 @@ def contenido():
           ('li', 'Transversal: validar en el servidor todas las reglas de negocio, proteger cada API (token o clave de API) y responder siempre de forma estructurada.'),
           ('figura', 'Diagrama de casos de uso general del sistema', 'CU general de TicketPremium con el actor abstracto Usuario, que especializan Administrador, Cliente y las cuatro aplicaciones cliente (01_CASOS_USO)'),
           ('h2', 'Condiciones del Entorno'),
-          ('p', 'Los tres servidores se despliegan en el mismo dominio de Payara Server 7 (puerto 8080) y cada uno se conecta por JDBC a su base en SQL Server (instancia local SQL Server 2022 Express o la instancia del grupo en AWS RDS por el túnel SSM). TicketPremium llama a la Federación y al banco por HTTP con su clave de API, y a Frankfurter y OSRM por HTTPS. Se definen los siguientes ambientes:'),
+          ('p', 'Los tres servidores se despliegan en el mismo dominio de Payara Server 7 (puerto 8080) y cada uno se conecta por JDBC a su base en MySQL 8.4 (instancia del grupo en AWS RDS, grupo03-mysql, por el túnel SSM en 127.0.0.1:3307). TicketPremium llama a la Federación y al banco por HTTP con su clave de API, y a Frankfurter y OSRM por HTTPS. Se definen los siguientes ambientes:'),
           ('tabla', 'Ambientes de ejecución', [
               ['Ambiente', 'Base de datos', 'Configuración', 'Uso'],
-              ['Desarrollo', 'SQL Server Express local con TCP/IP en el puerto 1433.', 'db.properties de cada servidor con su base, usuario (usr_ticket, usr_fifa, usr_banco) y claves de API.', 'Construcción y pruebas de cada integrante.'],
-              ['Integración y pruebas', 'SQL Server local o AWS RDS SQL Server por el túnel (127.0.0.1:1434).', 'Las tres bases cargadas con los scripts 01, 02 y 00 de 03. BDD.', 'Pruebas con los cuatro clientes y las compras de punta a punta.'],
+              ['Desarrollo', 'MySQL 8.4 en AWS RDS (grupo03-mysql) por el túnel SSM en 127.0.0.1:3307.', 'db.properties de cada servidor con su base, usuario (usr_ticket, usr_fifa, usr_banco) y claves de API.', 'Construcción y pruebas de cada integrante.'],
+              ['Integración y pruebas', 'AWS RDS MySQL 8.4 (grupo03-mysql, us-east-2) por el túnel SSM (127.0.0.1:3307).', 'Las tres bases cargadas con los scripts 01, 02 y 00 de 03. BDD.', 'Pruebas con los cuatro clientes y las compras de punta a punta.'],
               ['Presentación', 'Igual que integración, con los datos recargados el día de la demostración.', 'Los scripts del banco se recargan porque las reglas de crédito dependen de la fecha.', 'Demostración con los cuatro clientes conectados.'],
           ]),
           ('h2', 'Características de los Usuarios'),
@@ -278,12 +278,12 @@ def contenido():
           ('ficha', 'Usuario administrador', [['Tipo de usuario', 'Administrador (rol ADMIN)'], ['Formación', 'Personal de TicketPremium que conoce el calendario del Mundial y la venta de boletos.'], ['Habilidades', 'Manejo de interfaces gráficas y de consola.'], ['Actividades', 'Mantener países, estadios, localidades, partidos y clientes, vender boletos a cualquier cliente y consultar el reporte de ventas por partido.']]),
           ('ficha', 'Usuario cliente', [['Tipo de usuario', 'Cliente (rol CLIENTE)'], ['Formación', 'No requerida.'], ['Habilidades', 'Uso de aplicaciones web o móviles; cámara del celular para leer el código QR.'], ['Actividades', 'Consultar partidos y asientos, comprar boletos para sí mismo, pagar con QR, consultar sus facturas y créditos y ver la ruta al estadio.']]),
           ('h2', 'Interfaces Externas'),
-          ('p', 'Las interfaces externas son: las tres bases SQL Server, a las que cada servidor accede solo a la suya (TicketPremiumDB con 9 tablas, FifaDB con 4 y BancoDB con 7); las API REST de la Federación y del banco, que consume TicketPremium; la API Frankfurter (tipos de cambio); el servicio OSRM (rutas); y las teselas de OpenStreetMap, que solo usan los clientes con mapa. Los clientes nunca acceden a las bases, a la Federación, al banco ni a Frankfurter u OSRM.'),
+          ('p', 'Las interfaces externas son: las tres bases MySQL, a las que cada servidor accede solo a la suya (TicketPremiumDB con 9 tablas, FifaDB con 4 y BancoDB con 7); las API REST de la Federación y del banco, que consume TicketPremium; la API Frankfurter (tipos de cambio); el servicio OSRM (rutas); y las teselas de OpenStreetMap, que solo usan los clientes con mapa. Los clientes nunca acceden a las bases, a la Federación, al banco ni a Frankfurter u OSRM.'),
           ('figura', 'Modelo entidad-relación de TicketPremiumDB', 'MER físico de TicketPremiumDB (02. MER)'),
           ('figura', 'Modelo entidad-relación de FifaDB', 'MER físico de FifaDB (02. MER)'),
           ('figura', 'Modelo entidad-relación de BancoDB', 'MER físico de BancoDB (02. MER)'),
           ('h2', 'Restricciones'),
-          ('li', 'Cada sistema tiene su propia base SQL Server y su propio usuario de base con permisos mínimos; ningún sistema lee la base de otro.'),
+          ('li', 'Cada sistema tiene su propia base MySQL y su propio usuario de base con permisos mínimos; ningún sistema lee la base de otro.'),
           ('li', 'La comunicación entre sistemas es solo por REST con clave de API; la de los clientes con TicketPremium, solo con token de sesión.'),
           ('li', 'El backend se programa en Java 21 con Jakarta EE 11 (Jakarta REST, CDI y MicroProfile Config) sobre Payara Server 7.'),
           ('li', 'Los servicios externos son gratuitos y sin clave (Frankfurter, servidor público de OSRM y teselas de OSM); se deben respetar sus límites de uso.'),
@@ -292,7 +292,7 @@ def contenido():
           ('h2', 'Suposiciones y Dependencias'),
           ('p', 'Se depende de que los tres servidores estén desplegados y de que las claves de API configuradas en TicketPremium coincidan con las de la Federación y el banco.'),
           ('p', 'Se depende de los servicios externos Frankfurter y OSRM; si no responden, TicketPremium informa el error (EXT-001 o EXT-004) sin afectar a las ventas en dólares.'),
-          ('p', 'Se depende del controlador JDBC mssql-jdbc, de HikariCP, de Gson, de jbcrypt, de ZXing y de la implementación de Jakarta REST incluida en Payara.'),
+          ('p', 'Se depende del controlador JDBC MySQL Connector/J, de HikariCP, de Gson, de jbcrypt, de ZXing y de la implementación de Jakarta REST incluida en Payara.'),
           ('p', 'Si el cliente necesita cambiar algún requisito, se realiza con 7 días laborales de anticipación; el requisito afectado cambia tanto en el desarrollo como en el documento.'),
           ]
 
@@ -309,8 +309,8 @@ def contenido():
               ['Sistema operativo', 'Windows 11 / Android 7 (API 24) o superior', 'Sistemas operativos de los equipos y celulares.', 'Ejecutar los servidores y los clientes.'],
               ['Lenguaje y plataforma', 'Java SE 21 (LTS), Jakarta EE 11, Maven', 'Lenguaje y APIs empresariales de Java.', 'Construir los servidores y los clientes Java.'],
               ['Servidor de aplicaciones', 'Payara Server 7 Community', 'Servidor compatible con Jakarta EE.', 'Alojar los tres servidores y el cliente web.'],
-              ['Base de datos', 'Microsoft SQL Server 2022 (Express local o AWS RDS)', 'Gestor de base de datos relacional.', 'Almacenar TicketPremiumDB, FifaDB y BancoDB.'],
-              ['Cliente de base de datos', 'SQL Server Management Studio, DBeaver o sqlcmd', 'Herramientas para ejecutar scripts.', 'Cargar y verificar las bases.'],
+              ['Base de datos', 'MySQL 8.4 (AWS RDS)', 'Gestor de base de datos relacional.', 'Almacenar TicketPremiumDB, FifaDB y BancoDB.'],
+              ['Cliente de base de datos', 'MySQL Workbench, DBeaver o el cliente mysql', 'Herramientas para ejecutar scripts.', 'Cargar y verificar las bases.'],
               ['Tipos de cambio', 'Frankfurter API (HTTPS, JSON, sin clave)', 'Servicio público de tasas de referencia del BCE.', 'Convertir importes (RF-07, RF-09).'],
               ['Rutas', 'OSRM (HTTPS, JSON)', 'Motor de rutas sobre datos de OpenStreetMap.', 'Calcular la ruta al estadio (RF-10).'],
               ['Mapas', 'Teselas de OpenStreetMap; Leaflet, osmdroid y JXMapViewer2', 'Mapas libres y librerías que los dibujan.', 'Mostrar estadios y rutas en web, móvil y escritorio.'],
@@ -408,14 +408,14 @@ def contenido():
           ('h3', 'Objetivo General'),
           ('p', 'Para el sistema “TicketPremium FIFA 2026” se han identificado los siguientes requerimientos no funcionales sobre la tecnología, la arquitectura, la integración entre sistemas, la seguridad y la calidad del software.'),
           rnf('RNF-001', 'Arquitectura SOA con REST', 'Tres servicios RESTful independientes (TicketPremium, Federación FIFA y Core bancario) con recursos bajo /api, JSON y estados HTTP coherentes. Cada uno separa recursos, servicios, datos, modelo, seguridad y vista.'),
-          rnf('RNF-002', 'Base de datos por sistema', 'Cada sistema guarda sus datos en su propia base SQL Server (TicketPremiumDB, FifaDB y BancoDB), con claves primarias, foráneas, restricciones CHECK y un usuario de aplicación con permisos mínimos.'),
+          rnf('RNF-002', 'Base de datos por sistema', 'Cada sistema guarda sus datos en su propia base MySQL (TicketPremiumDB, FifaDB y BancoDB), con claves primarias, foráneas, restricciones CHECK y un usuario de aplicación con permisos mínimos.'),
           rnf('RNF-003', 'Integración entre sistemas', 'TicketPremium consume la Federación y el banco con java.net.http.HttpClient y clave de API, con 40 segundos de espera; todas las operaciones que cambian datos son idempotentes por referencia para poder reintentarse y compensarse sin duplicar efectos.'),
           rnf('RNF-004', 'Servicios externos', 'Frankfurter y OSRM se consumen solo desde el servidor de TicketPremium, con caché de tasas de 30 minutos; su falla se informa con EXT-001 o EXT-004 sin afectar a las ventas.'),
           rnf('RNF-005', 'Especificación de software', 'Los servidores y los clientes Java se desarrollan con Java SE 21 (LTS) y Jakarta EE 11 y se construyen con Maven; el móvil con Gradle (minSdk 24).'),
           rnf('RNF-006', 'Servidor de aplicaciones', 'Los tres servidores (WS_TICKETPREMIUM_JAVA_REST, WS_FIFA_JAVA_REST y WS_BANCO_JAVA_REST) y el cliente web se despliegan en Payara Server 7 Community en el puerto 8080.'),
           rnf('RNF-007', 'Patrón MVC en los clientes', 'Los cuatro clientes separan vista, controlador y servicio. La vista solo captura datos y muestra resultados; nunca calcula totales, valida credenciales ni llama a otros sistemas.'),
           rnf('RNF-008', 'Seguridad', 'Claves con BCrypt; token con rol que vence tras 30 minutos sin uso, validado en cada operación; clave de API entre sistemas; control de propiedad de facturas y cuentas; credenciales y claves fuera del repositorio.'),
-          rnf('RNF-009', 'Integridad y concurrencia', 'Las operaciones de cada base son transaccionales (commit o rollback) con bloqueo de filas (UPDLOCK); un asiento no se vende dos veces y la saga deja los tres sistemas consistentes ante una falla.'),
+          rnf('RNF-009', 'Integridad y concurrencia', 'Las operaciones de cada base son transaccionales (commit o rollback) con bloqueo de filas (SELECT … FOR UPDATE); un asiento no se vende dos veces y la saga deja los tres sistemas consistentes ante una falla.'),
           rnf('RNF-010', 'Manejo de errores', 'Cada servidor captura todas las excepciones y responde en JSON con el código y el mensaje de la tabla de códigos y el estado HTTP correspondiente; nunca devuelve trazas de error.'),
           rnf('RNF-011', 'Configuración externa', 'La conexión a la base y las claves de API se leen de db.properties; los porcentajes, tiempos y URL, de microprofile-config.properties. Cambiar de ambiente solo requiere editar esos archivos.'),
           rnf('RNF-012', 'Usabilidad', 'Los clientes gráficos comparten la identidad visual y muestran mensajes claros en español; un estado nunca se comunica solo con color.', 'Media'),
@@ -452,11 +452,11 @@ def contenido():
           ('h3', 'Interfaces de Software'),
           ('li', 'Sistema operativo: Windows 11 y Android.'),
           ('li', 'Navegador web: Chrome, Firefox o Edge.'),
-          ('li', 'SQL Server 2022 y una herramienta para ejecutar los scripts (SSMS, DBeaver o sqlcmd).'),
+          ('li', 'MySQL 8.4 y una herramienta para ejecutar los scripts (MySQL Workbench, DBeaver o el cliente mysql).'),
           ('h3', 'Interfaces de Comunicación'),
           ('p', 'Los clientes y TicketPremium se comunican por HTTP con JSON y token Bearer; TicketPremium con la Federación y el banco por HTTP con JSON y clave de API, y con Frankfurter y OSRM por HTTPS. Cada servidor llega a su base por JDBC.'),
           ('h3', 'Base de Datos'),
-          ('p', 'El sistema utiliza tres bases SQL Server: TicketPremiumDB (9 tablas: Paises, Estadios, PuntosPartida, Localidades, Partidos, Clientes, Asientos, Facturas y DetallesFactura), FifaDB (4 tablas: PartidosFutbol, LocalidadesPartido, Asientos y MovimientosDisponibilidad) y BancoDB (7 tablas: Clientes, Cuentas, Movimientos, Creditos, Amortizaciones, CobrosQr y PagosQr). Cada servidor es el único componente que accede a su base.'),
+          ('p', 'El sistema utiliza tres bases MySQL: TicketPremiumDB (9 tablas: Paises, Estadios, PuntosPartida, Localidades, Partidos, Clientes, Asientos, Facturas y DetallesFactura), FifaDB (4 tablas: PartidosFutbol, LocalidadesPartido, Asientos y MovimientosDisponibilidad) y BancoDB (7 tablas: Clientes, Cuentas, Movimientos, Creditos, Amortizaciones, CobrosQr y PagosQr). Cada servidor es el único componente que accede a su base.'),
           ('toc', 'RECOMENDACIONES'),
           ('li', 'Recargar los datos del banco el día de la demostración: las reglas de crédito dependen de la fecha de los movimientos.'),
           ('li', 'Mantener iguales las claves de API de TicketPremium y de los otros dos sistemas en cada ambiente.'),
@@ -470,7 +470,7 @@ def contenido():
           ('p', 'Eclipse Foundation. (2025). Jakarta EE Platform 11. https://jakarta.ee/specifications/platform/11/'),
           ('p', 'Frankfurter. (2026). Frankfurter API documentation. https://frankfurter.dev/'),
           ('p', 'IEEE. (1998). IEEE Recommended Practice for Software Requirements Specifications (IEEE Std 830-1998).'),
-          ('p', 'Microsoft. (2026). SQL Server technical documentation. https://learn.microsoft.com/sql/sql-server/'),
+          ('p', 'Oracle. (2026). MySQL 8.4 Reference Manual. https://dev.mysql.com/doc/refman/8.4/en/'),
           ('p', 'Project OSRM. (2026). OSRM API documentation. https://project-osrm.org/docs/v5.24.0/api/'),
           ]
     return caso, B
@@ -543,8 +543,8 @@ def generar():
         for prefijo, nombre, ancho, alto in imagenes:
             if texto(p).startswith(prefijo):
                 poner_imagen(doc, p, REVISION / (nombre + '.png'), ancho, alto)
-    reemplazar_en_parrafos(body, [('EUREKABANK PARA SOA CON SOAP EN JAVA CON BDD LOCAL', 'TICKETPREMIUM FIFA 2026 PARA SOA CON RESTFUL EN JAVA CON BDD SQL SERVER'),
-                                  ('SOA CON SOAP EN JAVA CON BDD LOCAL', 'SOA CON RESTFUL EN JAVA CON BDD SQL SERVER'),
+    reemplazar_en_parrafos(body, [('EUREKABANK PARA SOA CON SOAP EN JAVA CON BDD LOCAL', 'TICKETPREMIUM FIFA 2026 PARA SOA CON RESTFUL EN JAVA CON BDD MYSQL'),
+                                  ('SOA CON SOAP EN JAVA CON BDD LOCAL', 'SOA CON RESTFUL EN JAVA CON BDD MYSQL'),
                                   ('EUREKABANK', 'TICKETPREMIUM FIFA 2026'), ('02/11/2026', FECHA)])
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(DESTINO))

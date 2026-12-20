@@ -1,0 +1,36 @@
+# DA11: Consultar partidos y disponibilidad
+AREA|15000|-48800
+CALLE|CLI|TicketPremium (ClienteFifaRest)|-30000|-12000
+CALLE|SRV|Federación FIFA (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|FifaDB (MySQL)|22000|39000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Necesitar precios y disponibilidad (ECUD5 o ECUD7)
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar GET /api/partidos/{codigo}/localidades con X-Clave-Api
+ACT|N4|SRV|10000|1400|15000|3600|FiltroClaveApi lee la cabecera X-Clave-Api
+DEC|N5|SRV|10000|-3900|20000|4400|¿Clave de API correcta? (ECUD17)
+ACT|N6|SRV|10000|-9200|15000|3600|ServicioPartido busca el partido y sus localidades
+ACT|N7|BD|30500|-9200|14000|3600|SELECT PartidosFutbol, LocalidadesPartido
+DEC|N8|SRV|10000|-14500|20000|4400|¿Base de datos disponible?
+DEC|N9|SRV|10000|-19800|20000|4400|¿El partido existe?
+ACT|N10|SRV|10000|-25100|15000|3600|Responder 200 con RespuestaDto OK-000 y las localidades con precio base y disponibles
+ACT|N11|SRV|-4500|-30400|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N12|CLI|-21000|-30400|15000|4400|Reenviar el código al usuario y compensar la saga si aplica
+FIN|N13|CLI|-21000|-35700
+ACT|N14|CLI|-21000|-41000|15000|4400|Combinar los datos con los de TicketPremium
+FIN|N15|CLI|-21000|-46300
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7||
+FLU|N7|N8||30500,-11850;10000,-11850
+FLU|N8|N9|Sí|
+FLU|N9|N10|Sí|
+FLU|N5|N11|No: API-001 · 401|-4500,-3900
+FLU|N8|N11|No: SYS-001 · 500|-4500,-14500
+FLU|N9|N11|No: FIFA-001 · 404|-4500,-19800
+FLU|N11|N12||
+FLU|N12|N13||
+FLU|N10|N14||10000,-41000
+FLU|N14|N15||

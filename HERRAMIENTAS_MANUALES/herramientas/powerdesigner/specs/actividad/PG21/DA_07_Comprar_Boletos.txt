@@ -1,0 +1,71 @@
+# DA7: Comprar boletos
+AREA|15000|-107100
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|TicketPremium (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|TicketPremiumDB (MySQL)|22000|39000
+CALLE|EXT|FIFA · Banco · Frankfurter|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir forma de pago (EFECTIVO, CREDITO o QR), plazo y moneda
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar POST /api/facturas/simulacion con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD16)
+DEC|N6|SRV|10000|-9200|20000|4400|¿Forma de pago válida y plazo de 3 a 18 meses?
+ACT|N7|SRV|10000|-14500|15000|3600|CalculadoraFactura: subtotal, 12 % EFECTIVO, IVA 15 % y total
+ACT|N8|EXT|47500|-14500|14000|3600|Banco: simular cuotas · Frankfurter: tasa de la moneda
+ACT|N9|SRV|10000|-19800|15000|3600|Responder 200 con RespuestaDto OK-000 y la simulación con totales, cuotas y total convertido
+ACT|N10|SRV|-4500|-25100|12000|3600|Compensar la saga y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N11|CLI|-21000|-25100|15000|4400|Mostrar el mensaje de error con su código
+FIN|N12|CLI|-21000|-30400
+ACT|N13|CLI|-21000|-35700|15000|4400|Escribir los ocupantes y enviar POST /api/facturas
+DEC|N14|SRV|10000|-41000|20000|4400|¿Carrito con asientos, ocupantes válidos y sin repetir? (ECUD19)
+ACT|N15|SRV|10000|-46300|15000|3600|Saga 1: pasar los asientos del carrito a la factura
+ACT|N16|BD|30500|-46300|14000|3600|UPDATE Asientos SET ReservadoPor = FAC-…
+ACT|N17|SRV|10000|-51600|15000|3600|Saga 2: bajar la disponibilidad por localidad (ECUD12)
+ACT|N18|EXT|47500|-51600|14000|3600|FIFA: POST /api/localidades/{codigo}/decrementar
+DEC|N19|SRV|10000|-56900|20000|4400|¿Hay disponibilidad en la Federación? (ECUD19)
+ACT|N20|SRV|10000|-62200|15000|3600|Saga 3: crédito (ECUD13-14) o cobro QR de 15 min (ECUD15)
+ACT|N21|EXT|47500|-62200|14000|3600|Banco: POST /api/creditos o POST /api/cobros-qr
+DEC|N22|SRV|10000|-67500|20000|4400|¿El banco aprobó el crédito o creó el cobro? (ECUD20)
+ACT|N23|SRV|10000|-72800|15000|3600|Saga 4: guardar la factura y sus detalles con los ocupantes
+ACT|N24|BD|30500|-72800|14000|3600|INSERT Facturas, DetallesFactura; UPDATE Asientos VENDIDO
+DEC|N25|SRV|10000|-78100|20000|4400|¿La transacción se confirmó? (si no, compensar)
+ACT|N26|SRV|10000|-83400|15000|3600|Responder 200 con RespuestaDto OK-000 y la factura PAGADA o PENDIENTE_QR, el crédito o el cobro QR
+ACT|N27|SRV|-4500|-88700|12000|3600|Compensar la saga y JSON {estado, codigo, mensaje} con estado HTTP (2.ª petición)
+ACT|N28|CLI|-21000|-88700|15000|4400|Mostrar el mensaje de error con su código (2.ª petición)
+FIN|N29|CLI|-21000|-94000
+ACT|N30|CLI|-21000|-99300|15000|4400|Mostrar la factura; con QR continuar en ECUD8
+FIN|N31|CLI|-21000|-104600
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8||
+FLU|N8|N9||47500,-17150;10000,-17150
+FLU|N5|N10|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N10|No: FAC-002/006 · 400|-4500,-9200
+FLU|N10|N11||
+FLU|N11|N12||
+FLU|N9|N13||10000,-35700
+FLU|N13|N14||-21000,-41000
+FLU|N14|N15|Sí|
+FLU|N15|N16||
+FLU|N16|N17||30500,-48950;10000,-48950
+FLU|N17|N18||
+FLU|N18|N19||47500,-54250;10000,-54250
+FLU|N19|N20|Sí|
+FLU|N20|N21||
+FLU|N21|N22||47500,-64850;10000,-64850
+FLU|N22|N23|Sí|
+FLU|N23|N24||
+FLU|N24|N25||30500,-75450;10000,-75450
+FLU|N25|N26|Sí|
+FLU|N14|N27|No: CAR-001, FAC-003/007 · 400/409|-4500,-41000
+FLU|N19|N27|No: FIFA-003 · 409|-4500,-56900
+FLU|N22|N27|No: CRE-001/002 · 409|-4500,-67500
+FLU|N25|N27|No: CAR-003 · 409|-4500,-78100
+FLU|N27|N28||
+FLU|N28|N29||
+FLU|N26|N30||10000,-99300
+FLU|N30|N31||

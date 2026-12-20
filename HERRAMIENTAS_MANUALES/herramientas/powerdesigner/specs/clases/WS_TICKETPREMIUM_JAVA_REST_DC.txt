@@ -1,0 +1,1312 @@
+PAQ|seguridad|ec.edu.monster.seguridad|0|0|1
+PAQ|controladores.recursos|ec.edu.monster.controladores.recursos|1|0|2
+PAQ|vista|ec.edu.monster.vista|1|1|2
+PAQ|servicios|ec.edu.monster.servicios|2|0|2
+PAQ|datos|ec.edu.monster.datos|3|0|1
+PAQ|integracion|ec.edu.monster.integracion|3|1|1
+PAQ|modelo|ec.edu.monster.modelo|4|0|1
+CLASE|controladores.recursos|AutenticacionRecurso|Resource|C
+ATR|AutenticacionRecurso|-|servicio|ServicioAutenticacion|0|
+OP|AutenticacionRecurso|+|login|RespuestaDto|SolicitudLoginDto solicitud||0
+OP|AutenticacionRecurso|+|logout|RespuestaDto|String autorizacion||0
+OP|AutenticacionRecurso|+|sesionActual|RespuestaDto|||0
+CLASE|controladores.recursos|CarritoRecurso|Resource|C
+ATR|CarritoRecurso|-|servicio|ServicioCarrito|0|
+OP|CarritoRecurso|+|ver|CompletionStage<RespuestaDto>|||0
+OP|CarritoRecurso|+|agregar|CompletionStage<RespuestaDto>|String codigo||0
+OP|CarritoRecurso|+|quitar|CompletionStage<RespuestaDto>|String codigo||0
+OP|CarritoRecurso|+|vaciar|CompletionStage<RespuestaDto>|||0
+CLASE|controladores.recursos|CatalogoRecurso|Resource|C
+ATR|CatalogoRecurso|-|servicio|ServicioCarrito|0|
+OP|CatalogoRecurso|+|listar|CompletionStage<RespuestaDto>|||0
+OP|CatalogoRecurso|+|buscar|CompletionStage<RespuestaDto>|String codigo||0
+OP|CatalogoRecurso|+|asientos|CompletionStage<RespuestaDto>|String codigo||0
+CLASE|controladores.recursos|ClienteRecurso|Resource|C
+ATR|ClienteRecurso|-|servicio|ServicioCatalogo|0|
+OP|ClienteRecurso|+|listar|RespuestaDto|||0
+OP|ClienteRecurso|+|buscar|RespuestaDto|String cedula||0
+OP|ClienteRecurso|+|crear|RespuestaDto|SolicitudClienteDto s||0
+OP|ClienteRecurso|+|actualizar|RespuestaDto|String cedula;SolicitudClienteDto s||0
+OP|ClienteRecurso|+|eliminar|RespuestaDto|String cedula||0
+CLASE|controladores.recursos|ConfiguracionJaxRs|ApplicationPath|C
+OP|ConfiguracionJaxRs|+|getProperties|Map<String,Object>|||0
+CLASE|controladores.recursos|ConversionRecurso|Resource|C
+ATR|ConversionRecurso|-|validacion|ServicioValidacion|0|
+ATR|ConversionRecurso|-|servicio|ServicioConversion|0|
+OP|ConversionRecurso|+|convertir|RespuestaDto|String importe;String destino||0
+OP|ConversionRecurso|+|monedas|RespuestaDto|||0
+CLASE|controladores.recursos|CreditoRecurso|Resource|C
+ATR|CreditoRecurso|-|servicio|ServicioVenta|0|
+OP|CreditoRecurso|+|listar|CompletionStage<RespuestaDto>|String cedula||0
+CLASE|controladores.recursos|CuentaBancariaRecurso|Resource|C
+ATR|CuentaBancariaRecurso|-|servicio|ServicioVenta|0|
+OP|CuentaBancariaRecurso|+|listar|CompletionStage<RespuestaDto>|||0
+CLASE|controladores.recursos|EjecutorPeticiones|ApplicationScoped|C
+ATR|EjecutorPeticiones|-|fabrica|ManagedThreadFactory|0|
+ATR|EjecutorPeticiones|-|hilos|ExecutorService|0|
+OP|EjecutorPeticiones|*|iniciar|void|||0
+OP|EjecutorPeticiones|*|detener|void|||0
+OP|EjecutorPeticiones|+|ejecutar|CompletionStage<T>|Supplier<T> trabajo||0
+CLASE|controladores.recursos|EstadioRecurso|Resource|C
+ATR|EstadioRecurso|-|servicio|ServicioCatalogo|0|
+OP|EstadioRecurso|+|listar|RespuestaDto|||0
+OP|EstadioRecurso|+|buscar|RespuestaDto|String codigo||0
+OP|EstadioRecurso|+|crear|RespuestaDto|SolicitudEstadioDto s||0
+OP|EstadioRecurso|+|actualizar|RespuestaDto|String codigo;SolicitudEstadioDto s||0
+OP|EstadioRecurso|+|eliminar|RespuestaDto|String codigo||0
+CLASE|controladores.recursos|FacturaRecurso|Resource|C
+ATR|FacturaRecurso|-|servicio|ServicioVenta|0|
+OP|FacturaRecurso|+|simular|CompletionStage<RespuestaDto>|SolicitudCompraDto s||0
+OP|FacturaRecurso|+|comprar|CompletionStage<RespuestaDto>|SolicitudCompraDto s||0
+OP|FacturaRecurso|+|listar|CompletionStage<RespuestaDto>|String cedula||0
+OP|FacturaRecurso|+|buscar|CompletionStage<RespuestaDto>|String numero;String moneda||0
+OP|FacturaRecurso|+|amortizacion|CompletionStage<RespuestaDto>|String numero||0
+CLASE|controladores.recursos|LocalidadRecurso|Resource|C
+ATR|LocalidadRecurso|-|servicio|ServicioCatalogo|0|
+OP|LocalidadRecurso|+|listar|RespuestaDto|String estadio||0
+OP|LocalidadRecurso|+|buscar|RespuestaDto|String codigo||0
+OP|LocalidadRecurso|+|crear|RespuestaDto|SolicitudLocalidadDto s||0
+OP|LocalidadRecurso|+|actualizar|RespuestaDto|String codigo;SolicitudLocalidadDto s||0
+OP|LocalidadRecurso|+|eliminar|RespuestaDto|String codigo||0
+CLASE|controladores.recursos|MapaEstadiosRecurso|Resource|C
+ATR|MapaEstadiosRecurso|-|servicio|ServicioMapaEstadios|0|
+OP|MapaEstadiosRecurso|+|estadios|RespuestaDto|||0
+OP|MapaEstadiosRecurso|+|ruta|RespuestaDto|String estadio;String lat;String lon||0
+CLASE|controladores.recursos|MapeadorExcepciones|Provider|C
+OP|MapeadorExcepciones|+|toResponse|Response|Throwable error||0
+OP|MapeadorExcepciones|+|respuesta|Response|ExcepcionServicio error||1
+OP|MapeadorExcepciones|-|mensaje|String|Response.StatusType estado||1
+OP|MapeadorExcepciones|-|construir|Response|int estado;ErrorServicio cuerpo||1
+CLASE|controladores.recursos|PagoQrRecurso|Resource|C
+ATR|PagoQrRecurso|-|servicio|ServicioPagoQr|0|
+OP|PagoQrRecurso|+|buscar|CompletionStage<RespuestaDto>|String token||0
+OP|PagoQrRecurso|+|imagen|CompletionStage<Response>|String token||0
+OP|PagoQrRecurso|+|pagar|CompletionStage<RespuestaDto>|String token;SolicitudPagoQrDto s||0
+CLASE|controladores.recursos|PaisRecurso|Resource|C
+ATR|PaisRecurso|-|servicio|ServicioCatalogo|0|
+OP|PaisRecurso|+|listar|RespuestaDto|||0
+OP|PaisRecurso|+|buscar|RespuestaDto|String codigo||0
+OP|PaisRecurso|+|crear|RespuestaDto|SolicitudPaisDto s||0
+OP|PaisRecurso|+|actualizar|RespuestaDto|String codigo;SolicitudPaisDto s||0
+OP|PaisRecurso|+|eliminar|RespuestaDto|String codigo||0
+CLASE|controladores.recursos|PartidoRecurso|Resource|C
+ATR|PartidoRecurso|-|servicio|ServicioCatalogo|0|
+OP|PartidoRecurso|+|listar|RespuestaDto|||0
+OP|PartidoRecurso|+|buscar|RespuestaDto|String codigo||0
+OP|PartidoRecurso|+|crear|CompletionStage<RespuestaDto>|SolicitudPartidoDto s||0
+OP|PartidoRecurso|+|actualizar|CompletionStage<RespuestaDto>|String codigo;SolicitudPartidoDto s||0
+OP|PartidoRecurso|+|eliminar|CompletionStage<RespuestaDto>|String codigo||0
+CLASE|controladores.recursos|ProveedorJson|Provider|C
+ATR|ProveedorJson|-|PAQUETE|String|1|
+OP|ProveedorJson|+|isReadable|boolean|Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio||0
+OP|ProveedorJson|+|readFrom|Object|Class<Object> tipo;Type generico;Annotation[] anotaciones;MediaType medio;MultivaluedMap<String,String> cabeceras;InputStream entrada||0
+OP|ProveedorJson|+|isWriteable|boolean|Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio||0
+OP|ProveedorJson|+|writeTo|void|Object valor;Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio;MultivaluedMap<String,Object> cabeceras;OutputStream salida||0
+OP|ProveedorJson|-|esJson|boolean|MediaType medio||1
+CLASE|controladores.recursos|RecursoBase||C
+ATR|RecursoBase|-|peticion|HttpServletRequest|0|
+ATR|RecursoBase|-|ejecutor|EjecutorPeticiones|0|
+OP|RecursoBase|#|sesion|Sesion|||0
+OP|RecursoBase|#|cuerpo|T|T solicitud||0
+OP|RecursoBase|#|aparte|CompletionStage<T>|Function<Sesion,T> trabajo||0
+CLASE|controladores.recursos|ReporteRecurso|Resource|C
+ATR|ReporteRecurso|-|servicio|ServicioVenta|0|
+OP|ReporteRecurso|+|ventas|RespuestaDto|String partido||0
+CLASE|datos|AsientoDao||C
+ATR|AsientoDao|-|COLUMNAS|String|1|
+ATR|AsientoDao|-|ORIGEN|String|1|
+ATR|AsientoDao|-|LIBERAR|String|1|
+OP|AsientoDao|+|liberarVencidos|void|Connection cn;int minutos||0
+OP|AsientoDao|+|dePartido|List<Asiento>|Connection cn;String partido||0
+OP|AsientoDao|+|buscar|Asiento|Connection cn;String codigo||0
+OP|AsientoDao|+|reservar|boolean|Connection cn;String codigo;String cedula||0
+OP|AsientoDao|+|liberar|boolean|Connection cn;String codigo;String cedula||0
+OP|AsientoDao|+|liberarDe|void|Connection cn;String reservadoPor||0
+OP|AsientoDao|+|contarCarrito|int|Connection cn;String cedula||0
+OP|AsientoDao|+|reservados|List<ItemCarrito>|Connection cn;String cedula;int minutos||0
+OP|AsientoDao|+|apartar|int|Connection cn;List<String> codigos;String cedula;String factura||0
+OP|AsientoDao|+|devolverAlCarrito|void|Connection cn;String factura;String cedula||0
+OP|AsientoDao|+|vender|int|Connection cn;String factura||0
+OP|AsientoDao|+|huerfanos|List<Asiento>|Connection cn;int minutos||0
+OP|AsientoDao|-|leer|Asiento|ResultSet rs||1
+OP|AsientoDao|-|leer|Asiento|ResultSet rs;Asiento.Venta venta||1
+CLASE|datos|CierreAplicacion||C
+OP|CierreAplicacion|+|contextDestroyed|void|ServletContextEvent evento||0
+CLASE|datos|ClienteDao||C
+ATR|ClienteDao|-|CONSULTA|String|1|
+OP|ClienteDao|+|listar|List<Cliente>|Connection cn||0
+OP|ClienteDao|+|buscar|Cliente|Connection cn;String cedula||0
+OP|ClienteDao|+|buscarPorUsuario|Cliente|Connection cn;String usuario||0
+OP|ClienteDao|+|insertar|void|Connection cn;Cliente c||0
+OP|ClienteDao|+|actualizar|int|Connection cn;Cliente c||0
+OP|ClienteDao|+|eliminar|void|Connection cn;String cedula||0
+OP|ClienteDao|+|tieneFacturas|boolean|Connection cn;String cedula||0
+OP|ClienteDao|-|leer|Cliente|ResultSet rs||1
+CLASE|datos|ConexionBD||C
+ATR|ConexionBD|-|ARCHIVO|String|1|
+ATR|ConexionBD|-|propiedades|Properties|0|
+ATR|ConexionBD|-|pool|HikariDataSource|0|
+OP|ConexionBD|-|ConexionBD|||Constructor|0
+OP|ConexionBD|+|getInstancia|ConexionBD|||1
+OP|ConexionBD|+|propiedad|String|String nombre||0
+OP|ConexionBD|+|obtenerConexion|Connection|||0
+OP|ConexionBD|+|cerrar|void|||0
+CLASE|datos|EstadioDao||C
+ATR|EstadioDao|-|CONSULTA|String|1|
+OP|EstadioDao|+|listar|List<Estadio>|Connection cn||0
+OP|EstadioDao|+|buscar|Estadio|Connection cn;String codigo||0
+OP|EstadioDao|+|insertar|void|Connection cn;Estadio e||0
+OP|EstadioDao|+|actualizar|int|Connection cn;Estadio e||0
+OP|EstadioDao|+|eliminar|void|Connection cn;String codigo||0
+OP|EstadioDao|+|tieneDependientes|boolean|Connection cn;String codigo||0
+OP|EstadioDao|+|puntosPartida|Map<String,PuntoPartida>|Connection cn||0
+OP|EstadioDao|-|leer|Estadio|ResultSet rs||1
+CLASE|datos|FacturaDao||C
+ATR|FacturaDao|-|CONSULTA|String|1|
+OP|FacturaDao|+|insertar|void|Connection cn;Factura f||0
+OP|FacturaDao|+|insertarDetalle|void|Connection cn;String factura;DetalleFactura d||0
+OP|FacturaDao|+|buscar|Factura|Connection cn;String numero||0
+OP|FacturaDao|+|buscarPorToken|Factura|Connection cn;String token||0
+OP|FacturaDao|+|listar|List<Factura>|Connection cn;String cedula||0
+OP|FacturaDao|+|pendientesQr|List<String>|Connection cn||0
+OP|FacturaDao|+|resolver|boolean|Connection cn;String numero;String estado||0
+OP|FacturaDao|+|partidosDelOcupante|List<Partido>|Connection cn;String cedula;LocalDateTime fechaHora||0
+OP|FacturaDao|+|bloquearOcupante|void|Connection cn;String cedula||0
+OP|FacturaDao|-|detalles|List<DetalleFactura>|Connection cn;String numero||1
+OP|FacturaDao|-|leer|Factura|ResultSet rs||1
+CLASE|datos|LocalidadDao||C
+ATR|LocalidadDao|-|CONSULTA|String|1|
+OP|LocalidadDao|+|listar|List<Localidad>|Connection cn;String estadio||0
+OP|LocalidadDao|+|buscar|Localidad|Connection cn;String codigo||0
+OP|LocalidadDao|+|insertar|void|Connection cn;Localidad l||0
+OP|LocalidadDao|+|actualizar|void|Connection cn;Localidad l||0
+OP|LocalidadDao|+|eliminar|void|Connection cn;String codigo||0
+OP|LocalidadDao|+|tieneAsientos|boolean|Connection cn;String codigo||0
+OP|LocalidadDao|-|leer|Localidad|ResultSet rs||1
+CLASE|datos|PaisDao||C
+ATR|PaisDao|-|CONSULTA|String|1|
+OP|PaisDao|+|listar|List<Pais>|Connection cn||0
+OP|PaisDao|+|buscar|Pais|Connection cn;String codigo||0
+OP|PaisDao|+|insertar|void|Connection cn;Pais p||0
+OP|PaisDao|+|actualizar|int|Connection cn;Pais p||0
+OP|PaisDao|+|eliminar|void|Connection cn;String codigo||0
+OP|PaisDao|+|tieneEstadios|boolean|Connection cn;String codigo||0
+OP|PaisDao|-|leer|Pais|ResultSet rs||1
+CLASE|datos|PartidoDao||C
+ATR|PartidoDao|-|CONSULTA|String|1|
+OP|PartidoDao|+|listar|List<Partido>|Connection cn||0
+OP|PartidoDao|+|buscar|Partido|Connection cn;String codigo||0
+OP|PartidoDao|+|insertar|void|Connection cn;Partido p||0
+OP|PartidoDao|+|actualizar|void|Connection cn;Partido p||0
+OP|PartidoDao|+|eliminar|void|Connection cn;String codigo||0
+OP|PartidoDao|+|tieneVentas|boolean|Connection cn;String codigo||0
+OP|PartidoDao|+|eliminarAsientos|void|Connection cn;String codigo||0
+OP|PartidoDao|+|insertarAsiento|void|Connection cn;String codigo;String fila;int numero;String localidad;String partido||0
+OP|PartidoDao|+|contarAsientos|int|Connection cn;String codigo||0
+OP|PartidoDao|-|leer|Partido|ResultSet rs||1
+CLASE|datos|ReporteDao||C
+OP|ReporteDao|+|ventasPartido|List<VentaLocalidad>|Connection cn;String partido||0
+CLASE|datos|UtilSql||C
+OP|UtilSql|-|UtilSql|||Constructor|0
+OP|UtilSql|+|lista|List<T>|Connection cn;String sql;Lector<T> lector;Object... parametros||1
+OP|UtilSql|+|uno|T|Connection cn;String sql;Lector<T> lector;Object... parametros||1
+OP|UtilSql|+|entero|Integer|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|+|ejecutar|int|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|+|fecha|LocalDateTime|ResultSet rs;int columna||1
+OP|UtilSql|+|enteroONull|Integer|ResultSet rs;int columna||1
+OP|UtilSql|+|recortar|String|String valor;int tamano||1
+OP|UtilSql|+|esDuplicado|boolean|SQLException e||1
+OP|UtilSql|+|esDeadlock|boolean|SQLException e||1
+OP|UtilSql|-|preparar|PreparedStatement|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|-|asignar|void|PreparedStatement ps;int indice;Object valor||1
+CLASE|datos|Lector||I
+OP|Lector|+|leer|T|ResultSet rs||0
+CLASE|integracion|ClienteBancoRest|ApplicationScoped|C
+ATR|ClienteBancoRest|*|url|String|0|
+OP|ClienteBancoRest|+|ClienteBancoRest|||Constructor|0
+OP|ClienteBancoRest|#|url|String|||0
+OP|ClienteBancoRest|+|sujetoCredito|DatosBanco.Evaluacion|String cedula||0
+OP|ClienteBancoRest|+|cuentas|List<DatosBanco.Cuenta>|String cedula||0
+OP|ClienteBancoRest|+|simular|DatosBanco.Credito|BigDecimal monto;int plazo||0
+OP|ClienteBancoRest|+|crearCredito|DatosBanco.Credito|String cedula;BigDecimal monto;int plazoMeses;String referencia||0
+OP|ClienteBancoRest|+|credito|DatosBanco.Credito|int codigo||0
+OP|ClienteBancoRest|+|creditos|List<DatosBanco.Credito>|String cedula||0
+OP|ClienteBancoRest|+|anularCredito|void|int codigo||0
+OP|ClienteBancoRest|+|crearCobro|DatosBanco.Cobro|String cuentaDestino;BigDecimal importe;String concepto;String referencia;int minutosVigencia||0
+OP|ClienteBancoRest|+|cobro|DatosBanco.Cobro|String token||0
+OP|ClienteBancoRest|+|imagenCobro|byte[]|String token||0
+OP|ClienteBancoRest|+|pagarCobro|DatosBanco.Pago|String token;String cuentaOrigen;String cedula;String claveIdempotencia||0
+OP|ClienteBancoRest|+|anularCobro|void|String token||0
+CLASE|integracion|ClienteFifaRest|ApplicationScoped|C
+ATR|ClienteFifaRest|*|url|String|0|
+OP|ClienteFifaRest|+|ClienteFifaRest|||Constructor|0
+OP|ClienteFifaRest|#|url|String|||0
+OP|ClienteFifaRest|+|partidos|List<DatosFifa.Partido>|||0
+OP|ClienteFifaRest|+|partido|DatosFifa.Partido|String codigo||0
+OP|ClienteFifaRest|+|localidades|List<DatosFifa.Localidad>|String partido||0
+OP|ClienteFifaRest|+|localidad|DatosFifa.Localidad|String codigo||0
+OP|ClienteFifaRest|+|decrementar|void|String localidad;int cantidad;String referencia||0
+OP|ClienteFifaRest|+|reintegrar|void|String localidad;int cantidad;String referencia||0
+OP|ClienteFifaRest|+|sincronizarPartido|void|Map<String,Object> partido||0
+OP|ClienteFifaRest|+|eliminarPartido|void|String codigo||0
+CLASE|integracion|ClienteRest||C
+ATR|ClienteRest|-|HTTP|HttpClient|1|
+ATR|ClienteRest|-|nombre|String|0|
+ATR|ClienteRest|-|propiedadClave|String|0|
+ATR|ClienteRest|-|caido|CodigoError|0|
+ATR|ClienteRest|*|segundosEspera|int|0|
+OP|ClienteRest|#|ClienteRest||String nombre;String propiedadClave;CodigoError caido|Constructor|0
+OP|ClienteRest|#|url|String|||0
+OP|ClienteRest|#|get|T|String ruta;Type tipo||0
+OP|ClienteRest|#|post|T|String ruta;Object cuerpo;Type tipo||0
+OP|ClienteRest|#|put|T|String ruta;Type tipo||0
+OP|ClienteRest|#|ejecutar|void|String metodo;String ruta;Object cuerpo||0
+OP|ClienteRest|#|bytes|byte[]|String ruta||0
+OP|ClienteRest|-|enviar|T|String metodo;String ruta;Object cuerpo;Type tipo||0
+OP|ClienteRest|-|bytes|byte[]|String metodo;String ruta;Object cuerpo||0
+OP|ClienteRest|-|error|ExcepcionServicio|int estado;byte[] contenido||0
+OP|ClienteRest|-|objeto|JsonObject|byte[] contenido||1
+OP|ClienteRest|-|texto|String|JsonObject objeto;String campo||1
+OP|ClienteRest|-|detalles|List<String>|JsonElement lista||1
+CLASE|integracion|DatosBanco||C
+OP|DatosBanco|-|DatosBanco|||Constructor|0
+CLASE|integracion|Motivo||C
+ATR|Motivo|+|codigo|String|0|
+ATR|Motivo|+|descripcion|String|0|
+CLASE|integracion|Evaluacion||C
+ATR|Evaluacion|+|cedula|String|0|
+ATR|Evaluacion|+|cliente|String|0|
+ATR|Evaluacion|+|sujetoCredito|boolean|0|
+ATR|Evaluacion|+|promedioDepositos|BigDecimal|0|
+ATR|Evaluacion|+|promedioRetiros|BigDecimal|0|
+ATR|Evaluacion|+|montoMaximo|BigDecimal|0|
+ATR|Evaluacion|+|motivos|List<Motivo>|0|
+CLASE|integracion|Cuota||C
+ATR|Cuota|+|numero|int|0|
+ATR|Cuota|+|valorCuota|BigDecimal|0|
+ATR|Cuota|+|interesPagado|BigDecimal|0|
+ATR|Cuota|+|capitalPagado|BigDecimal|0|
+ATR|Cuota|+|saldo|BigDecimal|0|
+ATR|Cuota|+|fechaPago|String|0|
+CLASE|integracion|Credito||C
+ATR|Credito|+|codigo|int|0|
+ATR|Credito|+|cedula|String|0|
+ATR|Credito|+|cliente|String|0|
+ATR|Credito|+|monto|BigDecimal|0|
+ATR|Credito|+|plazoMeses|int|0|
+ATR|Credito|+|tasaAnual|BigDecimal|0|
+ATR|Credito|+|cuota|BigDecimal|0|
+ATR|Credito|+|fechaAprobacion|String|0|
+ATR|Credito|+|estado|String|0|
+ATR|Credito|+|referencia|String|0|
+ATR|Credito|+|totalIntereses|BigDecimal|0|
+ATR|Credito|+|totalPagar|BigDecimal|0|
+ATR|Credito|+|cuotas|List<Cuota>|0|
+CLASE|integracion|Cuenta||C
+ATR|Cuenta|+|numero|String|0|
+ATR|Cuenta|+|tipo|String|0|
+ATR|Cuenta|+|saldo|BigDecimal|0|
+CLASE|integracion|Cobro||C
+ATR|Cobro|+|token|String|0|
+ATR|Cobro|+|cuentaDestino|String|0|
+ATR|Cobro|+|beneficiario|String|0|
+ATR|Cobro|+|importe|BigDecimal|0|
+ATR|Cobro|+|concepto|String|0|
+ATR|Cobro|+|referencia|String|0|
+ATR|Cobro|+|estado|String|0|
+ATR|Cobro|+|fechaCreacion|String|0|
+ATR|Cobro|+|fechaVencimiento|String|0|
+ATR|Cobro|+|fechaPago|String|0|
+ATR|Cobro|+|contenidoQr|String|0|
+CLASE|integracion|Pago||C
+ATR|Pago|+|token|String|0|
+ATR|Pago|+|cuentaOrigen|String|0|
+ATR|Pago|+|importe|BigDecimal|0|
+ATR|Pago|+|fecha|String|0|
+ATR|Pago|+|saldoCuentaOrigen|BigDecimal|0|
+ATR|Pago|+|repetido|boolean|0|
+CLASE|integracion|DatosFifa||C
+OP|DatosFifa|-|DatosFifa|||Constructor|0
+CLASE|integracion|DatosFifa.Partido||C
+ATR|DatosFifa.Partido|+|codigo|String|0|
+ATR|DatosFifa.Partido|+|equipoLocal|String|0|
+ATR|DatosFifa.Partido|+|equipoVisitante|String|0|
+ATR|DatosFifa.Partido|+|fechaHora|String|0|
+ATR|DatosFifa.Partido|+|estadioCodigo|String|0|
+CLASE|integracion|DatosFifa.Localidad||C
+ATR|DatosFifa.Localidad|+|codigo|String|0|
+ATR|DatosFifa.Localidad|+|descripcion|String|0|
+ATR|DatosFifa.Localidad|+|partidoCodigo|String|0|
+ATR|DatosFifa.Localidad|+|disponibilidad|int|0|
+ATR|DatosFifa.Localidad|+|precio|BigDecimal|0|
+CLASE|integracion|ExcepcionRemota||C
+OP|ExcepcionRemota|+|ExcepcionRemota||String codigo;String mensaje;int estadoHttp;List<String> detalles|Constructor|0
+CLASE|integracion|FrankfurterClient||C
+ATR|FrankfurterClient|+|PROVEEDOR|String|1|
+ATR|FrankfurterClient|-|HTTP|HttpClient|1|
+ATR|FrankfurterClient|-|urlBase|String|0|
+OP|FrankfurterClient|+|FrankfurterClient||String urlBase|Constructor|0
+OP|FrankfurterClient|+|obtener|Tasa|String origen;String destino||0
+CLASE|integracion|OsrmClient||C
+ATR|OsrmClient|+|PROVEEDOR|String|1|
+ATR|OsrmClient|-|URL_BASE|String|1|
+ATR|OsrmClient|-|HTTP|HttpClient|1|
+ATR|OsrmClient|-|GIROS|Map<String,String>|1|
+OP|OsrmClient|+|calcular|List<AlternativaRutaDto>|BigDecimal latO;BigDecimal lonO;BigDecimal latD;BigDecimal lonD||0
+OP|OsrmClient|-|alternativa|AlternativaRutaDto|JsonObject ruta||1
+OP|OsrmClient|-|instruccion|String|JsonObject paso||1
+OP|OsrmClient|-|texto|String|JsonObject objeto;String campo||1
+OP|OsrmClient|-|lista|JsonArray|JsonObject objeto;String campo||1
+CLASE|integracion|ProveedorTasas||I
+OP|ProveedorTasas|+|obtener|Tasa|String origen;String destino||0
+CLASE|integracion|Tasa|record|C
+ATR|Tasa|+|valor|BigDecimal|0|
+ATR|Tasa|+|fecha|String|0|
+CLASE|modelo|Asiento|record|C
+ATR|Asiento|+|codigo|String|0|
+ATR|Asiento|+|fila|String|0|
+ATR|Asiento|+|numero|int|0|
+ATR|Asiento|+|estado|String|0|
+ATR|Asiento|+|localidadCodigo|String|0|
+ATR|Asiento|+|localidad|String|0|
+ATR|Asiento|+|partidoCodigo|String|0|
+ATR|Asiento|+|reservadoPor|String|0|
+ATR|Asiento|+|venta|Venta|0|
+ATR|Asiento|+|LIBRE|String|1|
+ATR|Asiento|+|RESERVADO|String|1|
+OP|Asiento|+|reservadoPor|boolean|String cedula||0
+OP|Asiento|+|localidadFifa|String|||0
+CLASE|modelo|Venta|record|C
+ATR|Venta|+|factura|String|0|
+ATR|Venta|+|clienteCedula|String|0|
+ATR|Venta|+|cliente|String|0|
+ATR|Venta|+|ocupanteNombre|String|0|
+ATR|Venta|+|ocupanteCedula|String|0|
+CLASE|modelo|Cliente|record|C
+ATR|Cliente|+|cedula|String|0|
+ATR|Cliente|+|nombre|String|0|
+ATR|Cliente|+|apellido|String|0|
+ATR|Cliente|+|fechaNacimiento|LocalDate|0|
+ATR|Cliente|+|genero|String|0|
+ATR|Cliente|+|telefono|String|0|
+ATR|Cliente|+|email|String|0|
+ATR|Cliente|+|passwordHash|String|0|
+ATR|Cliente|+|rol|String|0|
+OP|Cliente|+|nombreCompleto|String|||0
+CLASE|modelo|CodigoError|Enum|C
+ATR|CodigoError|+|AUTH_001||0|EnumConstant
+ATR|CodigoError|+|AUTH_003||0|EnumConstant
+ATR|CodigoError|+|AUTH_005||0|EnumConstant
+ATR|CodigoError|+|DATA_001||0|EnumConstant
+ATR|CodigoError|+|REC_001||0|EnumConstant
+ATR|CodigoError|+|REC_002||0|EnumConstant
+ATR|CodigoError|+|REC_003||0|EnumConstant
+ATR|CodigoError|+|REC_004||0|EnumConstant
+ATR|CodigoError|+|CLI_001||0|EnumConstant
+ATR|CodigoError|+|CLI_002||0|EnumConstant
+ATR|CodigoError|+|PAR_001||0|EnumConstant
+ATR|CodigoError|+|PAR_002||0|EnumConstant
+ATR|CodigoError|+|ASI_001||0|EnumConstant
+ATR|CodigoError|+|ASI_002||0|EnumConstant
+ATR|CodigoError|+|ASI_003||0|EnumConstant
+ATR|CodigoError|+|CAR_001||0|EnumConstant
+ATR|CodigoError|+|CAR_002||0|EnumConstant
+ATR|CodigoError|+|CAR_003||0|EnumConstant
+ATR|CodigoError|+|FAC_001||0|EnumConstant
+ATR|CodigoError|+|FAC_002||0|EnumConstant
+ATR|CodigoError|+|FAC_003||0|EnumConstant
+ATR|CodigoError|+|FAC_004||0|EnumConstant
+ATR|CodigoError|+|FAC_005||0|EnumConstant
+ATR|CodigoError|+|FAC_006||0|EnumConstant
+ATR|CodigoError|+|FAC_007||0|EnumConstant
+ATR|CodigoError|+|CNV_001||0|EnumConstant
+ATR|CodigoError|+|EST_001||0|EnumConstant
+ATR|CodigoError|+|INT_001||0|EnumConstant
+ATR|CodigoError|+|INT_002||0|EnumConstant
+ATR|CodigoError|+|EXT_001||0|EnumConstant
+ATR|CodigoError|+|EXT_004||0|EnumConstant
+ATR|CodigoError|+|SYS_001||0|EnumConstant
+ATR|CodigoError|-|codigo|String|0|
+ATR|CodigoError|-|mensaje|String|0|
+ATR|CodigoError|-|estadoHttp|int|0|
+OP|CodigoError|+|getCodigo|String|||0
+OP|CodigoError|+|getMensaje|String|||0
+OP|CodigoError|+|getEstadoHttp|int|||0
+CLASE|modelo|Conversion|record|C
+ATR|Conversion|+|origen|String|0|
+ATR|Conversion|+|destino|String|0|
+ATR|Conversion|+|tasa|BigDecimal|0|
+ATR|Conversion|+|importe|BigDecimal|0|
+ATR|Conversion|+|convertido|BigDecimal|0|
+ATR|Conversion|+|fecha|String|0|
+ATR|Conversion|+|proveedor|String|0|
+ATR|Conversion|+|aviso|String|0|
+CLASE|modelo|DetalleFactura|record|C
+ATR|DetalleFactura|+|asientoCodigo|String|0|
+ATR|DetalleFactura|+|localidadCodigo|String|0|
+ATR|DetalleFactura|+|fila|String|0|
+ATR|DetalleFactura|+|numero|int|0|
+ATR|DetalleFactura|+|partidoCodigo|String|0|
+ATR|DetalleFactura|+|partido|String|0|
+ATR|DetalleFactura|+|fechaPartido|LocalDateTime|0|
+ATR|DetalleFactura|+|estadio|String|0|
+ATR|DetalleFactura|+|localidad|String|0|
+ATR|DetalleFactura|+|precioUnitario|BigDecimal|0|
+ATR|DetalleFactura|+|ocupanteNombre|String|0|
+ATR|DetalleFactura|+|ocupanteCedula|String|0|
+OP|DetalleFactura|+|localidadFifa|String|||0
+CLASE|modelo|Estadio|record|C
+ATR|Estadio|+|codigo|String|0|
+ATR|Estadio|+|nombre|String|0|
+ATR|Estadio|+|ciudad|String|0|
+ATR|Estadio|+|capacidadTotal|int|0|
+ATR|Estadio|+|paisCodigo|String|0|
+ATR|Estadio|+|pais|String|0|
+ATR|Estadio|+|latitud|BigDecimal|0|
+ATR|Estadio|+|longitud|BigDecimal|0|
+OP|Estadio|+|tieneUbicacion|boolean|||0
+CLASE|modelo|Factura|record|C
+ATR|Factura|+|numero|String|0|
+ATR|Factura|+|fecha|LocalDateTime|0|
+ATR|Factura|+|totales|Totales|0|
+ATR|Factura|+|metodoPago|String|0|
+ATR|Factura|+|clienteCedula|String|0|
+ATR|Factura|+|cliente|String|0|
+ATR|Factura|+|estado|String|0|
+ATR|Factura|+|creditoCodigo|Integer|0|
+ATR|Factura|+|plazoMeses|Integer|0|
+ATR|Factura|+|tokenQr|String|0|
+ATR|Factura|+|venceQr|LocalDateTime|0|
+ATR|Factura|+|vendedorCedula|String|0|
+ATR|Factura|+|detalles|List<DetalleFactura>|0|
+ATR|Factura|+|EFECTIVO|String|1|
+ATR|Factura|+|CREDITO|String|1|
+ATR|Factura|+|QR|String|1|
+ATR|Factura|+|PAGADA|String|1|
+ATR|Factura|+|PENDIENTE_QR|String|1|
+ATR|Factura|+|ANULADA|String|1|
+OP|Factura|+|conDetalles|Factura|List<DetalleFactura> lista||0
+OP|Factura|+|pendiente|boolean|||0
+CLASE|modelo|ItemCarrito|record|C
+ATR|ItemCarrito|+|asiento|Asiento|0|
+ATR|ItemCarrito|+|partido|Partido|0|
+ATR|ItemCarrito|+|precio|BigDecimal|0|
+ATR|ItemCarrito|+|venceEn|LocalDateTime|0|
+OP|ItemCarrito|+|conPrecio|ItemCarrito|BigDecimal nuevo||0
+CLASE|modelo|Localidad|record|C
+ATR|Localidad|+|codigo|String|0|
+ATR|Localidad|+|descripcion|String|0|
+ATR|Localidad|+|capacidad|int|0|
+ATR|Localidad|+|precioBase|BigDecimal|0|
+ATR|Localidad|+|estadioCodigo|String|0|
+OP|Localidad|+|codigoFifa|String|String partido;String localidad||1
+CLASE|modelo|Pais|record|C
+ATR|Pais|+|codigo|String|0|
+ATR|Pais|+|nombre|String|0|
+ATR|Pais|+|continente|String|0|
+CLASE|modelo|Partido|record|C
+ATR|Partido|+|codigo|String|0|
+ATR|Partido|+|equipoLocal|String|0|
+ATR|Partido|+|equipoVisitante|String|0|
+ATR|Partido|+|fechaHora|LocalDateTime|0|
+ATR|Partido|+|estadioCodigo|String|0|
+ATR|Partido|+|estadio|String|0|
+ATR|Partido|+|ciudad|String|0|
+OP|Partido|+|equipos|String|||0
+CLASE|modelo|PuntoPartida|record|C
+ATR|PuntoPartida|+|codigo|String|0|
+ATR|PuntoPartida|+|estadioCodigo|String|0|
+ATR|PuntoPartida|+|nombre|String|0|
+ATR|PuntoPartida|+|latitud|BigDecimal|0|
+ATR|PuntoPartida|+|longitud|BigDecimal|0|
+CLASE|modelo|Roles||C
+ATR|Roles|+|ADMIN|String|1|
+ATR|Roles|+|CLIENTE|String|1|
+OP|Roles|-|Roles|||Constructor|0
+CLASE|modelo|Totales|record|C
+ATR|Totales|+|subtotal|BigDecimal|0|
+ATR|Totales|+|descuento|BigDecimal|0|
+ATR|Totales|+|iva|BigDecimal|0|
+ATR|Totales|+|total|BigDecimal|0|
+OP|Totales|+|redondear|BigDecimal|BigDecimal valor||1
+OP|Totales|+|convertidos|Totales|BigDecimal tasa||0
+CLASE|modelo|VentaLocalidad|record|C
+ATR|VentaLocalidad|+|localidad|String|0|
+ATR|VentaLocalidad|+|descripcion|String|0|
+ATR|VentaLocalidad|+|asientos|int|0|
+ATR|VentaLocalidad|+|vendidos|int|0|
+ATR|VentaLocalidad|+|reservados|int|0|
+ATR|VentaLocalidad|+|recaudado|BigDecimal|0|
+CLASE|seguridad|GestorToken|ApplicationScoped|C
+ATR|GestorToken|-|sesiones|Map<String,Entrada>|0|
+ATR|GestorToken|*|minutos|long|0|
+OP|GestorToken|+|generar|TokenEmitido|Sesion sesion||0
+OP|GestorToken|+|validar|Sesion|String token||0
+OP|GestorToken|+|invalidar|void|String token||0
+OP|GestorToken|-|vigente|Entrada|String token||0
+OP|GestorToken|-|vencida|boolean|Entrada entrada;Instant ahora||0
+CLASE|seguridad|TokenEmitido|record|C
+ATR|TokenEmitido|+|token|String|0|
+ATR|TokenEmitido|+|expiraEn|Instant|0|
+CLASE|seguridad|ManejadorAutenticacion|Provider|C
+ATR|ManejadorAutenticacion|+|PROPIEDAD_SESION|String|1|
+ATR|ManejadorAutenticacion|-|PREFIJO|String|1|
+ATR|ManejadorAutenticacion|-|gestorToken|GestorToken|0|
+ATR|ManejadorAutenticacion|-|recurso|ResourceInfo|0|
+OP|ManejadorAutenticacion|+|filter|void|ContainerRequestContext contexto||0
+OP|ManejadorAutenticacion|+|leerToken|String|String cabecera||1
+OP|ManejadorAutenticacion|-|rolesPermitidos|List<String>|Method metodo||1
+CLASE|seguridad|Protegido|annotation|I
+CLASE|seguridad|Sesion|record|C
+ATR|Sesion|+|cedula|String|0|
+ATR|Sesion|+|nombre|String|0|
+ATR|Sesion|+|email|String|0|
+ATR|Sesion|+|rol|String|0|
+OP|Sesion|+|esAdmin|boolean|||0
+CLASE|servicios|CalculadoraFactura||C
+OP|CalculadoraFactura|-|CalculadoraFactura|||Constructor|0
+OP|CalculadoraFactura|+|calcular|Totales|BigDecimal subtotal;String formaPago;BigDecimal porcentajeIva;BigDecimal porcentajeDescuento||1
+OP|CalculadoraFactura|-|porcentaje|BigDecimal|BigDecimal valor;BigDecimal porcentaje||1
+CLASE|servicios|ConciliadorQr||C
+ATR|ConciliadorQr|-|planificador|ManagedScheduledExecutorService|0|
+ATR|ConciliadorQr|-|servicio|ServicioPagoQr|0|
+ATR|ConciliadorQr|-|segundos|int|0|
+ATR|ConciliadorQr|-|tarea|ScheduledFuture<?>|0|
+OP|ConciliadorQr|+|contextInitialized|void|ServletContextEvent evento||0
+OP|ConciliadorQr|+|contextDestroyed|void|ServletContextEvent evento||0
+OP|ConciliadorQr|-|conciliar|void|||0
+CLASE|servicios|ExcepcionServicio||C
+ATR|ExcepcionServicio|-|codigo|String|0|
+ATR|ExcepcionServicio|-|estadoHttp|int|0|
+ATR|ExcepcionServicio|-|detalles|List<String>|0|
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError error|Constructor|0
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError error;List<String> detalles|Constructor|0
+OP|ExcepcionServicio|#|ExcepcionServicio||String codigo;String mensaje;int estadoHttp;List<String> detalles|Constructor|0
+OP|ExcepcionServicio|+|getCodigo|String|||0
+OP|ExcepcionServicio|+|getEstadoHttp|int|||0
+OP|ExcepcionServicio|+|es|boolean|CodigoError error||0
+OP|ExcepcionServicio|+|getErrorServicio|ErrorServicio|||0
+CLASE|servicios|ErrorServicio||C
+ATR|ErrorServicio|+|estado|String|0|
+ATR|ErrorServicio|+|codigo|String|0|
+ATR|ErrorServicio|+|mensaje|String|0|
+ATR|ErrorServicio|+|detalles|List<String>|0|
+OP|ErrorServicio|+|ErrorServicio||String codigo;String mensaje;List<String> detalles|Constructor|0
+CLASE|servicios|ReglaOcupantes||C
+ATR|ReglaOcupantes|-|facturaDao|FacturaDao|0|
+OP|ReglaOcupantes|*|completar|Map<String,OcupanteDto>|List<ItemCarrito> items;Map<String,OcupanteDto> indicados;Cliente comprador||1
+OP|ReglaOcupantes|*|exigir|void|Connection cn;List<ItemCarrito> items;Map<String,OcupanteDto> ocupantes||0
+OP|ReglaOcupantes|*|exigirBloqueando|void|Connection cn;List<ItemCarrito> items;Map<String,OcupanteDto> ocupantes||0
+OP|ReglaOcupantes|-|describir|String|ItemCarrito item||1
+CLASE|servicios|ServicioAutenticacion|ApplicationScoped|C
+ATR|ServicioAutenticacion|-|COSTO_BCRYPT|int|1|
+ATR|ServicioAutenticacion|-|clienteDao|ClienteDao|0|
+ATR|ServicioAutenticacion|-|gestorToken|GestorToken|0|
+OP|ServicioAutenticacion|+|iniciarSesion|SesionDto|SolicitudLoginDto solicitud||0
+OP|ServicioAutenticacion|+|cerrarSesion|void|String token||0
+OP|ServicioAutenticacion|+|hash|String|String clave||1
+OP|ServicioAutenticacion|-|claveCorrecta|boolean|String clave;String hash||1
+CLASE|servicios|ServicioCarrito|ApplicationScoped|C
+ATR|ServicioCarrito|-|FECHA|DateTimeFormatter|1|
+ATR|ServicioCarrito|-|partidoDao|PartidoDao|0|
+ATR|ServicioCarrito|-|asientoDao|AsientoDao|0|
+ATR|ServicioCarrito|-|validacion|ServicioValidacion|0|
+ATR|ServicioCarrito|-|fifa|ClienteFifaRest|0|
+ATR|ServicioCarrito|*|minutosReserva|int|0|
+ATR|ServicioCarrito|*|maximoAsientos|int|0|
+OP|ServicioCarrito|+|partidosEnVenta|List<PartidoVentaDto>|||0
+OP|ServicioCarrito|+|mapa|MapaDto|String codigo;Sesion sesion;boolean conAsientos||0
+OP|ServicioCarrito|-|avisoSinFifa|String|ExcepcionServicio e||1
+OP|ServicioCarrito|-|localidadVenta|T|T dto;List<Asiento> asientos;DatosFifa.Localidad precio||1
+OP|ServicioCarrito|-|asientoMapa|AsientoDto|Asiento a;Sesion sesion||1
+OP|ServicioCarrito|-|partidoVenta|PartidoVentaDto|DatosFifa.Partido f;Partido p||1
+OP|ServicioCarrito|+|ver|CarritoDto|Sesion sesion||0
+OP|ServicioCarrito|+|reservar|CarritoDto|String asiento;Sesion sesion||0
+OP|ServicioCarrito|+|quitar|CarritoDto|String asiento;Sesion sesion||0
+OP|ServicioCarrito|+|vaciar|CarritoDto|Sesion sesion||0
+OP|ServicioCarrito|*|vigentes|List<ItemCarrito>|Connection cn;Sesion sesion||0
+OP|ServicioCarrito|*|exigirPorJugar|void|Connection cn;List<Partido> partidos||0
+OP|ServicioCarrito|*|conPrecios|List<ItemCarrito>|List<ItemCarrito> items||0
+OP|ServicioCarrito|*|subtotal|BigDecimal|List<ItemCarrito> items||1
+CLASE|servicios|ServicioCatalogo|ApplicationScoped|C
+ATR|ServicioCatalogo|-|DISTRIBUCION|List<Zona>|1|
+ATR|ServicioCatalogo|-|paisDao|PaisDao|0|
+ATR|ServicioCatalogo|-|estadioDao|EstadioDao|0|
+ATR|ServicioCatalogo|-|localidadDao|LocalidadDao|0|
+ATR|ServicioCatalogo|-|partidoDao|PartidoDao|0|
+ATR|ServicioCatalogo|-|clienteDao|ClienteDao|0|
+ATR|ServicioCatalogo|-|validacion|ServicioValidacion|0|
+ATR|ServicioCatalogo|-|fifa|ClienteFifaRest|0|
+OP|ServicioCatalogo|+|paises|List<Pais>|||0
+OP|ServicioCatalogo|+|pais|Pais|String codigo||0
+OP|ServicioCatalogo|+|guardarPais|Pais|String codigo;SolicitudPaisDto s||0
+OP|ServicioCatalogo|+|eliminarPais|void|String codigo||0
+OP|ServicioCatalogo|+|estadios|List<Estadio>|||0
+OP|ServicioCatalogo|+|estadio|Estadio|String codigo||0
+OP|ServicioCatalogo|+|guardarEstadio|Estadio|String codigo;SolicitudEstadioDto s||0
+OP|ServicioCatalogo|+|eliminarEstadio|void|String codigo||0
+OP|ServicioCatalogo|+|localidades|List<Localidad>|String estadio||0
+OP|ServicioCatalogo|+|localidad|Localidad|String codigo||0
+OP|ServicioCatalogo|+|guardarLocalidad|Localidad|String codigo;SolicitudLocalidadDto s||0
+OP|ServicioCatalogo|+|eliminarLocalidad|void|String codigo||0
+OP|ServicioCatalogo|+|partidos|List<Partido>|||0
+OP|ServicioCatalogo|+|partido|PartidoDto|String codigo||0
+OP|ServicioCatalogo|+|guardarPartido|PartidoDto|String codigo;SolicitudPartidoDto s||0
+OP|ServicioCatalogo|+|eliminarPartido|void|String codigo||0
+OP|ServicioCatalogo|-|generarAsientos|void|Connection cn;String partido;List<Localidad> localidades||0
+OP|ServicioCatalogo|-|partidoFifa|Map<String,Object>|Partido partido;List<Localidad> localidades||1
+OP|ServicioCatalogo|+|clientes|List<Cliente>|||0
+OP|ServicioCatalogo|+|cliente|Cliente|String cedula||0
+OP|ServicioCatalogo|+|guardarCliente|Cliente|String cedula;SolicitudClienteDto s||0
+OP|ServicioCatalogo|+|eliminarCliente|void|String cedula;String cedulaSesion||0
+OP|ServicioCatalogo|-|guardar|T|boolean nuevo;Transaccion.Trabajo<T> trabajo||1
+OP|ServicioCatalogo|-|existente|T|T registro||1
+OP|ServicioCatalogo|-|clienteExistente|Cliente|Cliente cliente||1
+OP|ServicioCatalogo|-|exigirActualizado|void|int filas||1
+OP|ServicioCatalogo|-|relacionado|void|Object registro;String detalle||1
+OP|ServicioCatalogo|-|rechazarSi|void|boolean dependiente;String detalle||1
+CLASE|servicios|ServicioConversion|ApplicationScoped|C
+ATR|ServicioConversion|-|cache|Map<String,Guardada>|0|
+ATR|ServicioConversion|-|proveedor|ProveedorTasas|0|
+ATR|ServicioConversion|-|minutosCache|int|0|
+ATR|ServicioConversion|-|monedaBase|String|0|
+ATR|ServicioConversion|-|monedas|List<String>|0|
+OP|ServicioConversion|#|ServicioConversion|||Constructor|0
+OP|ServicioConversion|+|ServicioConversion||String url;int minutosCache;String monedaBase;List<String> monedas|Constructor|0
+OP|ServicioConversion|+|ServicioConversion||ProveedorTasas proveedor;int minutosCache;String monedaBase;List<String> monedas|Constructor|0
+OP|ServicioConversion|+|getMonedaBase|String|||0
+OP|ServicioConversion|+|getMonedas|List<String>|||0
+OP|ServicioConversion|+|convertir|Conversion|BigDecimal importe;String destino||0
+OP|ServicioConversion|-|conversion|Conversion|String moneda;BigDecimal importe;Tasa tasa;String aviso||0
+CLASE|servicios|ServicioMapaEstadios|ApplicationScoped|C
+ATR|ServicioMapaEstadios|-|COORDENADA|Pattern|1|
+ATR|ServicioMapaEstadios|-|LATITUD_MAXIMA|BigDecimal|1|
+ATR|ServicioMapaEstadios|-|LONGITUD_MAXIMA|BigDecimal|1|
+ATR|ServicioMapaEstadios|-|estadioDao|EstadioDao|0|
+ATR|ServicioMapaEstadios|-|osrm|OsrmClient|0|
+OP|ServicioMapaEstadios|+|estadios|List<EstadioMapaDto>|||0
+OP|ServicioMapaEstadios|+|calcularRuta|RutaEstadioDto|String codigoEstadio;String latitud;String longitud||0
+OP|ServicioMapaEstadios|-|coordenada|BigDecimal|String texto||1
+OP|ServicioMapaEstadios|-|invalido|ExcepcionServicio|String detalle||1
+CLASE|servicios|ServicioPagoQr|ApplicationScoped|C
+ATR|ServicioPagoQr|-|asientoDao|AsientoDao|0|
+ATR|ServicioPagoQr|-|facturaDao|FacturaDao|0|
+ATR|ServicioPagoQr|-|validacion|ServicioValidacion|0|
+ATR|ServicioPagoQr|-|fifa|ClienteFifaRest|0|
+ATR|ServicioPagoQr|-|banco|ClienteBancoRest|0|
+ATR|ServicioPagoQr|*|minutosReserva|int|0|
+OP|ServicioPagoQr|+|cobro|CobroQrDto|String token||0
+OP|ServicioPagoQr|+|imagen|byte[]|String token||0
+OP|ServicioPagoQr|+|pagar|PagoQrDto|String token;Sesion sesion;SolicitudPagoQrDto solicitud||0
+OP|ServicioPagoQr|-|porToken|Factura|String token||0
+OP|ServicioPagoQr|+|conciliarPendientes|void|||0
+OP|ServicioPagoQr|+|conciliarSinFallar|void|String numero||0
+OP|ServicioPagoQr|-|conciliar|void|String numero||0
+OP|ServicioPagoQr|-|anuladoEnBanco|boolean|Factura factura||0
+OP|ServicioPagoQr|-|confirmar|void|String numero||0
+OP|ServicioPagoQr|-|anular|void|Factura factura||0
+OP|ServicioPagoQr|-|liberarInterrumpida|void|String factura;List<Asiento> asientos||0
+CLASE|servicios|ServicioValidacion||C
+ATR|ServicioValidacion|-|CEDULA|Pattern|1|
+ATR|ServicioValidacion|-|CODIGO|Pattern|1|
+ATR|ServicioValidacion|-|EMAIL|Pattern|1|
+ATR|ServicioValidacion|-|TELEFONO|Pattern|1|
+ATR|ServicioValidacion|-|NOMBRE|Pattern|1|
+ATR|ServicioValidacion|-|NUMERO|Pattern|1|
+ATR|ServicioValidacion|-|IMPORTE_MAXIMO|BigDecimal|1|
+OP|ServicioValidacion|+|vacio|boolean|String valor||1
+OP|ServicioValidacion|+|validarCedula|String|String valor||0
+OP|ServicioValidacion|+|validarCodigo|String|String valor;int maximo||0
+OP|ServicioValidacion|+|validarCodigoNuevo|String|String valor;int maximo||0
+OP|ServicioValidacion|+|validarTexto|String|String valor;int maximo||0
+OP|ServicioValidacion|+|validarTextoOpcional|String|String valor;int maximo||0
+OP|ServicioValidacion|+|esNombrePersona|boolean|String valor||1
+OP|ServicioValidacion|+|validarEmail|String|String valor||0
+OP|ServicioValidacion|+|validarTelefono|String|String valor||0
+OP|ServicioValidacion|+|validarEntero|int|Integer valor;int minimo;int maximo||0
+OP|ServicioValidacion|+|validarImporte|BigDecimal|BigDecimal valor||0
+OP|ServicioValidacion|+|validarImporteTexto|BigDecimal|String texto||0
+OP|ServicioValidacion|+|validarFecha|LocalDate|String texto||0
+OP|ServicioValidacion|+|validarFechaHora|LocalDateTime|String texto||0
+OP|ServicioValidacion|+|validarOpcion|String|String valor;String... opciones||0
+OP|ServicioValidacion|-|limpiar|String|String valor||1
+OP|ServicioValidacion|-|exigir|void|boolean correcto||1
+CLASE|servicios|ServicioVenta|ApplicationScoped|C
+ATR|ServicioVenta|-|ALEATORIO|SecureRandom|1|
+ATR|ServicioVenta|-|partidoDao|PartidoDao|0|
+ATR|ServicioVenta|-|asientoDao|AsientoDao|0|
+ATR|ServicioVenta|-|clienteDao|ClienteDao|0|
+ATR|ServicioVenta|-|facturaDao|FacturaDao|0|
+ATR|ServicioVenta|-|reporteDao|ReporteDao|0|
+ATR|ServicioVenta|-|validacion|ServicioValidacion|0|
+ATR|ServicioVenta|-|reglaOcupantes|ReglaOcupantes|0|
+ATR|ServicioVenta|-|carrito|ServicioCarrito|0|
+ATR|ServicioVenta|-|pagoQr|ServicioPagoQr|0|
+ATR|ServicioVenta|-|conversion|ServicioConversion|0|
+ATR|ServicioVenta|-|fifa|ClienteFifaRest|0|
+ATR|ServicioVenta|-|banco|ClienteBancoRest|0|
+ATR|ServicioVenta|*|iva|BigDecimal|0|
+ATR|ServicioVenta|*|descuento|BigDecimal|0|
+ATR|ServicioVenta|*|cuentaEmpresa|String|0|
+ATR|ServicioVenta|*|minutosQr|int|0|
+OP|ServicioVenta|+|simular|SimulacionDto|Sesion sesion;SolicitudCompraDto solicitud||0
+OP|ServicioVenta|-|evaluarCredito|EvaluacionCreditoDto|Cliente comprador;BigDecimal total;Integer plazo||0
+OP|ServicioVenta|+|comprar|FacturaDto|Sesion sesion;SolicitudCompraDto solicitud||0
+OP|ServicioVenta|-|porFacturar|List<ItemCarrito>|Connection cn;Sesion sesion||0
+OP|ServicioVenta|-|apartarAsientos|void|Compra compra;Map<String,OcupanteDto> indicados||0
+OP|ServicioVenta|-|pedirAlBanco|void|Compra compra||0
+OP|ServicioVenta|-|crearCobro|DatosBanco.Cobro|Compra compra||0
+OP|ServicioVenta|-|guardarFactura|void|Compra compra||0
+OP|ServicioVenta|-|compensar|void|Compra compra||0
+OP|ServicioVenta|-|intentar|void|String que;Runnable accion||1
+OP|ServicioVenta|-|totales|Totales|List<ItemCarrito> items;String forma||0
+OP|ServicioVenta|-|formaPago|String|String valor||1
+OP|ServicioVenta|-|plazo|Integer|Integer plazo||1
+OP|ServicioVenta|-|comprador|Cliente|Sesion sesion;String clienteCedula||0
+OP|ServicioVenta|-|ocupantes|Map<String,OcupanteDto>|List<OcupanteDto> solicitados||0
+OP|ServicioVenta|-|nuevoNumero|String|||1
+OP|ServicioVenta|+|facturas|List<FacturaDto>|Sesion sesion;String cedula||0
+OP|ServicioVenta|+|factura|FacturaDto|String numero;Sesion sesion;String moneda||0
+OP|ServicioVenta|-|agregarQr|void|FacturaDto dto;Factura factura||0
+OP|ServicioVenta|-|avisoSinBanco|String|ExcepcionServicio e;String aviso||1
+OP|ServicioVenta|+|amortizacion|DatosBanco.Credito|String numero;Sesion sesion||0
+OP|ServicioVenta|+|creditos|List<DatosBanco.Credito>|Sesion sesion;String cedula||0
+OP|ServicioVenta|+|cuentasBancarias|List<DatosBanco.Cuenta>|Sesion sesion||0
+OP|ServicioVenta|-|cargar|Factura|String numero;Sesion sesion||0
+OP|ServicioVenta|+|reporte|ReporteVentasDto|String partido||0
+CLASE|servicios|Transaccion||C
+OP|Transaccion|-|Transaccion|||Constructor|0
+OP|Transaccion|+|ejecutar|T|Trabajo<T> trabajo||1
+OP|Transaccion|+|consultar|T|Trabajo<T> consulta||1
+OP|Transaccion|+|ahora|LocalDateTime|Connection cn||1
+OP|Transaccion|-|intentar|T|Trabajo<T> trabajo||1
+OP|Transaccion|-|deshacer|void|Connection cn||1
+OP|Transaccion|-|traducir|RuntimeException|SQLException e||1
+CLASE|servicios|Trabajo||I
+OP|Trabajo|+|ejecutar|T|Connection cn||0
+CLASE|servicios|ExcepcionDuplicado||C
+OP|ExcepcionDuplicado|+|ExcepcionDuplicado||SQLException causa|Constructor|0
+CLASE|vista|AlternativaRutaDto||C
+ATR|AlternativaRutaDto|+|distanciaMetros|double|0|
+ATR|AlternativaRutaDto|+|duracionSegundos|double|0|
+ATR|AlternativaRutaDto|+|puntos|List<PuntoRutaDto>|0|
+ATR|AlternativaRutaDto|+|pasos|List<PasoRutaDto>|0|
+CLASE|vista|AsientoDto||C
+ATR|AsientoDto|+|codigo|String|0|
+ATR|AsientoDto|+|fila|String|0|
+ATR|AsientoDto|+|numero|int|0|
+ATR|AsientoDto|+|estado|String|0|
+ATR|AsientoDto|+|mio|Boolean|0|
+ATR|AsientoDto|+|factura|String|0|
+ATR|AsientoDto|+|clienteCedula|String|0|
+ATR|AsientoDto|+|cliente|String|0|
+ATR|AsientoDto|+|ocupanteNombre|String|0|
+ATR|AsientoDto|+|ocupanteCedula|String|0|
+CLASE|vista|CarritoDto||C
+ATR|CarritoDto|+|items|List<ItemCarritoDto>|0|
+ATR|CarritoDto|+|cantidad|int|0|
+ATR|CarritoDto|+|subtotal|BigDecimal|0|
+ATR|CarritoDto|+|venceEn|String|0|
+CLASE|vista|ClienteDto||C
+ATR|ClienteDto|+|cedula|String|0|
+ATR|ClienteDto|+|nombre|String|0|
+ATR|ClienteDto|+|apellido|String|0|
+ATR|ClienteDto|+|fechaNacimiento|String|0|
+ATR|ClienteDto|+|genero|String|0|
+ATR|ClienteDto|+|telefono|String|0|
+ATR|ClienteDto|+|email|String|0|
+ATR|ClienteDto|+|rol|String|0|
+CLASE|vista|CobroQrDto||C
+ATR|CobroQrDto|+|token|String|0|
+ATR|CobroQrDto|+|factura|String|0|
+ATR|CobroQrDto|+|estadoFactura|String|0|
+ATR|CobroQrDto|+|cliente|String|0|
+ATR|CobroQrDto|+|beneficiario|String|0|
+ATR|CobroQrDto|+|importe|BigDecimal|0|
+ATR|CobroQrDto|+|concepto|String|0|
+ATR|CobroQrDto|+|estado|String|0|
+ATR|CobroQrDto|+|fechaVencimiento|String|0|
+ATR|CobroQrDto|+|contenidoQr|String|0|
+CLASE|vista|ConversionDto||C
+ATR|ConversionDto|+|moneda|String|0|
+ATR|ConversionDto|+|tasa|BigDecimal|0|
+ATR|ConversionDto|+|fecha|String|0|
+ATR|ConversionDto|+|proveedor|String|0|
+ATR|ConversionDto|+|aviso|String|0|
+ATR|ConversionDto|+|totales|Totales|0|
+CLASE|vista|ConversorJson||C
+ATR|ConversorJson|-|GSON|Gson|1|
+OP|ConversorJson|-|ConversorJson|||Constructor|0
+OP|ConversorJson|+|escribir|String|Object valor||1
+OP|ConversorJson|+|leer|T|String texto;Class<T> tipo||1
+OP|ConversorJson|+|leer|T|JsonElement valor;Type tipo||1
+OP|ConversorJson|+|analizar|JsonElement|String texto||1
+OP|ConversorJson|-|validar|JsonElement|JsonElement valor;Type tipo||1
+OP|ConversorJson|-|validarLista|JsonElement|JsonElement valor;Type elemento||1
+OP|ConversorJson|-|validarObjeto|JsonElement|JsonElement valor;Class<?> clase||1
+OP|ConversorJson|-|campo|Field|Class<?> clase;String nombre||1
+OP|ConversorJson|-|esNumero|boolean|JsonElement valor||1
+OP|ConversorJson|-|esEntero|boolean|String texto||1
+OP|ConversorJson|-|exigir|void|boolean correcto;JsonElement valor;Class<?> clase||1
+CLASE|vista|CreditoFacturaDto||C
+ATR|CreditoFacturaDto|+|codigo|int|0|
+ATR|CreditoFacturaDto|+|plazoMeses|int|0|
+ATR|CreditoFacturaDto|+|tasaAnual|BigDecimal|0|
+ATR|CreditoFacturaDto|+|cuota|BigDecimal|0|
+ATR|CreditoFacturaDto|+|totalIntereses|BigDecimal|0|
+ATR|CreditoFacturaDto|+|totalPagar|BigDecimal|0|
+ATR|CreditoFacturaDto|+|estado|String|0|
+ATR|CreditoFacturaDto|+|cuotas|List<DatosBanco.Cuota>|0|
+CLASE|vista|DetalleDto||C
+ATR|DetalleDto|+|asiento|String|0|
+ATR|DetalleDto|+|fila|String|0|
+ATR|DetalleDto|+|numero|int|0|
+ATR|DetalleDto|+|partidoCodigo|String|0|
+ATR|DetalleDto|+|partido|String|0|
+ATR|DetalleDto|+|fechaPartido|String|0|
+ATR|DetalleDto|+|estadio|String|0|
+ATR|DetalleDto|+|localidad|String|0|
+ATR|DetalleDto|+|precioUnitario|BigDecimal|0|
+ATR|DetalleDto|+|ocupanteNombre|String|0|
+ATR|DetalleDto|+|ocupanteCedula|String|0|
+CLASE|vista|EstadioDto||C
+ATR|EstadioDto|+|codigo|String|0|
+ATR|EstadioDto|+|nombre|String|0|
+ATR|EstadioDto|+|ciudad|String|0|
+ATR|EstadioDto|+|capacidadTotal|int|0|
+ATR|EstadioDto|+|paisCodigo|String|0|
+ATR|EstadioDto|+|pais|String|0|
+CLASE|vista|EstadioMapaDto||C
+ATR|EstadioMapaDto|+|codigo|String|0|
+ATR|EstadioMapaDto|+|nombre|String|0|
+ATR|EstadioMapaDto|+|ciudad|String|0|
+ATR|EstadioMapaDto|+|capacidadTotal|int|0|
+ATR|EstadioMapaDto|+|paisCodigo|String|0|
+ATR|EstadioMapaDto|+|pais|String|0|
+ATR|EstadioMapaDto|+|latitud|BigDecimal|0|
+ATR|EstadioMapaDto|+|longitud|BigDecimal|0|
+ATR|EstadioMapaDto|+|puntoPartida|PuntoPartidaDto|0|
+CLASE|vista|EvaluacionCreditoDto||C
+ATR|EvaluacionCreditoDto|+|sujetoCredito|boolean|0|
+ATR|EvaluacionCreditoDto|+|motivos|List<String>|0|
+ATR|EvaluacionCreditoDto|+|montoMaximo|BigDecimal|0|
+ATR|EvaluacionCreditoDto|+|alcanza|boolean|0|
+ATR|EvaluacionCreditoDto|+|simulacion|DatosBanco.Credito|0|
+CLASE|vista|FacturaDto||C
+ATR|FacturaDto|+|numero|String|0|
+ATR|FacturaDto|+|fecha|String|0|
+ATR|FacturaDto|+|clienteCedula|String|0|
+ATR|FacturaDto|+|cliente|String|0|
+ATR|FacturaDto|+|formaPago|String|0|
+ATR|FacturaDto|+|estado|String|0|
+ATR|FacturaDto|+|subtotal|BigDecimal|0|
+ATR|FacturaDto|+|descuento|BigDecimal|0|
+ATR|FacturaDto|+|iva|BigDecimal|0|
+ATR|FacturaDto|+|total|BigDecimal|0|
+ATR|FacturaDto|+|vendedorCedula|String|0|
+ATR|FacturaDto|+|asientos|Integer|0|
+ATR|FacturaDto|+|detalles|List<DetalleDto>|0|
+ATR|FacturaDto|+|credito|CreditoFacturaDto|0|
+ATR|FacturaDto|+|qr|QrFacturaDto|0|
+ATR|FacturaDto|+|conversion|ConversionDto|0|
+ATR|FacturaDto|+|aviso|String|0|
+CLASE|vista|ItemCarritoDto||C
+ATR|ItemCarritoDto|+|asiento|String|0|
+ATR|ItemCarritoDto|+|fila|String|0|
+ATR|ItemCarritoDto|+|numero|int|0|
+ATR|ItemCarritoDto|+|localidad|String|0|
+ATR|ItemCarritoDto|+|partidoCodigo|String|0|
+ATR|ItemCarritoDto|+|partido|String|0|
+ATR|ItemCarritoDto|+|fechaPartido|String|0|
+ATR|ItemCarritoDto|+|estadio|String|0|
+ATR|ItemCarritoDto|+|precio|BigDecimal|0|
+ATR|ItemCarritoDto|+|venceEn|String|0|
+CLASE|vista|LocalidadMapaDto||C
+ATR|LocalidadMapaDto|+|mapa|List<AsientoDto>|0|
+CLASE|vista|LocalidadVentaDto||C
+ATR|LocalidadVentaDto|+|codigo|String|0|
+ATR|LocalidadVentaDto|+|codigoFifa|String|0|
+ATR|LocalidadVentaDto|+|descripcion|String|0|
+ATR|LocalidadVentaDto|+|precio|BigDecimal|0|
+ATR|LocalidadVentaDto|+|disponibilidad|Integer|0|
+ATR|LocalidadVentaDto|+|asientos|int|0|
+ATR|LocalidadVentaDto|+|libres|int|0|
+CLASE|vista|MapaDto||C
+ATR|MapaDto|+|partido|PartidoVentaDto|0|
+ATR|MapaDto|+|localidades|List<LocalidadMapaDto>|0|
+ATR|MapaDto|+|aviso|String|0|
+CLASE|vista|Mapeador||C
+ATR|Mapeador|-|FECHA_HORA|DateTimeFormatter|1|
+OP|Mapeador|-|Mapeador|||Constructor|0
+OP|Mapeador|+|fecha|String|LocalDateTime fecha||1
+OP|Mapeador|+|sesion|SesionDto|Sesion s||1
+OP|Mapeador|+|estadio|EstadioDto|Estadio e||1
+OP|Mapeador|+|estadioMapa|EstadioMapaDto|Estadio e;PuntoPartida punto||1
+OP|Mapeador|+|partido|PartidoDto|Partido p||1
+OP|Mapeador|+|cliente|ClienteDto|Cliente c||1
+OP|Mapeador|+|item|ItemCarritoDto|ItemCarrito i||1
+OP|Mapeador|+|factura|FacturaDto|Factura f||1
+OP|Mapeador|+|detalle|DetalleDto|DetalleFactura d||1
+OP|Mapeador|+|credito|CreditoFacturaDto|DatosBanco.Credito c||1
+OP|Mapeador|+|conversion|ConversionDto|Conversion c;Totales totales||1
+CLASE|vista|OcupanteDto||C
+ATR|OcupanteDto|+|asiento|String|0|
+ATR|OcupanteDto|+|nombre|String|0|
+ATR|OcupanteDto|+|cedula|String|0|
+CLASE|vista|PagoQrDto||C
+ATR|PagoQrDto|+|token|String|0|
+ATR|PagoQrDto|+|factura|String|0|
+ATR|PagoQrDto|+|estadoFactura|String|0|
+ATR|PagoQrDto|+|cuentaOrigen|String|0|
+ATR|PagoQrDto|+|importe|BigDecimal|0|
+ATR|PagoQrDto|+|saldoCuentaOrigen|BigDecimal|0|
+ATR|PagoQrDto|+|fecha|String|0|
+ATR|PagoQrDto|+|repetido|boolean|0|
+CLASE|vista|PartidoDto||C
+ATR|PartidoDto|+|codigo|String|0|
+ATR|PartidoDto|+|equipoLocal|String|0|
+ATR|PartidoDto|+|equipoVisitante|String|0|
+ATR|PartidoDto|+|fechaHora|String|0|
+ATR|PartidoDto|+|estadioCodigo|String|0|
+ATR|PartidoDto|+|estadio|String|0|
+ATR|PartidoDto|+|ciudad|String|0|
+ATR|PartidoDto|+|asientos|Integer|0|
+CLASE|vista|PartidoVentaDto||C
+ATR|PartidoVentaDto|+|codigo|String|0|
+ATR|PartidoVentaDto|+|equipoLocal|String|0|
+ATR|PartidoVentaDto|+|equipoVisitante|String|0|
+ATR|PartidoVentaDto|+|fechaHora|String|0|
+ATR|PartidoVentaDto|+|estadioCodigo|String|0|
+ATR|PartidoVentaDto|+|estadio|String|0|
+ATR|PartidoVentaDto|+|ciudad|String|0|
+ATR|PartidoVentaDto|+|localidades|List<LocalidadVentaDto>|0|
+CLASE|vista|PasoRutaDto||C
+ATR|PasoRutaDto|+|instruccion|String|0|
+ATR|PasoRutaDto|+|distanciaMetros|double|0|
+CLASE|vista|PuntoPartidaDto||C
+ATR|PuntoPartidaDto|+|codigo|String|0|
+ATR|PuntoPartidaDto|+|nombre|String|0|
+ATR|PuntoPartidaDto|+|latitud|BigDecimal|0|
+ATR|PuntoPartidaDto|+|longitud|BigDecimal|0|
+CLASE|vista|PuntoRutaDto||C
+ATR|PuntoRutaDto|+|latitud|double|0|
+ATR|PuntoRutaDto|+|longitud|double|0|
+CLASE|vista|QrFacturaDto||C
+ATR|QrFacturaDto|+|token|String|0|
+ATR|QrFacturaDto|+|contenidoQr|String|0|
+ATR|QrFacturaDto|+|imagen|String|0|
+ATR|QrFacturaDto|+|venceEn|String|0|
+ATR|QrFacturaDto|+|estado|String|0|
+CLASE|vista|ReporteVentasDto||C
+ATR|ReporteVentasDto|+|partido|PartidoDto|0|
+ATR|ReporteVentasDto|+|localidades|List<VentaLocalidad>|0|
+ATR|ReporteVentasDto|+|totalAsientos|int|0|
+ATR|ReporteVentasDto|+|totalVendidos|int|0|
+ATR|ReporteVentasDto|+|totalRecaudado|BigDecimal|0|
+CLASE|vista|RespuestaDto||C
+ATR|RespuestaDto|+|estado|String|0|
+ATR|RespuestaDto|+|codigo|String|0|
+ATR|RespuestaDto|+|mensaje|String|0|
+ATR|RespuestaDto|+|datos|Object|0|
+OP|RespuestaDto|+|ok|RespuestaDto|Object datos||1
+OP|RespuestaDto|+|ok|RespuestaDto|Object datos;String mensaje||1
+CLASE|vista|RutaEstadioDto||C
+ATR|RutaEstadioDto|+|estadio|EstadioMapaDto|0|
+ATR|RutaEstadioDto|+|origenLatitud|BigDecimal|0|
+ATR|RutaEstadioDto|+|origenLongitud|BigDecimal|0|
+ATR|RutaEstadioDto|+|alternativas|List<AlternativaRutaDto>|0|
+ATR|RutaEstadioDto|+|indiceMasRapida|int|0|
+ATR|RutaEstadioDto|+|indiceMasCorta|int|0|
+ATR|RutaEstadioDto|+|proveedor|String|0|
+CLASE|vista|SesionDto||C
+ATR|SesionDto|+|token|String|0|
+ATR|SesionDto|+|expiraEn|String|0|
+ATR|SesionDto|+|cedula|String|0|
+ATR|SesionDto|+|nombre|String|0|
+ATR|SesionDto|+|email|String|0|
+ATR|SesionDto|+|rol|String|0|
+CLASE|vista|SimulacionDto||C
+ATR|SimulacionDto|+|clienteCedula|String|0|
+ATR|SimulacionDto|+|cliente|String|0|
+ATR|SimulacionDto|+|formaPago|String|0|
+ATR|SimulacionDto|+|plazoMeses|Integer|0|
+ATR|SimulacionDto|+|items|List<ItemCarritoDto>|0|
+ATR|SimulacionDto|+|totales|Totales|0|
+ATR|SimulacionDto|+|credito|EvaluacionCreditoDto|0|
+ATR|SimulacionDto|+|conversion|ConversionDto|0|
+CLASE|vista|SolicitudClienteDto||C
+ATR|SolicitudClienteDto|+|cedula|String|0|
+ATR|SolicitudClienteDto|+|nombre|String|0|
+ATR|SolicitudClienteDto|+|apellido|String|0|
+ATR|SolicitudClienteDto|+|fechaNacimiento|String|0|
+ATR|SolicitudClienteDto|+|genero|String|0|
+ATR|SolicitudClienteDto|+|telefono|String|0|
+ATR|SolicitudClienteDto|+|email|String|0|
+ATR|SolicitudClienteDto|+|clave|String|0|
+ATR|SolicitudClienteDto|+|rol|String|0|
+CLASE|vista|SolicitudCompraDto||C
+ATR|SolicitudCompraDto|+|clienteCedula|String|0|
+ATR|SolicitudCompraDto|+|formaPago|String|0|
+ATR|SolicitudCompraDto|+|plazoMeses|Integer|0|
+ATR|SolicitudCompraDto|+|ocupantes|List<OcupanteDto>|0|
+ATR|SolicitudCompraDto|+|moneda|String|0|
+CLASE|vista|SolicitudEstadioDto||C
+ATR|SolicitudEstadioDto|+|codigo|String|0|
+ATR|SolicitudEstadioDto|+|nombre|String|0|
+ATR|SolicitudEstadioDto|+|ciudad|String|0|
+ATR|SolicitudEstadioDto|+|capacidadTotal|Integer|0|
+ATR|SolicitudEstadioDto|+|paisCodigo|String|0|
+CLASE|vista|SolicitudLocalidadDto||C
+ATR|SolicitudLocalidadDto|+|codigo|String|0|
+ATR|SolicitudLocalidadDto|+|descripcion|String|0|
+ATR|SolicitudLocalidadDto|+|capacidad|Integer|0|
+ATR|SolicitudLocalidadDto|+|precioBase|BigDecimal|0|
+ATR|SolicitudLocalidadDto|+|estadioCodigo|String|0|
+CLASE|vista|SolicitudLoginDto||C
+ATR|SolicitudLoginDto|+|usuario|String|0|
+ATR|SolicitudLoginDto|+|clave|String|0|
+CLASE|vista|SolicitudPagoQrDto||C
+ATR|SolicitudPagoQrDto|+|cuentaOrigen|String|0|
+ATR|SolicitudPagoQrDto|+|claveIdempotencia|String|0|
+CLASE|vista|SolicitudPaisDto||C
+ATR|SolicitudPaisDto|+|codigo|String|0|
+ATR|SolicitudPaisDto|+|nombre|String|0|
+ATR|SolicitudPaisDto|+|continente|String|0|
+CLASE|vista|SolicitudPartidoDto||C
+ATR|SolicitudPartidoDto|+|codigo|String|0|
+ATR|SolicitudPartidoDto|+|equipoLocal|String|0|
+ATR|SolicitudPartidoDto|+|equipoVisitante|String|0|
+ATR|SolicitudPartidoDto|+|fechaHora|String|0|
+ATR|SolicitudPartidoDto|+|estadioCodigo|String|0|
+REAL|FrankfurterClient|ProveedorTasas
+ASOC|AutenticacionRecurso|ServicioAutenticacion|servicio|1
+ASOC|CarritoRecurso|ServicioCarrito|servicio|1
+ASOC|CatalogoRecurso|ServicioCarrito|servicio|1
+ASOC|ClienteRecurso|ServicioCatalogo|servicio|1
+ASOC|ConversionRecurso|ServicioValidacion|validacion|1
+ASOC|ConversionRecurso|ServicioConversion|servicio|1
+ASOC|CreditoRecurso|ServicioVenta|servicio|1
+ASOC|CuentaBancariaRecurso|ServicioVenta|servicio|1
+ASOC|EstadioRecurso|ServicioCatalogo|servicio|1
+ASOC|FacturaRecurso|ServicioVenta|servicio|1
+ASOC|LocalidadRecurso|ServicioCatalogo|servicio|1
+ASOC|MapaEstadiosRecurso|ServicioMapaEstadios|servicio|1
+ASOC|PagoQrRecurso|ServicioPagoQr|servicio|1
+ASOC|PaisRecurso|ServicioCatalogo|servicio|1
+ASOC|PartidoRecurso|ServicioCatalogo|servicio|1
+ASOC|RecursoBase|EjecutorPeticiones|ejecutor|1
+ASOC|ReporteRecurso|ServicioVenta|servicio|1
+ASOC|ClienteRest|CodigoError|caido|1
+ASOC|Evaluacion|Motivo|motivos|0..*
+ASOC|Credito|Cuota|cuotas|0..*
+ASOC|Asiento|Venta|venta|1
+ASOC|Factura|Totales|totales|1
+ASOC|Factura|DetalleFactura|detalles|0..*
+ASOC|ItemCarrito|Asiento|asiento|1
+ASOC|ItemCarrito|Partido|partido|1
+ASOC|ManejadorAutenticacion|GestorToken|gestorToken|1
+ASOC|ConciliadorQr|ServicioPagoQr|servicio|1
+ASOC|ReglaOcupantes|FacturaDao|facturaDao|1
+ASOC|ServicioAutenticacion|ClienteDao|clienteDao|1
+ASOC|ServicioAutenticacion|GestorToken|gestorToken|1
+ASOC|ServicioCarrito|PartidoDao|partidoDao|1
+ASOC|ServicioCarrito|AsientoDao|asientoDao|1
+ASOC|ServicioCarrito|ServicioValidacion|validacion|1
+ASOC|ServicioCarrito|ClienteFifaRest|fifa|1
+ASOC|ServicioCatalogo|PaisDao|paisDao|1
+ASOC|ServicioCatalogo|EstadioDao|estadioDao|1
+ASOC|ServicioCatalogo|LocalidadDao|localidadDao|1
+ASOC|ServicioCatalogo|PartidoDao|partidoDao|1
+ASOC|ServicioCatalogo|ClienteDao|clienteDao|1
+ASOC|ServicioCatalogo|ServicioValidacion|validacion|1
+ASOC|ServicioCatalogo|ClienteFifaRest|fifa|1
+ASOC|ServicioConversion|ProveedorTasas|proveedor|1
+ASOC|ServicioMapaEstadios|EstadioDao|estadioDao|1
+ASOC|ServicioMapaEstadios|OsrmClient|osrm|1
+ASOC|ServicioPagoQr|AsientoDao|asientoDao|1
+ASOC|ServicioPagoQr|FacturaDao|facturaDao|1
+ASOC|ServicioPagoQr|ServicioValidacion|validacion|1
+ASOC|ServicioPagoQr|ClienteFifaRest|fifa|1
+ASOC|ServicioPagoQr|ClienteBancoRest|banco|1
+ASOC|ServicioVenta|PartidoDao|partidoDao|1
+ASOC|ServicioVenta|AsientoDao|asientoDao|1
+ASOC|ServicioVenta|ClienteDao|clienteDao|1
+ASOC|ServicioVenta|FacturaDao|facturaDao|1
+ASOC|ServicioVenta|ReporteDao|reporteDao|1
+ASOC|ServicioVenta|ServicioValidacion|validacion|1
+ASOC|ServicioVenta|ReglaOcupantes|reglaOcupantes|1
+ASOC|ServicioVenta|ServicioCarrito|carrito|1
+ASOC|ServicioVenta|ServicioPagoQr|pagoQr|1
+ASOC|ServicioVenta|ServicioConversion|conversion|1
+ASOC|ServicioVenta|ClienteFifaRest|fifa|1
+ASOC|ServicioVenta|ClienteBancoRest|banco|1
+ASOC|AlternativaRutaDto|PuntoRutaDto|puntos|0..*
+ASOC|AlternativaRutaDto|PasoRutaDto|pasos|0..*
+ASOC|CarritoDto|ItemCarritoDto|items|0..*
+ASOC|ConversionDto|Totales|totales|1
+ASOC|CreditoFacturaDto|DatosBanco|cuotas|0..*
+ASOC|CreditoFacturaDto|Cuota|cuotas|0..*
+ASOC|EstadioMapaDto|PuntoPartidaDto|puntoPartida|1
+ASOC|EvaluacionCreditoDto|DatosBanco|simulacion|1
+ASOC|EvaluacionCreditoDto|Credito|simulacion|1
+ASOC|FacturaDto|DetalleDto|detalles|0..*
+ASOC|FacturaDto|CreditoFacturaDto|credito|1
+ASOC|FacturaDto|QrFacturaDto|qr|1
+ASOC|FacturaDto|ConversionDto|conversion|1
+ASOC|LocalidadMapaDto|AsientoDto|mapa|0..*
+ASOC|MapaDto|PartidoVentaDto|partido|1
+ASOC|MapaDto|LocalidadMapaDto|localidades|0..*
+ASOC|PartidoVentaDto|LocalidadVentaDto|localidades|0..*
+ASOC|ReporteVentasDto|PartidoDto|partido|1
+ASOC|ReporteVentasDto|VentaLocalidad|localidades|0..*
+ASOC|RutaEstadioDto|EstadioMapaDto|estadio|1
+ASOC|RutaEstadioDto|AlternativaRutaDto|alternativas|0..*
+ASOC|SimulacionDto|ItemCarritoDto|items|0..*
+ASOC|SimulacionDto|Totales|totales|1
+ASOC|SimulacionDto|EvaluacionCreditoDto|credito|1
+ASOC|SimulacionDto|ConversionDto|conversion|1
+ASOC|SolicitudCompraDto|OcupanteDto|ocupantes|0..*
+DEP|AutenticacionRecurso|ManejadorAutenticacion|use
+DEP|AutenticacionRecurso|Mapeador|use
+DEP|AutenticacionRecurso|RespuestaDto|use
+DEP|CarritoRecurso|RespuestaDto|use
+DEP|CarritoRecurso|Protegido|Protegido
+DEP|CatalogoRecurso|RespuestaDto|use
+DEP|CatalogoRecurso|Protegido|Protegido
+DEP|ClienteRecurso|Mapeador|use
+DEP|ClienteRecurso|RespuestaDto|use
+DEP|ClienteRecurso|Protegido|Protegido
+DEP|ConversionRecurso|RespuestaDto|use
+DEP|ConversionRecurso|Protegido|Protegido
+DEP|CreditoRecurso|RespuestaDto|use
+DEP|CreditoRecurso|Protegido|Protegido
+DEP|CuentaBancariaRecurso|RespuestaDto|use
+DEP|CuentaBancariaRecurso|Protegido|Protegido
+DEP|EstadioRecurso|Mapeador|use
+DEP|EstadioRecurso|RespuestaDto|use
+DEP|EstadioRecurso|Protegido|Protegido
+DEP|FacturaRecurso|RespuestaDto|use
+DEP|FacturaRecurso|Protegido|Protegido
+DEP|LocalidadRecurso|RespuestaDto|use
+DEP|LocalidadRecurso|Protegido|Protegido
+DEP|MapaEstadiosRecurso|RespuestaDto|use
+DEP|MapaEstadiosRecurso|Protegido|Protegido
+DEP|MapeadorExcepciones|ExcepcionServicio|create
+DEP|MapeadorExcepciones|ErrorServicio|create
+DEP|PagoQrRecurso|RespuestaDto|use
+DEP|PagoQrRecurso|Protegido|Protegido
+DEP|PaisRecurso|RespuestaDto|use
+DEP|PaisRecurso|Protegido|Protegido
+DEP|PartidoRecurso|RespuestaDto|use
+DEP|PartidoRecurso|Protegido|Protegido
+DEP|ProveedorJson|ExcepcionServicio|throw
+DEP|ProveedorJson|ConversorJson|use
+DEP|RecursoBase|ExcepcionServicio|create
+DEP|ReporteRecurso|RespuestaDto|use
+DEP|ReporteRecurso|Protegido|Protegido
+DEP|AsientoDao|ItemCarrito|create
+DEP|AsientoDao|Partido|create
+DEP|AsientoDao|Asiento|create
+DEP|AsientoDao|UtilSql|use
+DEP|CierreAplicacion|ConexionBD|use
+DEP|ClienteDao|Cliente|create
+DEP|ClienteDao|UtilSql|use
+DEP|ConexionBD|ExcepcionServicio|throw
+DEP|EstadioDao|PuntoPartida|create
+DEP|EstadioDao|Estadio|create
+DEP|EstadioDao|UtilSql|use
+DEP|FacturaDao|Partido|create
+DEP|FacturaDao|DetalleFactura|create
+DEP|FacturaDao|Factura|create
+DEP|FacturaDao|Totales|create
+DEP|FacturaDao|UtilSql|use
+DEP|LocalidadDao|Localidad|create
+DEP|LocalidadDao|UtilSql|use
+DEP|PaisDao|Pais|create
+DEP|PaisDao|UtilSql|use
+DEP|PartidoDao|Partido|create
+DEP|PartidoDao|UtilSql|use
+DEP|ReporteDao|VentaLocalidad|create
+DEP|ReporteDao|UtilSql|use
+DEP|ClienteRest|ExcepcionServicio|throw
+DEP|ClienteRest|ExcepcionRemota|create
+DEP|ClienteRest|ConexionBD|use
+DEP|ClienteRest|ConversorJson|use
+DEP|FrankfurterClient|ExcepcionServicio|throw
+DEP|FrankfurterClient|Tasa|create
+DEP|OsrmClient|ExcepcionServicio|throw
+DEP|OsrmClient|AlternativaRutaDto|create
+DEP|OsrmClient|PuntoRutaDto|create
+DEP|OsrmClient|PasoRutaDto|create
+DEP|Asiento|Localidad|use
+DEP|DetalleFactura|Localidad|use
+DEP|GestorToken|TokenEmitido|create
+DEP|GestorToken|ExcepcionServicio|throw
+DEP|ManejadorAutenticacion|ExcepcionServicio|throw
+DEP|ManejadorAutenticacion|MapeadorExcepciones|use
+DEP|ManejadorAutenticacion|Protegido|Protegido
+DEP|CalculadoraFactura|Totales|create
+DEP|ExcepcionServicio|ErrorServicio|create
+DEP|ReglaOcupantes|OcupanteDto|create
+DEP|ReglaOcupantes|ExcepcionServicio|throw
+DEP|ServicioAutenticacion|ExcepcionServicio|throw
+DEP|ServicioAutenticacion|Sesion|create
+DEP|ServicioAutenticacion|Mapeador|use
+DEP|ServicioAutenticacion|Transaccion|use
+DEP|ServicioCarrito|ExcepcionServicio|throw
+DEP|ServicioCarrito|MapaDto|create
+DEP|ServicioCarrito|LocalidadVentaDto|create
+DEP|ServicioCarrito|LocalidadMapaDto|create
+DEP|ServicioCarrito|AsientoDto|create
+DEP|ServicioCarrito|PartidoVentaDto|create
+DEP|ServicioCarrito|CarritoDto|create
+DEP|ServicioCarrito|Mapeador|use
+DEP|ServicioCarrito|Transaccion|use
+DEP|ServicioCatalogo|Pais|create
+DEP|ServicioCatalogo|Estadio|create
+DEP|ServicioCatalogo|Localidad|create
+DEP|ServicioCatalogo|Partido|create
+DEP|ServicioCatalogo|ExcepcionServicio|throw
+DEP|ServicioCatalogo|Cliente|create
+DEP|ServicioCatalogo|Mapeador|use
+DEP|ServicioCatalogo|ServicioAutenticacion|use
+DEP|ServicioCatalogo|Transaccion|use
+DEP|ServicioConversion|FrankfurterClient|create
+DEP|ServicioConversion|ExcepcionServicio|throw
+DEP|ServicioConversion|Conversion|create
+DEP|ServicioConversion|Totales|use
+DEP|ServicioMapaEstadios|ExcepcionServicio|throw
+DEP|ServicioMapaEstadios|RutaEstadioDto|create
+DEP|ServicioMapaEstadios|Mapeador|use
+DEP|ServicioMapaEstadios|Transaccion|use
+DEP|ServicioPagoQr|CobroQrDto|create
+DEP|ServicioPagoQr|PagoQrDto|create
+DEP|ServicioPagoQr|ExcepcionServicio|throw
+DEP|ServicioPagoQr|Transaccion|use
+DEP|ServicioValidacion|ExcepcionServicio|throw
+DEP|ServicioVenta|SimulacionDto|create
+DEP|ServicioVenta|EvaluacionCreditoDto|create
+DEP|ServicioVenta|ExcepcionServicio|throw
+DEP|ServicioVenta|Factura|create
+DEP|ServicioVenta|DetalleFactura|create
+DEP|ServicioVenta|OcupanteDto|create
+DEP|ServicioVenta|QrFacturaDto|create
+DEP|ServicioVenta|ReporteVentasDto|create
+DEP|ServicioVenta|CalculadoraFactura|use
+DEP|ServicioVenta|Mapeador|use
+DEP|ServicioVenta|Transaccion|use
+DEP|Transaccion|ExcepcionDuplicado|create
+DEP|Transaccion|ExcepcionServicio|create
+DEP|Transaccion|ConexionBD|use
+DEP|Transaccion|UtilSql|use
+DEP|Mapeador|SesionDto|create
+DEP|Mapeador|EstadioDto|create
+DEP|Mapeador|EstadioMapaDto|create
+DEP|Mapeador|PuntoPartidaDto|create
+DEP|Mapeador|PartidoDto|create
+DEP|Mapeador|ClienteDto|create
+DEP|Mapeador|ItemCarritoDto|create
+DEP|Mapeador|FacturaDto|create
+DEP|Mapeador|DetalleDto|create
+DEP|Mapeador|CreditoFacturaDto|create
+DEP|Mapeador|ConversionDto|create

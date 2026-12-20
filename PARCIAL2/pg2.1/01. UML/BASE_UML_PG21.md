@@ -6,7 +6,7 @@ que EX.1.1 y TG.2.3: un `.sws` por carpetas, sin `.prj`, y las imágenes de revi
 
 ## 1. Sistemas y tecnología
 
-| Sistema | Servidor (Payara 7, Jakarta EE 11, Java 21+) | Base (SQL Server) | Seguridad |
+| Sistema | Servidor (Payara 7, Jakarta EE 11, Java 21+) | Base (MySQL 8.4, AWS RDS) | Seguridad |
 |---|---|---|---|
 | TicketPremium (comercializadora) | `WS_TICKETPREMIUM_JAVA_REST` `/api` | TicketPremiumDB (9 tablas) | Token en `Authorization: Bearer` (`@Protegido`, roles ADMIN y CLIENTE) |
 | Federación FIFA | `WS_FIFA_JAVA_REST` `/api` | FifaDB (4 tablas) | Clave de API (`FiltroClaveApi`) |

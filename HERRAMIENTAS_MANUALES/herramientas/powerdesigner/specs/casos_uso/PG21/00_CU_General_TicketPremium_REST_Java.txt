@@ -1,0 +1,48 @@
+#|CU_General_TicketPremium_REST_Java|Casos de uso generales de TicketPremium|TICKETPREMIUM FIFA 2026 – REST JAVA MYSQL
+ACTOR|Usuario|Usuario|0|3700
+ACTOR|Administrador|Administrador|0|-34600
+GEN|Administrador|Usuario
+ACTOR|Cliente|Cliente|0|38300
+GEN|Cliente|Usuario
+ACTOR|Cliente Consola|ClienteConsola|-30000|20200
+GEN|ClienteConsola|Usuario
+ACTOR|Cliente Escritorio|ClienteEscritorio|-30000|9200
+GEN|ClienteEscritorio|Usuario
+ACTOR|Cliente Web|ClienteWeb|-30000|-1800
+GEN|ClienteWeb|Usuario
+ACTOR|Cliente Móvil Android|ClienteMovil|-30000|-12800
+GEN|ClienteMovil|Usuario
+CU|ECUD8: Pagar con código QR|ECUD8|75000|38300|30000
+ASOC|Cliente|ECUD8
+CU|ECUD9: Consultar facturas y crédito|ECUD9|75000|25900|30000
+ASOC|Usuario|ECUD9
+CU|ECUD7: Comprar boletos|ECUD7|75000|18500|30000
+ASOC|Usuario|ECUD7
+CU|ECUD5: Consultar partidos y asientos|ECUD5|75000|11100|30000
+ASOC|Usuario|ECUD5
+CU|ECUD10: Consultar mapa y ruta al estadio|ECUD10|75000|3700|30000
+ASOC|Usuario|ECUD10
+CU|ECUD1: Iniciar sesión|ECUD1|75000|-3700|30000
+ASOC|Usuario|ECUD1
+CU|ECUD2: Cerrar sesión|ECUD2|75000|-11100|30000
+ASOC|Usuario|ECUD2
+CU|ECUD6: Gestionar carrito|ECUD6|75000|-18500|30000
+ASOC|Usuario|ECUD6
+CU|ECUD3: Gestionar catálogos del Mundial|ECUD3|75000|-30900|30000
+ASOC|Administrador|ECUD3
+CU|ECUD4: Gestionar clientes|ECUD4|75000|-38300|30000
+ASOC|Administrador|ECUD4
+ACTOR|Core bancario|CoreBancario|108000|29600|sistema
+ASOC|CoreBancario|ECUD7
+ASOC|CoreBancario|ECUD8
+ASOC|CoreBancario|ECUD9
+ACTOR|Frankfurter|Frankfurter|108000|22200|sistema
+ASOC|Frankfurter|ECUD7
+ASOC|Frankfurter|ECUD9
+ACTOR|Federación FIFA|FederacionFIFA|108000|14800|sistema
+ASOC|FederacionFIFA|ECUD5
+ASOC|FederacionFIFA|ECUD7
+ACTOR|OSRM|OSRM|108000|3700|sistema
+ASOC|OSRM|ECUD10
+RECT|56000|48100|94000|-44100
+TITULO|58000|47600|92000|43600

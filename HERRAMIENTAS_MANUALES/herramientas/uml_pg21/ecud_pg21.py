@@ -1,4 +1,4 @@
-"""Genera el ECUD de pg2.1 TicketPremium FIFA 2026 (RESTful Java, SQL Server).
+"""Genera el ECUD de pg2.1 TicketPremium FIFA 2026 (RESTful Java, MySQL).
 
 Uso:  py -3.15 -X utf8 ecud_pg21.py
 
@@ -395,7 +395,7 @@ def generar():
 
     p_imagen = next(copy.deepcopy(el) for el in hijos[i_intro + 1:i_fig] if el.find('.//' + qn('w:drawing')) is not None)
     p_leyenda_fig = _limpiar_ids(copy.deepcopy(hijos[i_fig]))
-    poner_texto(hijos[i_intro], 'A continuación, se muestra la Especificación de Casos de Uso Detallada (ECUD) del sistema “TicketPremium FIFA 2026”, compuesto por tres servicios web RESTful en Java con bases de datos SQL Server: TicketPremium, la Federación FIFA y el Core bancario. Los casos de uso siguen el orden del ERS: primero los de TicketPremium, luego los de la Federación y los del banco; al final se detallan los casos de uso incluidos y extendidos. En el diagrama general de TicketPremium, el Administrador y el Cliente especializan al actor abstracto Usuario, que reúne los casos de uso que tienen en común; las cuatro aplicaciones cliente (consola, escritorio, web y móvil) también especializan a Usuario, porque cualquiera de los dos roles puede operar desde ellas. La Federación y el banco tienen un solo actor: TicketPremium.')
+    poner_texto(hijos[i_intro], 'A continuación, se muestra la Especificación de Casos de Uso Detallada (ECUD) del sistema “TicketPremium FIFA 2026”, compuesto por tres servicios web RESTful en Java con bases de datos MySQL: TicketPremium, la Federación FIFA y el Core bancario. Los casos de uso siguen el orden del ERS: primero los de TicketPremium, luego los de la Federación y los del banco; al final se detallan los casos de uso incluidos y extendidos. En el diagrama general de TicketPremium, el Administrador y el Cliente especializan al actor abstracto Usuario, que reúne los casos de uso que tienen en común; las cuatro aplicaciones cliente (consola, escritorio, web y móvil) también especializan a Usuario, porque cualquiera de los dos roles puede operar desde ellas. La Federación y el banco tienen un solo actor: TicketPremium.')
     for el in hijos[i_intro + 1:i_fig]:
         if el.find('.//' + qn('w:drawing')) is not None:
             for hijo in list(el):
@@ -489,8 +489,8 @@ def generar():
             agregar(t)
             agregar(poner_texto(copy.deepcopy(m['p']), ''))
 
-    reemplazar_en_parrafos(body, [('EUREKABANK CON SOAP Y BDD LOCAL EN JAVA', 'TICKETPREMIUM FIFA 2026 CON RESTFUL Y BDD SQL SERVER EN JAVA'),
-                                  ('CON SOAP Y BDD LOCAL EN JAVA', 'CON RESTFUL Y BDD SQL SERVER EN JAVA'),
+    reemplazar_en_parrafos(body, [('EUREKABANK CON SOAP Y BDD LOCAL EN JAVA', 'TICKETPREMIUM FIFA 2026 CON RESTFUL Y BDD MYSQL EN JAVA'),
+                                  ('CON SOAP Y BDD LOCAL EN JAVA', 'CON RESTFUL Y BDD MYSQL EN JAVA'),
                                   ('EUREKABANK', 'TICKETPREMIUM FIFA 2026'), ('01/11/2026', FECHA)])
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(DESTINO))

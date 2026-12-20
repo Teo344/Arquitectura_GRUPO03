@@ -1,0 +1,10 @@
+#|CU_19_Gestionar_Compra_Rechazada|Caso de uso Gestionar compra rechazada|ECUD19: GESTIONAR COMPRA RECHAZADA – REST JAVA MYSQL
+CU|ECUD19: Gestionar compra rechazada|ECUD19|0|0|30000
+CU|ECUD6: Gestionar carrito|ECUD6|-53259|17304|30000
+CU|ECUD7: Comprar boletos|ECUD7|-56000|0|30000
+CU|ECUD12: Actualizar disponibilidad|ECUD12|-53259|-17304|30000
+DEP|ECUD19|ECUD6|extend
+DEP|ECUD19|ECUD7|extend
+DEP|ECUD19|ECUD12|extend
+RECT|-75000|27104|19000|-23104
+TITULO|-73000|26604|17000|22604

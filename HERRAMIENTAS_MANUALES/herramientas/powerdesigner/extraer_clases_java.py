@@ -1,4 +1,5 @@
 import sys,os,re
+from collections import Counter
 """Extrae las clases de un servidor Java (paquete ec.edu.monster) y genera la especificación de un diagrama de clases
 para dc_detalle.vbs: paquetes, clases con atributos y operaciones, asociaciones y dependencias.
 Se omiten el paquete de pruebas, los tipos anidados privados y los campos LOG.
@@ -79,7 +80,7 @@ def tipo(paq,encabezado,cuerpo,externo=None):
     elif clase=='record': est=['record']+est
     elif clase=='enum': est=['Enum']
     elif 'SOAPHandler' in resto: est=['SOAPHandler']
-    c=dict(paq=paq,nombre=nombre,est=est[0] if est else '',interfaz=clase=='interface',attrs=[],ops=[],campos=[],
+    c=dict(paq=paq,nombre=nombre,ext=externo['nombre'] if externo else None,est=est[0] if est else '',interfaz=clase=='interface',attrs=[],ops=[],campos=[],
            cuerpo=cuerpo,handler='HandlerChain' in anot,protegido='Protegido' in anot,
            impl=re.findall(r'\w+',re.sub(r'<[^>]*>','',re.split(r'\bimplements\b',resto)[1])) if 'implements' in resto else [])
     clases.append(c)
@@ -133,8 +134,13 @@ for dp,_,fs in os.walk(os.path.join(raiz,*BASE.split('.'))):
         for enc,cu in miembros(s):
             if cu is not None: tipo(paq,enc,cu)
 
+# una anidada que choca de nombre con otra clase se llama Externa.Interna (PowerDesigner exige nombres únicos)
+cuenta=Counter(c['nombre'] for c in clases)
+for c in clases:
+    if c['ext'] and cuenta[c['nombre']]>1: c['nombre']=c['ext']+'.'+c['nombre']
 nombres={c['nombre'] for c in clases}
-def tipos_en(t): return [x for x in re.findall(r'\w+',t) if x in nombres]
+def tipos_en(t):   # primero el nombre calificado (DatosFifa.Partido), si no sus partes
+    return [y for x in re.findall(r'\w+(?:\.\w+)*',t) for y in ([x] if x in nombres else x.split('.')) if y in nombres]
 asoc=[]; dep=[]; hay=set()
 for c in clases:
     for n,t in c['campos']:

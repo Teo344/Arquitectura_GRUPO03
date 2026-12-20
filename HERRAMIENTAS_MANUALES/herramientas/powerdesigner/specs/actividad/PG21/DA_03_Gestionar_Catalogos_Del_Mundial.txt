@@ -1,0 +1,60 @@
+# DA3: Gestionar catálogos del Mundial
+AREA|15000|-85900
+CALLE|CLI|Cliente (Consola / Escritorio / Web / Móvil)|-30000|-12000
+CALLE|SRV|TicketPremium (Payara 7 / Jakarta REST)|-12000|22000
+CALLE|BD|TicketPremiumDB (MySQL)|22000|39000
+CALLE|EXT|Federación FIFA|39000|56000
+INI|N1|CLI|-21000|12000
+ACT|N2|CLI|-21000|6700|15000|4400|Elegir el catálogo y escribir los datos (partido: equipos, fecha, estadio y precios)
+ACT|N3|CLI|-21000|1400|15000|4400|Enviar POST, PUT o DELETE /api/<catálogo> con Authorization: Bearer
+ACT|N4|SRV|10000|1400|15000|3600|ManejadorAutenticacion (@Protegido) lee Authorization: Bearer
+DEC|N5|SRV|10000|-3900|20000|4400|¿Token válido y vigente (30 min)? (ECUD16)
+DEC|N6|SRV|10000|-9200|20000|4400|¿El rol de la sesión es ADMIN? (ECUD16)
+DEC|N7|SRV|10000|-14500|20000|4400|¿Datos completos y con formato válido?
+ACT|N8|SRV|10000|-19800|15000|3600|ServicioCatalogo valida código único, relacionados y dependientes
+ACT|N9|BD|30500|-19800|14000|3600|SELECT del registro y sus relacionados
+DEC|N10|SRV|10000|-25100|20000|4400|¿Base de datos disponible?
+DEC|N11|SRV|10000|-30400|20000|4400|¿Código libre y registro relacionado existente?
+DEC|N12|SRV|10000|-35700|20000|4400|¿Nada depende del registro que se elimina?
+ACT|N13|SRV|10000|-41000|15000|3600|Guardar el registro y, si es partido nuevo, sus 230 asientos
+ACT|N14|BD|30500|-41000|14000|3600|INSERT, UPDATE o DELETE (Partidos, Asientos…); commit
+DEC|N15|SRV|10000|-46300|20000|4400|¿Es un partido?
+ACT|N16|SRV|10000|-51600|15000|3600|ClienteFifaRest sincroniza el partido y sus cinco localidades
+ACT|N17|EXT|47500|-51600|14000|3600|FIFA: POST, PUT o DELETE /api/partidos
+DEC|N18|SRV|10000|-56900|20000|4400|¿La Federación respondió? (ECUD21)
+ACT|N19|SRV|10000|-62200|15000|3600|Responder 200 con RespuestaDto OK-000 y el registro guardado
+ACT|N20|SRV|-4500|-67500|12000|3600|Rollback (si aplica) y JSON {estado, codigo, mensaje} con estado HTTP
+ACT|N21|CLI|-21000|-67500|15000|4400|Mostrar el mensaje de error con su código
+FIN|N22|CLI|-21000|-72800
+ACT|N23|CLI|-21000|-78100|15000|4400|Actualizar la lista del catálogo
+FIN|N24|CLI|-21000|-83400
+FLU|N1|N2||
+FLU|N2|N3||
+FLU|N3|N4||
+FLU|N4|N5||
+FLU|N5|N6|Sí|
+FLU|N6|N7|Sí|
+FLU|N7|N8|Sí|
+FLU|N8|N9||
+FLU|N9|N10||30500,-22450;10000,-22450
+FLU|N10|N11|Sí|
+FLU|N11|N12|Sí|
+FLU|N12|N13|Sí|
+FLU|N13|N14||
+FLU|N14|N15||30500,-43650;10000,-43650
+FLU|N15|N16|Sí|
+FLU|N16|N17||
+FLU|N17|N18||47500,-54250;10000,-54250
+FLU|N18|N19|Sí|
+FLU|N5|N20|No: AUTH-003 · 401|-4500,-3900
+FLU|N6|N20|No: AUTH-005 · 403|-4500,-9200
+FLU|N7|N20|No: DATA-001 · 400|-4500,-14500
+FLU|N10|N20|No: SYS-001 · 500|-4500,-25100
+FLU|N11|N20|No: REC-002/004 · 409/404|-4500,-30400
+FLU|N12|N20|No: REC-003 · 409|-4500,-35700
+FLU|N18|N20|No: INT-001 · 503|-4500,-56900
+FLU|N20|N21||
+FLU|N21|N22||
+FLU|N19|N23||10000,-78100
+FLU|N23|N24||
+FLU|N15|N19|No: sin sincronizar|-1000,-46300;-1000,-62200

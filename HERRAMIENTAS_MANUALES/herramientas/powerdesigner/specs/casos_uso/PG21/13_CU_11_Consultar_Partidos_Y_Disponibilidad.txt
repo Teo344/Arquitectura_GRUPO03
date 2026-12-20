@@ -1,0 +1,8 @@
+#|CU_11_Consultar_Partidos_Y_Disponibilidad|Caso de uso Consultar partidos y disponibilidad|ECUD11: CONSULTAR PARTIDOS Y DISPONIBILIDAD – REST JAVA MYSQL
+CU|ECUD11: Consultar partidos y disponibilidad|ECUD11|0|0|30000
+CU|ECUD17: Validar clave de API|ECUD17|48000|0|30000
+DEP|ECUD11|ECUD17|include
+ACTOR|TicketPremium|TicketPremium|-42000|0|sistema
+ASOC|TicketPremium|ECUD11
+RECT|-19000|9800|67000|-5800
+TITULO|-17000|9300|65000|5300

@@ -1,0 +1,14 @@
+#|CU_09_Consultar_Facturas_Y_Credito|Caso de uso Consultar facturas y crédito|ECUD9: CONSULTAR FACTURAS Y CRÉDITO – REST JAVA MYSQL
+CU|ECUD9: Consultar facturas y crédito|ECUD9|0|0|30000
+CU|ECUD16: Validar token y rol de sesión|ECUD16|47472|7094|30000
+CU|ECUD21: Gestionar servicio no disponible|ECUD21|47472|-7094|30000
+DEP|ECUD9|ECUD16|include
+DEP|ECUD21|ECUD9|extend
+ACTOR|Usuario|Usuario|-42000|0
+ASOC|Usuario|ECUD9
+RECT|-19000|16894|66472|-12894
+TITULO|-17000|16394|64472|12394
+ACTOR|Core bancario|CoreBancario|-22000|24894|sistema
+ASOC|CoreBancario|ECUD9
+ACTOR|Frankfurter|Frankfurter|22000|24894|sistema
+ASOC|Frankfurter|ECUD9

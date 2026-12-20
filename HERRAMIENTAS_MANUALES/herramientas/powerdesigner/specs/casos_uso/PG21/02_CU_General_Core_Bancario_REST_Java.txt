@@ -1,0 +1,14 @@
+#|CU_General_Core_Bancario_REST_Java|Casos de uso del Core bancario|CORE BANCARIO – REST JAVA MYSQL
+ACTOR|TicketPremium|TicketPremium|-46000|0|sistema
+CU|ECUD13: Evaluar sujeto de crédito|ECUD13|2063|13781|30000
+ASOC|TicketPremium|ECUD13
+CU|ECUD14: Otorgar crédito|ECUD14|4000|0|30000
+ASOC|TicketPremium|ECUD14
+CU|ECUD15: Cobrar con código QR|ECUD15|2063|-13781|30000
+ASOC|TicketPremium|ECUD15
+CU|ECUD17: Validar clave de API|ECUD17|66000|0|30000
+DEP|ECUD13|ECUD17|include
+DEP|ECUD14|ECUD17|include
+DEP|ECUD15|ECUD17|include
+RECT|-16937|23581|85000|-19581
+TITULO|-14937|23081|83000|19081

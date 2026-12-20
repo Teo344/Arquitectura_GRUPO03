@@ -1,0 +1,24 @@
+#|CU_16_Validar_Token_Y_Rol_De_Sesion|Caso de uso Validar token y rol de sesión|ECUD16: VALIDAR TOKEN Y ROL DE SESIÓN – REST JAVA MYSQL
+CU|ECUD16: Validar token y rol de sesión|ECUD16|0|0|30000
+CU|ECUD2: Cerrar sesión|ECUD2|-31314|46426|30000
+CU|ECUD3: Gestionar catálogos del Mundial|ECUD3|-41616|37471|30000
+CU|ECUD4: Gestionar clientes|ECUD4|-49445|26290|30000
+CU|ECUD5: Consultar partidos y asientos|ECUD5|-54336|13547|30000
+CU|ECUD6: Gestionar carrito|ECUD6|-56000|0|30000
+CU|ECUD7: Comprar boletos|ECUD7|-54336|-13547|30000
+CU|ECUD8: Pagar con código QR|ECUD8|-49445|-26290|30000
+CU|ECUD9: Consultar facturas y crédito|ECUD9|-41616|-37471|30000
+CU|ECUD10: Consultar mapa y ruta al estadio|ECUD10|-31314|-46426|30000
+CU|ECUD18: Gestionar acceso denegado|ECUD18|48000|0|30000
+DEP|ECUD2|ECUD16|include
+DEP|ECUD3|ECUD16|include
+DEP|ECUD4|ECUD16|include
+DEP|ECUD5|ECUD16|include
+DEP|ECUD6|ECUD16|include
+DEP|ECUD7|ECUD16|include
+DEP|ECUD8|ECUD16|include
+DEP|ECUD9|ECUD16|include
+DEP|ECUD10|ECUD16|include
+DEP|ECUD18|ECUD16|extend
+RECT|-75000|56226|67000|-52226
+TITULO|-73000|55726|65000|51726

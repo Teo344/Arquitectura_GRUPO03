@@ -1,0 +1,505 @@
+PAQ|seguridad|ec.edu.monster.seguridad|0|0|1
+PAQ|controladores.recursos|ec.edu.monster.controladores.recursos|1|0|2
+PAQ|vista|ec.edu.monster.vista|1|1|2
+PAQ|servicios|ec.edu.monster.servicios|2|0|2
+PAQ|datos|ec.edu.monster.datos|3|0|1
+PAQ|modelo|ec.edu.monster.modelo|4|0|1
+CLASE|controladores.recursos|ClienteRecurso|Resource|C
+ATR|ClienteRecurso|-|servicio|ServicioCredito|0|
+OP|ClienteRecurso|+|sujetoCredito|RespuestaDto|String cedula||0
+OP|ClienteRecurso|+|montoMaximo|RespuestaDto|String cedula||0
+OP|ClienteRecurso|+|cuentas|RespuestaDto|String cedula||0
+CLASE|controladores.recursos|CobroQrRecurso|Resource|C
+ATR|CobroQrRecurso|-|servicio|ServicioCobroQr|0|
+OP|CobroQrRecurso|+|crear|RespuestaDto|SolicitudCobroDto solicitud||0
+OP|CobroQrRecurso|+|consultar|RespuestaDto|String token||0
+OP|CobroQrRecurso|+|imagen|Response|String token||0
+OP|CobroQrRecurso|+|pago|RespuestaDto|String token||0
+OP|CobroQrRecurso|+|pagar|RespuestaDto|String token;SolicitudPagoDto solicitud||0
+OP|CobroQrRecurso|+|anular|RespuestaDto|String token||0
+OP|CobroQrRecurso|-|dto|CobroQrDto|CobroQr cobro||0
+CLASE|controladores.recursos|ConfiguracionJaxRs|ApplicationPath|C
+OP|ConfiguracionJaxRs|+|getProperties|Map<String,Object>|||0
+CLASE|controladores.recursos|CreditoRecurso|Resource|C
+ATR|CreditoRecurso|-|servicio|ServicioCredito|0|
+OP|CreditoRecurso|+|simular|RespuestaDto|String monto;String plazo||0
+OP|CreditoRecurso|+|otorgar|RespuestaDto|SolicitudCreditoDto solicitud||0
+OP|CreditoRecurso|+|deCliente|RespuestaDto|String cedula||0
+OP|CreditoRecurso|+|consultar|RespuestaDto|int codigo||0
+OP|CreditoRecurso|+|amortizacion|RespuestaDto|int codigo||0
+OP|CreditoRecurso|+|anular|RespuestaDto|int codigo||0
+CLASE|controladores.recursos|MapeadorExcepciones|Provider|C
+OP|MapeadorExcepciones|+|toResponse|Response|Throwable error||0
+OP|MapeadorExcepciones|+|respuesta|Response|ExcepcionServicio error||1
+OP|MapeadorExcepciones|-|mensaje|String|Response.StatusType estado||1
+OP|MapeadorExcepciones|-|construir|Response|int estado;ErrorServicio cuerpo||1
+CLASE|controladores.recursos|ProveedorJson|Provider|C
+ATR|ProveedorJson|-|PAQUETE|String|1|
+OP|ProveedorJson|+|isReadable|boolean|Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio||0
+OP|ProveedorJson|+|readFrom|Object|Class<Object> tipo;Type generico;Annotation[] anotaciones;MediaType medio;MultivaluedMap<String,String> cabeceras;InputStream entrada||0
+OP|ProveedorJson|+|isWriteable|boolean|Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio||0
+OP|ProveedorJson|+|writeTo|void|Object valor;Class<?> tipo;Type generico;Annotation[] anotaciones;MediaType medio;MultivaluedMap<String,Object> cabeceras;OutputStream salida||0
+OP|ProveedorJson|-|esJson|boolean|MediaType medio||1
+CLASE|datos|CierreAplicacion||C
+OP|CierreAplicacion|+|contextDestroyed|void|ServletContextEvent evento||0
+CLASE|datos|ClienteDao||C
+ATR|ClienteDao|-|CONSULTA|String|1|
+ATR|ClienteDao|-|MOVIMIENTOS|String|1|
+ATR|ClienteDao|-|REGLAS|String|1|
+OP|ClienteDao|+|buscarPorCedula|Cliente|Connection cn;String cedula||0
+OP|ClienteDao|+|buscarBloqueando|Cliente|Connection cn;String cedula||0
+OP|ClienteDao|+|reglas|DatosReglas|Connection cn;Cliente cliente||0
+OP|ClienteDao|-|buscar|Cliente|Connection cn;String sql;String cedula||1
+CLASE|datos|CobroQrDao||C
+ATR|CobroQrDao|-|CONSULTA|String|1|
+ATR|CobroQrDao|-|PAGO|String|1|
+OP|CobroQrDao|+|insertar|void|Connection cn;String token;String cuenta;BigDecimal importe;String concepto;String referencia;int minutos||0
+OP|CobroQrDao|+|buscar|CobroQr|Connection cn;String token||0
+OP|CobroQrDao|+|buscarBloqueando|CobroQr|Connection cn;String token||0
+OP|CobroQrDao|+|buscarPorReferencia|CobroQr|Connection cn;String referencia||0
+OP|CobroQrDao|+|marcarPagado|void|Connection cn;String token||0
+OP|CobroQrDao|+|marcarAnulado|void|Connection cn;String token||0
+OP|CobroQrDao|+|pagoPorClave|PagoQr|Connection cn;String clave||0
+OP|CobroQrDao|+|pagoDeCobro|PagoQr|Connection cn;String token||0
+OP|CobroQrDao|+|insertarPago|void|Connection cn;PagoQr pago||0
+OP|CobroQrDao|-|leerPago|PagoQr|ResultSet rs||1
+OP|CobroQrDao|-|leer|CobroQr|ResultSet rs||1
+CLASE|datos|ConexionBD||C
+ATR|ConexionBD|-|ARCHIVO|String|1|
+ATR|ConexionBD|-|propiedades|Properties|0|
+ATR|ConexionBD|-|pool|HikariDataSource|0|
+OP|ConexionBD|-|ConexionBD|||Constructor|0
+OP|ConexionBD|+|getInstancia|ConexionBD|||1
+OP|ConexionBD|+|propiedad|String|String nombre||0
+OP|ConexionBD|+|obtenerConexion|Connection|||0
+OP|ConexionBD|+|cerrar|void|||0
+CLASE|datos|CreditoDao||C
+ATR|CreditoDao|-|CONSULTA|String|1|
+OP|CreditoDao|+|insertar|int|Connection cn;Cliente cliente;BigDecimal monto;int plazo;BigDecimal tasa;String referencia||0
+OP|CreditoDao|+|insertarCuota|void|Connection cn;int credito;Cuota cuota||0
+OP|CreditoDao|+|buscar|Credito|Connection cn;int codigo||0
+OP|CreditoDao|+|buscarBloqueando|Credito|Connection cn;int codigo||0
+OP|CreditoDao|+|buscarPorReferencia|Credito|Connection cn;String referencia||0
+OP|CreditoDao|+|deCliente|List<Credito>|Connection cn;String cedula||0
+OP|CreditoDao|+|cuotas|List<Cuota>|Connection cn;int credito||0
+OP|CreditoDao|+|cambiarEstado|void|Connection cn;int codigo;String estado||0
+OP|CreditoDao|-|leer|Credito|ResultSet rs||1
+CLASE|datos|CuentaDao||C
+ATR|CuentaDao|-|CONSULTA|String|1|
+OP|CuentaDao|+|buscar|Cuenta|Connection cn;String numero||0
+OP|CuentaDao|+|buscarBloqueando|Cuenta|Connection cn;String numero||0
+OP|CuentaDao|+|deCliente|List<Cuenta>|Connection cn;Cliente cliente||0
+OP|CuentaDao|+|sumar|BigDecimal|Connection cn;String numero;BigDecimal importe||0
+OP|CuentaDao|+|registrarMovimiento|int|Connection cn;String cuenta;String tipo;BigDecimal monto||0
+OP|CuentaDao|-|leer|Cuenta|ResultSet rs||1
+CLASE|datos|UtilSql||C
+OP|UtilSql|-|UtilSql|||Constructor|0
+OP|UtilSql|+|lista|List<T>|Connection cn;String sql;Lector<T> lector;Object... parametros||1
+OP|UtilSql|+|uno|T|Connection cn;String sql;Lector<T> lector;Object... parametros||1
+OP|UtilSql|+|entero|Integer|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|+|ejecutar|int|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|+|fecha|LocalDateTime|ResultSet rs;int columna||1
+OP|UtilSql|+|enteroONull|Integer|ResultSet rs;int columna||1
+OP|UtilSql|+|recortar|String|String valor;int tamano||1
+OP|UtilSql|+|esDuplicado|boolean|SQLException e||1
+OP|UtilSql|+|esDeadlock|boolean|SQLException e||1
+OP|UtilSql|-|preparar|PreparedStatement|Connection cn;String sql;Object... parametros||1
+OP|UtilSql|-|asignar|void|PreparedStatement ps;int indice;Object valor||1
+CLASE|datos|Lector||I
+OP|Lector|+|leer|T|ResultSet rs||0
+CLASE|modelo|Cliente|record|C
+ATR|Cliente|+|id|String|0|
+ATR|Cliente|+|cedula|String|0|
+ATR|Cliente|+|nombre|String|0|
+ATR|Cliente|+|apellido|String|0|
+ATR|Cliente|+|genero|String|0|
+ATR|Cliente|+|estado|String|0|
+OP|Cliente|+|nombreCompleto|String|||0
+CLASE|modelo|CobroQr|record|C
+ATR|CobroQr|+|token|String|0|
+ATR|CobroQr|+|cuentaDestino|String|0|
+ATR|CobroQr|+|beneficiario|String|0|
+ATR|CobroQr|+|importe|BigDecimal|0|
+ATR|CobroQr|+|concepto|String|0|
+ATR|CobroQr|+|referencia|String|0|
+ATR|CobroQr|+|estado|String|0|
+ATR|CobroQr|+|fechaCreacion|LocalDateTime|0|
+ATR|CobroQr|+|fechaVencimiento|LocalDateTime|0|
+ATR|CobroQr|+|fechaPago|LocalDateTime|0|
+ATR|CobroQr|+|vencido|boolean|0|
+ATR|CobroQr|+|repetido|boolean|0|
+ATR|CobroQr|+|PENDIENTE|String|1|
+ATR|CobroQr|+|PAGADO|String|1|
+ATR|CobroQr|+|ANULADO|String|1|
+OP|CobroQr|+|estadoVisible|String|||0
+OP|CobroQr|+|comoRepetido|CobroQr|||0
+CLASE|modelo|CodigoError|Enum|C
+ATR|CodigoError|+|API_001||0|EnumConstant
+ATR|CodigoError|+|DATA_001||0|EnumConstant
+ATR|CodigoError|+|CLI_001||0|EnumConstant
+ATR|CodigoError|+|CRE_001||0|EnumConstant
+ATR|CodigoError|+|CRE_002||0|EnumConstant
+ATR|CodigoError|+|CRE_003||0|EnumConstant
+ATR|CodigoError|+|CRE_004||0|EnumConstant
+ATR|CodigoError|+|CRE_005||0|EnumConstant
+ATR|CodigoError|+|CRE_006||0|EnumConstant
+ATR|CodigoError|+|MOV_001||0|EnumConstant
+ATR|CodigoError|+|CTA_001||0|EnumConstant
+ATR|CodigoError|+|CTA_002||0|EnumConstant
+ATR|CodigoError|+|QR_001||0|EnumConstant
+ATR|CodigoError|+|QR_002||0|EnumConstant
+ATR|CodigoError|+|QR_003||0|EnumConstant
+ATR|CodigoError|+|QR_004||0|EnumConstant
+ATR|CodigoError|+|QR_005||0|EnumConstant
+ATR|CodigoError|+|SYS_001||0|EnumConstant
+ATR|CodigoError|-|codigo|String|0|
+ATR|CodigoError|-|mensaje|String|0|
+ATR|CodigoError|-|estadoHttp|int|0|
+OP|CodigoError|+|getCodigo|String|||0
+OP|CodigoError|+|getMensaje|String|||0
+OP|CodigoError|+|getEstadoHttp|int|||0
+CLASE|modelo|Credito|record|C
+ATR|Credito|+|codigo|Integer|0|
+ATR|Credito|+|cedula|String|0|
+ATR|Credito|+|cliente|String|0|
+ATR|Credito|+|monto|BigDecimal|0|
+ATR|Credito|+|plazoMeses|int|0|
+ATR|Credito|+|tasaAnual|BigDecimal|0|
+ATR|Credito|+|fechaAprobacion|LocalDateTime|0|
+ATR|Credito|+|estado|String|0|
+ATR|Credito|+|referencia|String|0|
+ATR|Credito|+|cuotas|List<Cuota>|0|
+ATR|Credito|+|repetido|boolean|0|
+OP|Credito|+|conCuotas|Credito|List<Cuota> tabla||0
+OP|Credito|+|comoRepetido|Credito|||0
+CLASE|modelo|Cuenta|record|C
+ATR|Cuenta|+|numero|String|0|
+ATR|Cuenta|+|clienteId|String|0|
+ATR|Cuenta|+|tipo|String|0|
+ATR|Cuenta|+|saldo|BigDecimal|0|
+OP|Cuenta|+|esDe|boolean|Cliente cliente||0
+CLASE|modelo|Cuota|record|C
+ATR|Cuota|+|numero|int|0|
+ATR|Cuota|+|valorCuota|BigDecimal|0|
+ATR|Cuota|+|interesPagado|BigDecimal|0|
+ATR|Cuota|+|capitalPagado|BigDecimal|0|
+ATR|Cuota|+|saldo|BigDecimal|0|
+ATR|Cuota|+|fechaPago|LocalDate|0|
+CLASE|modelo|DatosReglas|record|C
+ATR|DatosReglas|+|depositoUltimoMes|boolean|0|
+ATR|DatosReglas|+|edad|int|0|
+ATR|DatosReglas|+|creditoActivo|boolean|0|
+ATR|DatosReglas|+|promedioDepositos|BigDecimal|0|
+ATR|DatosReglas|+|promedioRetiros|BigDecimal|0|
+CLASE|modelo|EvaluacionCredito|record|C
+ATR|EvaluacionCredito|+|cedula|String|0|
+ATR|EvaluacionCredito|+|cliente|String|0|
+ATR|EvaluacionCredito|+|motivos|List<MotivoRechazo>|0|
+ATR|EvaluacionCredito|+|promedioDepositos|BigDecimal|0|
+ATR|EvaluacionCredito|+|promedioRetiros|BigDecimal|0|
+ATR|EvaluacionCredito|+|montoMaximo|BigDecimal|0|
+OP|EvaluacionCredito|+|sujetoCredito|boolean|||0
+CLASE|modelo|MotivoRechazo|Enum|C
+ATR|MotivoRechazo|+|NO_CLIENTE||0|EnumConstant
+ATR|MotivoRechazo|+|CLIENTE_INACTIVO||0|EnumConstant
+ATR|MotivoRechazo|+|SIN_DEPOSITO_ULTIMO_MES||0|EnumConstant
+ATR|MotivoRechazo|+|HOMBRE_MENOR_25||0|EnumConstant
+ATR|MotivoRechazo|+|CREDITO_ACTIVO||0|EnumConstant
+ATR|MotivoRechazo|-|descripcion|String|0|
+OP|MotivoRechazo|+|getDescripcion|String|||0
+CLASE|modelo|PagoQr|record|C
+ATR|PagoQr|+|token|String|0|
+ATR|PagoQr|+|cuentaOrigen|String|0|
+ATR|PagoQr|+|claveIdempotencia|String|0|
+ATR|PagoQr|+|importe|BigDecimal|0|
+ATR|PagoQr|+|fecha|LocalDateTime|0|
+ATR|PagoQr|+|movimientoDebito|int|0|
+ATR|PagoQr|+|movimientoCredito|int|0|
+ATR|PagoQr|+|saldoOrigen|BigDecimal|0|
+ATR|PagoQr|+|repetido|boolean|0|
+OP|PagoQr|+|comoRepetido|PagoQr|||0
+CLASE|seguridad|FiltroClaveApi|Provider|C
+ATR|FiltroClaveApi|+|CABECERA|String|1|
+OP|FiltroClaveApi|+|filter|void|ContainerRequestContext contexto||0
+CLASE|servicios|CalculadoraAmortizacion||C
+ATR|CalculadoraAmortizacion|-|PRECISION|MathContext|1|
+OP|CalculadoraAmortizacion|-|CalculadoraAmortizacion|||Constructor|0
+OP|CalculadoraAmortizacion|+|cuota|BigDecimal|BigDecimal monto;int plazo;BigDecimal tasaAnual||1
+OP|CalculadoraAmortizacion|+|tabla|List<Cuota>|BigDecimal monto;int plazo;BigDecimal tasaAnual;LocalDate inicio||1
+OP|CalculadoraAmortizacion|+|redondear|BigDecimal|BigDecimal valor||1
+OP|CalculadoraAmortizacion|-|tasaMensual|BigDecimal|BigDecimal tasaAnual||1
+CLASE|servicios|ExcepcionServicio||C
+ATR|ExcepcionServicio|-|codigo|String|0|
+ATR|ExcepcionServicio|-|estadoHttp|int|0|
+ATR|ExcepcionServicio|-|detalles|List<String>|0|
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError error|Constructor|0
+OP|ExcepcionServicio|+|ExcepcionServicio||CodigoError error;List<String> detalles|Constructor|0
+OP|ExcepcionServicio|#|ExcepcionServicio||String codigo;String mensaje;int estadoHttp;List<String> detalles|Constructor|0
+OP|ExcepcionServicio|+|getCodigo|String|||0
+OP|ExcepcionServicio|+|getEstadoHttp|int|||0
+OP|ExcepcionServicio|+|es|boolean|CodigoError error||0
+OP|ExcepcionServicio|+|getErrorServicio|ErrorServicio|||0
+CLASE|servicios|ErrorServicio||C
+ATR|ErrorServicio|+|estado|String|0|
+ATR|ErrorServicio|+|codigo|String|0|
+ATR|ErrorServicio|+|mensaje|String|0|
+ATR|ErrorServicio|+|detalles|List<String>|0|
+OP|ErrorServicio|+|ErrorServicio||String codigo;String mensaje;List<String> detalles|Constructor|0
+CLASE|servicios|GeneradorQR||C
+ATR|GeneradorQR|+|LADO|int|1|
+OP|GeneradorQR|+|png|byte[]|String contenido||0
+CLASE|servicios|ServicioCobroQr|ApplicationScoped|C
+ATR|ServicioCobroQr|-|ALEATORIO|SecureRandom|1|
+ATR|ServicioCobroQr|-|cobroDao|CobroQrDao|0|
+ATR|ServicioCobroQr|-|cuentaDao|CuentaDao|0|
+ATR|ServicioCobroQr|-|clienteDao|ClienteDao|0|
+ATR|ServicioCobroQr|-|validacion|ServicioValidacion|0|
+ATR|ServicioCobroQr|-|generador|GeneradorQR|0|
+ATR|ServicioCobroQr|*|urlBase|String|0|
+ATR|ServicioCobroQr|*|vigenciaMaxima|int|0|
+OP|ServicioCobroQr|+|contenido|String|CobroQr cobro||0
+OP|ServicioCobroQr|+|crear|CobroQr|String cuentaDestino;BigDecimal importe;String concepto;String referencia;Integer minutos||0
+OP|ServicioCobroQr|+|consultar|CobroQr|String token||0
+OP|ServicioCobroQr|+|imagen|byte[]|String token||0
+OP|ServicioCobroQr|+|pagar|PagoQr|String token;String cuentaOrigen;String cedula;String claveIdempotencia||0
+OP|ServicioCobroQr|+|anular|CobroQr|String token||0
+OP|ServicioCobroQr|+|pagoDe|PagoQr|String token||0
+OP|ServicioCobroQr|-|cobrar|PagoQr|Connection cn;CobroQr cobro;String token;String cuenta;String cedula;String clave||0
+OP|ServicioCobroQr|-|existente|CobroQr|CobroQr cobro||1
+OP|ServicioCobroQr|-|repetido|CobroQr|CobroQr previo;String cuenta;BigDecimal importe||1
+OP|ServicioCobroQr|-|repetido|PagoQr|PagoQr previo;String token;String cuenta||1
+OP|ServicioCobroQr|-|nuevoToken|String|||1
+CLASE|servicios|ServicioCredito|ApplicationScoped|C
+ATR|ServicioCredito|-|PORCENTAJE|BigDecimal|1|
+ATR|ServicioCredito|-|MULTIPLICADOR|BigDecimal|1|
+ATR|ServicioCredito|-|ACTIVO|String|1|
+ATR|ServicioCredito|-|ANULADO|String|1|
+ATR|ServicioCredito|-|clienteDao|ClienteDao|0|
+ATR|ServicioCredito|-|cuentaDao|CuentaDao|0|
+ATR|ServicioCredito|-|creditoDao|CreditoDao|0|
+ATR|ServicioCredito|-|validacion|ServicioValidacion|0|
+ATR|ServicioCredito|*|tasaAnual|BigDecimal|0|
+ATR|ServicioCredito|*|plazoMinimo|int|0|
+ATR|ServicioCredito|*|plazoMaximo|int|0|
+OP|ServicioCredito|+|evaluar|EvaluacionCredito|String cedula||0
+OP|ServicioCredito|+|montoMaximo|EvaluacionCredito|String cedula||0
+OP|ServicioCredito|+|cuentas|List<Cuenta>|String cedula||0
+OP|ServicioCredito|+|simular|Credito|String monto;String plazo||0
+OP|ServicioCredito|+|otorgar|Credito|String cedula;BigDecimal monto;Integer plazo;String referencia||0
+OP|ServicioCredito|+|consultar|Credito|int codigo||0
+OP|ServicioCredito|+|deCliente|List<Credito>|String cedula||0
+OP|ServicioCredito|+|anular|Credito|int codigo||0
+OP|ServicioCredito|-|aprobar|Credito|Connection cn;Cliente cliente;String cedula;BigDecimal monto;int plazo;String referencia||0
+OP|ServicioCredito|-|evaluar|EvaluacionCredito|Connection cn;String cedula;Cliente cliente||0
+OP|ServicioCredito|-|repetido|Credito|Connection cn;Credito previo;String cedula;BigDecimal monto;int plazo||0
+OP|ServicioCredito|-|cargar|Credito|Connection cn;int codigo||0
+OP|ServicioCredito|-|existente|Cliente|Connection cn;String cedula||0
+OP|ServicioCredito|-|validarPlazo|int|int plazo||0
+CLASE|servicios|ServicioValidacion||C
+ATR|ServicioValidacion|-|CEDULA|Pattern|1|
+ATR|ServicioValidacion|-|CODIGO|Pattern|1|
+ATR|ServicioValidacion|-|NUMERO|Pattern|1|
+ATR|ServicioValidacion|-|IMPORTE_MAXIMO|BigDecimal|1|
+OP|ServicioValidacion|+|validarCedula|String|String valor||0
+OP|ServicioValidacion|+|validarCodigo|String|String valor||0
+OP|ServicioValidacion|+|validarCodigo|String|String valor;int maximo||0
+OP|ServicioValidacion|+|validarImporte|BigDecimal|BigDecimal importe||0
+OP|ServicioValidacion|+|validarImporteTexto|BigDecimal|String texto||0
+OP|ServicioValidacion|+|validarEnteroTexto|int|String texto||0
+OP|ServicioValidacion|+|validarTexto|String|String valor;int maximo||0
+OP|ServicioValidacion|-|limpiar|String|String valor||1
+OP|ServicioValidacion|-|exigir|void|boolean correcto||1
+CLASE|servicios|Transaccion||C
+OP|Transaccion|-|Transaccion|||Constructor|0
+OP|Transaccion|+|ejecutar|T|Trabajo<T> trabajo||1
+OP|Transaccion|+|consultar|T|Trabajo<T> consulta||1
+OP|Transaccion|+|ahora|LocalDateTime|Connection cn||1
+OP|Transaccion|-|intentar|T|Trabajo<T> trabajo||1
+OP|Transaccion|-|deshacer|void|Connection cn||1
+OP|Transaccion|-|traducir|RuntimeException|SQLException e||1
+CLASE|servicios|Trabajo||I
+OP|Trabajo|+|ejecutar|T|Connection cn||0
+CLASE|servicios|ExcepcionDuplicado||C
+OP|ExcepcionDuplicado|+|ExcepcionDuplicado||SQLException causa|Constructor|0
+CLASE|vista|CobroQrDto||C
+ATR|CobroQrDto|+|token|String|0|
+ATR|CobroQrDto|+|cuentaDestino|String|0|
+ATR|CobroQrDto|+|beneficiario|String|0|
+ATR|CobroQrDto|+|importe|BigDecimal|0|
+ATR|CobroQrDto|+|concepto|String|0|
+ATR|CobroQrDto|+|referencia|String|0|
+ATR|CobroQrDto|+|estado|String|0|
+ATR|CobroQrDto|+|fechaCreacion|String|0|
+ATR|CobroQrDto|+|fechaVencimiento|String|0|
+ATR|CobroQrDto|+|fechaPago|String|0|
+ATR|CobroQrDto|+|contenidoQr|String|0|
+ATR|CobroQrDto|+|repetido|boolean|0|
+CLASE|vista|ConversorJson||C
+ATR|ConversorJson|-|GSON|Gson|1|
+OP|ConversorJson|-|ConversorJson|||Constructor|0
+OP|ConversorJson|+|escribir|String|Object valor||1
+OP|ConversorJson|+|leer|T|String texto;Class<T> tipo||1
+OP|ConversorJson|+|leer|T|JsonElement valor;Type tipo||1
+OP|ConversorJson|+|analizar|JsonElement|String texto||1
+OP|ConversorJson|-|validar|JsonElement|JsonElement valor;Type tipo||1
+OP|ConversorJson|-|validarLista|JsonElement|JsonElement valor;Type elemento||1
+OP|ConversorJson|-|validarObjeto|JsonElement|JsonElement valor;Class<?> clase||1
+OP|ConversorJson|-|campo|Field|Class<?> clase;String nombre||1
+OP|ConversorJson|-|esNumero|boolean|JsonElement valor||1
+OP|ConversorJson|-|esEntero|boolean|String texto||1
+OP|ConversorJson|-|exigir|void|boolean correcto;JsonElement valor;Class<?> clase||1
+CLASE|vista|CreditoDto||C
+ATR|CreditoDto|+|codigo|Integer|0|
+ATR|CreditoDto|+|cedula|String|0|
+ATR|CreditoDto|+|cliente|String|0|
+ATR|CreditoDto|+|monto|BigDecimal|0|
+ATR|CreditoDto|+|plazoMeses|int|0|
+ATR|CreditoDto|+|tasaAnual|BigDecimal|0|
+ATR|CreditoDto|+|cuota|BigDecimal|0|
+ATR|CreditoDto|+|fechaAprobacion|String|0|
+ATR|CreditoDto|+|estado|String|0|
+ATR|CreditoDto|+|referencia|String|0|
+ATR|CreditoDto|+|totalIntereses|BigDecimal|0|
+ATR|CreditoDto|+|totalPagar|BigDecimal|0|
+ATR|CreditoDto|+|repetido|boolean|0|
+ATR|CreditoDto|+|cuotas|List<CuotaDto>|0|
+CLASE|vista|CuentaDto||C
+ATR|CuentaDto|+|numero|String|0|
+ATR|CuentaDto|+|tipo|String|0|
+ATR|CuentaDto|+|saldo|BigDecimal|0|
+CLASE|vista|CuotaDto||C
+ATR|CuotaDto|+|numero|int|0|
+ATR|CuotaDto|+|valorCuota|BigDecimal|0|
+ATR|CuotaDto|+|interesPagado|BigDecimal|0|
+ATR|CuotaDto|+|capitalPagado|BigDecimal|0|
+ATR|CuotaDto|+|saldo|BigDecimal|0|
+ATR|CuotaDto|+|fechaPago|String|0|
+CLASE|vista|EvaluacionDto||C
+ATR|EvaluacionDto|+|cedula|String|0|
+ATR|EvaluacionDto|+|cliente|String|0|
+ATR|EvaluacionDto|+|sujetoCredito|boolean|0|
+ATR|EvaluacionDto|+|motivos|List<MotivoDto>|0|
+ATR|EvaluacionDto|+|promedioDepositos|BigDecimal|0|
+ATR|EvaluacionDto|+|promedioRetiros|BigDecimal|0|
+ATR|EvaluacionDto|+|montoMaximo|BigDecimal|0|
+CLASE|vista|Mapeador||C
+ATR|Mapeador|-|FECHA_HORA|DateTimeFormatter|1|
+OP|Mapeador|-|Mapeador|||Constructor|0
+OP|Mapeador|+|evaluacion|EvaluacionDto|EvaluacionCredito e||1
+OP|Mapeador|+|montoMaximo|MontoMaximoDto|EvaluacionCredito e||1
+OP|Mapeador|+|cuenta|CuentaDto|Cuenta c||1
+OP|Mapeador|+|credito|CreditoDto|Credito c||1
+OP|Mapeador|+|creditoSinCuotas|CreditoDto|Credito c||1
+OP|Mapeador|+|cobro|CobroQrDto|CobroQr c;String contenido||1
+OP|Mapeador|+|pago|PagoQrDto|PagoQr p||1
+OP|Mapeador|-|cuota|CuotaDto|Cuota c||1
+OP|Mapeador|-|motivo|MotivoDto|MotivoRechazo m||1
+OP|Mapeador|-|suma|BigDecimal|Credito credito;Function<Cuota,BigDecimal> valor||1
+OP|Mapeador|-|fecha|String|LocalDateTime fecha||1
+CLASE|vista|MontoMaximoDto||C
+ATR|MontoMaximoDto|+|cedula|String|0|
+ATR|MontoMaximoDto|+|promedioDepositos|BigDecimal|0|
+ATR|MontoMaximoDto|+|promedioRetiros|BigDecimal|0|
+ATR|MontoMaximoDto|+|montoMaximo|BigDecimal|0|
+CLASE|vista|MotivoDto||C
+ATR|MotivoDto|+|codigo|String|0|
+ATR|MotivoDto|+|descripcion|String|0|
+CLASE|vista|PagoQrDto||C
+ATR|PagoQrDto|+|token|String|0|
+ATR|PagoQrDto|+|cuentaOrigen|String|0|
+ATR|PagoQrDto|+|importe|BigDecimal|0|
+ATR|PagoQrDto|+|fecha|String|0|
+ATR|PagoQrDto|+|movimientoDebito|int|0|
+ATR|PagoQrDto|+|movimientoCredito|int|0|
+ATR|PagoQrDto|+|saldoCuentaOrigen|BigDecimal|0|
+ATR|PagoQrDto|+|repetido|boolean|0|
+CLASE|vista|RespuestaDto||C
+ATR|RespuestaDto|+|estado|String|0|
+ATR|RespuestaDto|+|codigo|String|0|
+ATR|RespuestaDto|+|mensaje|String|0|
+ATR|RespuestaDto|+|datos|Object|0|
+OP|RespuestaDto|+|ok|RespuestaDto|Object datos||1
+OP|RespuestaDto|+|ok|RespuestaDto|Object datos;String mensaje||1
+CLASE|vista|SolicitudCobroDto||C
+ATR|SolicitudCobroDto|+|cuentaDestino|String|0|
+ATR|SolicitudCobroDto|+|importe|BigDecimal|0|
+ATR|SolicitudCobroDto|+|concepto|String|0|
+ATR|SolicitudCobroDto|+|referencia|String|0|
+ATR|SolicitudCobroDto|+|minutosVigencia|Integer|0|
+CLASE|vista|SolicitudCreditoDto||C
+ATR|SolicitudCreditoDto|+|cedula|String|0|
+ATR|SolicitudCreditoDto|+|monto|BigDecimal|0|
+ATR|SolicitudCreditoDto|+|plazoMeses|Integer|0|
+ATR|SolicitudCreditoDto|+|referencia|String|0|
+CLASE|vista|SolicitudPagoDto||C
+ATR|SolicitudPagoDto|+|cuentaOrigen|String|0|
+ATR|SolicitudPagoDto|+|cedula|String|0|
+ATR|SolicitudPagoDto|+|claveIdempotencia|String|0|
+ASOC|ClienteRecurso|ServicioCredito|servicio|1
+ASOC|CobroQrRecurso|ServicioCobroQr|servicio|1
+ASOC|CreditoRecurso|ServicioCredito|servicio|1
+ASOC|Credito|Cuota|cuotas|0..*
+ASOC|EvaluacionCredito|MotivoRechazo|motivos|0..*
+ASOC|ServicioCobroQr|CobroQrDao|cobroDao|1
+ASOC|ServicioCobroQr|CuentaDao|cuentaDao|1
+ASOC|ServicioCobroQr|ClienteDao|clienteDao|1
+ASOC|ServicioCobroQr|ServicioValidacion|validacion|1
+ASOC|ServicioCobroQr|GeneradorQR|generador|1
+ASOC|ServicioCredito|ClienteDao|clienteDao|1
+ASOC|ServicioCredito|CuentaDao|cuentaDao|1
+ASOC|ServicioCredito|CreditoDao|creditoDao|1
+ASOC|ServicioCredito|ServicioValidacion|validacion|1
+ASOC|CreditoDto|CuotaDto|cuotas|0..*
+ASOC|EvaluacionDto|MotivoDto|motivos|0..*
+DEP|ClienteRecurso|Mapeador|use
+DEP|ClienteRecurso|RespuestaDto|use
+DEP|CobroQrRecurso|SolicitudCobroDto|create
+DEP|CobroQrRecurso|SolicitudPagoDto|create
+DEP|CobroQrRecurso|Mapeador|use
+DEP|CobroQrRecurso|RespuestaDto|use
+DEP|CreditoRecurso|SolicitudCreditoDto|create
+DEP|CreditoRecurso|Mapeador|use
+DEP|CreditoRecurso|RespuestaDto|use
+DEP|MapeadorExcepciones|ExcepcionServicio|create
+DEP|MapeadorExcepciones|ErrorServicio|create
+DEP|ProveedorJson|ExcepcionServicio|throw
+DEP|ProveedorJson|ConversorJson|use
+DEP|CierreAplicacion|ConexionBD|use
+DEP|ClienteDao|DatosReglas|create
+DEP|ClienteDao|Cliente|create
+DEP|ClienteDao|UtilSql|use
+DEP|CobroQrDao|PagoQr|create
+DEP|CobroQrDao|CobroQr|create
+DEP|CobroQrDao|UtilSql|use
+DEP|ConexionBD|ExcepcionServicio|throw
+DEP|CreditoDao|Cuota|create
+DEP|CreditoDao|Credito|create
+DEP|CreditoDao|UtilSql|use
+DEP|CuentaDao|Cuenta|create
+DEP|CuentaDao|UtilSql|use
+DEP|FiltroClaveApi|ExcepcionServicio|create
+DEP|FiltroClaveApi|ConexionBD|use
+DEP|FiltroClaveApi|MapeadorExcepciones|use
+DEP|CalculadoraAmortizacion|Cuota|create
+DEP|ExcepcionServicio|ErrorServicio|create
+DEP|ServicioCobroQr|ExcepcionServicio|throw
+DEP|ServicioCobroQr|PagoQr|create
+DEP|ServicioCobroQr|Transaccion|use
+DEP|ServicioCredito|Credito|create
+DEP|ServicioCredito|ExcepcionServicio|throw
+DEP|ServicioCredito|EvaluacionCredito|create
+DEP|ServicioCredito|CalculadoraAmortizacion|use
+DEP|ServicioCredito|Transaccion|use
+DEP|ServicioValidacion|ExcepcionServicio|throw
+DEP|Transaccion|ExcepcionDuplicado|create
+DEP|Transaccion|ExcepcionServicio|create
+DEP|Transaccion|ConexionBD|use
+DEP|Transaccion|UtilSql|use
+DEP|Mapeador|EvaluacionDto|create
+DEP|Mapeador|MontoMaximoDto|create
+DEP|Mapeador|CuentaDto|create
+DEP|Mapeador|CreditoDto|create
+DEP|Mapeador|CobroQrDto|create
+DEP|Mapeador|PagoQrDto|create
+DEP|Mapeador|CuotaDto|create
+DEP|Mapeador|MotivoDto|create

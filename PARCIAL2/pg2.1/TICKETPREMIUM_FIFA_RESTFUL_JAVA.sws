@@ -4,21 +4,88 @@
 
 <Workspace>
 	<Local Expanded="Yes" Name="TICKETPREMIUM_FIFA_RESTFUL_JAVA">
-		<Folder Name="01. CASOS DE USO"/>
-		<Folder Name="02. ACTIVIDAD"/>
-		<Folder Name="03. SECUENCIA"/>
-		<Folder Name="04. CLASES"/>
-		<Folder Name="05. ARQUITECTURA"/>
+		<Folder Expanded="Yes" Name="01. CASOS DE USO">
+			<Model Expanded="Yes" ID="{442BED7D-C697-430C-93E3-F1A7327C5113}" Loaded="No" Name="CU_General_Core_Bancario_REST_Java" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_Core_Bancario_REST_Java.oom"/>
+			<Model Expanded="Yes" ID="{ED4FDAE1-65D8-4142-8A17-D1E8D9D26E20}" Loaded="No" Name="CU_General_Federacion_FIFA_REST_Java" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_Federacion_FIFA_REST_Java.oom"/>
+			<Model Expanded="Yes" ID="{71EC7328-414B-41FB-B401-B3896D627E47}" Loaded="No" Name="CU_General_TicketPremium_REST_Java" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_General_TicketPremium_REST_Java.oom"/>
+			<Model Expanded="Yes" ID="{7E135266-5A22-433B-9EB6-C135DC9BE1E5}" Loaded="No" Name="CU_01_Iniciar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_01_Iniciar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{A66CF89A-CCC1-4C1F-8DD9-6D056288B2EE}" Loaded="No" Name="CU_02_Cerrar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_02_Cerrar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{07792818-52A4-468A-9B36-E62C614840EE}" Loaded="No" Name="CU_03_Gestionar_Catalogos_Del_Mundial" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_03_Gestionar_Catalogos_Del_Mundial.oom"/>
+			<Model Expanded="Yes" ID="{57D8C2A9-334E-4C97-B708-C382FCF60EF2}" Loaded="No" Name="CU_04_Gestionar_Clientes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_04_Gestionar_Clientes.oom"/>
+			<Model Expanded="Yes" ID="{65FB7864-F03C-4F79-927F-3078E6E2F186}" Loaded="No" Name="CU_05_Consultar_Partidos_Y_Asientos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_05_Consultar_Partidos_Y_Asientos.oom"/>
+			<Model Expanded="Yes" ID="{71D8B6E4-27F5-4BEE-B927-23EBFC8B9AF7}" Loaded="No" Name="CU_06_Gestionar_Carrito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_06_Gestionar_Carrito.oom"/>
+			<Model Expanded="Yes" ID="{DDDB46E4-A79B-45DB-B0FA-0BA7524779FB}" Loaded="No" Name="CU_07_Comprar_Boletos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_07_Comprar_Boletos.oom"/>
+			<Model Expanded="Yes" ID="{F6AEF8DF-F63C-490C-8A7D-E9B357BD8F5A}" Loaded="No" Name="CU_08_Pagar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_08_Pagar_Con_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{03279DA5-9EA0-4B8D-834B-85D4B3F88931}" Loaded="No" Name="CU_09_Consultar_Facturas_Y_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_09_Consultar_Facturas_Y_Credito.oom"/>
+			<Model Expanded="Yes" ID="{E6D1F07C-45CF-4DD5-B9A2-977C3CE6F4C0}" Loaded="No" Name="CU_10_Consultar_Mapa_Y_Ruta_Al_Estadio" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_10_Consultar_Mapa_Y_Ruta_Al_Estadio.oom"/>
+			<Model Expanded="Yes" ID="{BB96370C-AFD7-4A42-B014-BA8792F6C36F}" Loaded="No" Name="CU_11_Consultar_Partidos_Y_Disponibilidad" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_11_Consultar_Partidos_Y_Disponibilidad.oom"/>
+			<Model Expanded="Yes" ID="{69884763-E3E8-4074-985E-BA248E9A3B65}" Loaded="No" Name="CU_12_Actualizar_Disponibilidad" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_12_Actualizar_Disponibilidad.oom"/>
+			<Model Expanded="Yes" ID="{755C0B43-870D-4153-B7A8-A319C5A7EC56}" Loaded="No" Name="CU_13_Evaluar_Sujeto_De_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_13_Evaluar_Sujeto_De_Credito.oom"/>
+			<Model Expanded="Yes" ID="{EEF389EC-BA3B-406F-94B1-FF53EFF306D6}" Loaded="No" Name="CU_14_Otorgar_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_14_Otorgar_Credito.oom"/>
+			<Model Expanded="Yes" ID="{8AE1C30F-0043-46C5-92C6-9C464EE38595}" Loaded="No" Name="CU_15_Cobrar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_15_Cobrar_Con_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{2FE546B3-E4A1-420C-BA3A-DC74969AC218}" Loaded="No" Name="CU_16_Validar_Token_Y_Rol_De_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_16_Validar_Token_Y_Rol_De_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{4CCA7814-F95F-491D-A9AE-FA82D6064167}" Loaded="No" Name="CU_17_Validar_Clave_De_Api" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_17_Validar_Clave_De_Api.oom"/>
+			<Model Expanded="Yes" ID="{DBEA759D-C964-4325-B463-7F4EC62D1D1C}" Loaded="No" Name="CU_18_Gestionar_Acceso_Denegado" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_18_Gestionar_Acceso_Denegado.oom"/>
+			<Model Expanded="Yes" ID="{716036F3-D7CB-4A75-8675-5A83F39BF272}" Loaded="No" Name="CU_19_Gestionar_Compra_Rechazada" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_19_Gestionar_Compra_Rechazada.oom"/>
+			<Model Expanded="Yes" ID="{FFE7CC0B-939A-4D8C-8E23-999C557C632E}" Loaded="No" Name="CU_20_Gestionar_Credito_O_Pago_Rechazado" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_20_Gestionar_Credito_O_Pago_Rechazado.oom"/>
+			<Model Expanded="Yes" ID="{94935BA1-63F1-4DBF-AC62-1932A1A5FEAA}" Loaded="No" Name="CU_21_Gestionar_Servicio_No_Disponible" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/01_CASOS_USO/CU_21_Gestionar_Servicio_No_Disponible.oom"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="02. ACTIVIDAD">
+			<Model Expanded="Yes" ID="{73B20772-D854-4153-8AFB-1CDC738B20B7}" Loaded="No" Name="DA_01_Iniciar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_01_Iniciar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{FA34BCB8-C71B-4D83-B044-0593821FB2A0}" Loaded="No" Name="DA_02_Cerrar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_02_Cerrar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{917B7C28-0789-4330-9EFF-50172EAA8E0C}" Loaded="No" Name="DA_03_Gestionar_Catalogos_Del_Mundial" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_03_Gestionar_Catalogos_Del_Mundial.oom"/>
+			<Model Expanded="Yes" ID="{BFE8BD96-3789-429B-A588-3603BEFC46B5}" Loaded="No" Name="DA_04_Gestionar_Clientes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_04_Gestionar_Clientes.oom"/>
+			<Model Expanded="Yes" ID="{1E1E4393-EBD0-4EB0-94C0-F9580620BE16}" Loaded="No" Name="DA_05_Consultar_Partidos_Y_Asientos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_05_Consultar_Partidos_Y_Asientos.oom"/>
+			<Model Expanded="Yes" ID="{4F518545-A786-40E9-8501-35D47D0F12BA}" Loaded="No" Name="DA_06_Gestionar_Carrito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_06_Gestionar_Carrito.oom"/>
+			<Model Expanded="Yes" ID="{5983806D-F5B6-4C58-B2A6-0EB47B23569C}" Loaded="No" Name="DA_07_Comprar_Boletos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_07_Comprar_Boletos.oom"/>
+			<Model Expanded="Yes" ID="{DEE063C0-5195-4DBE-9788-43A21770FD80}" Loaded="No" Name="DA_08_Pagar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_08_Pagar_Con_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{54385855-3B05-4020-9E29-2B761C501908}" Loaded="No" Name="DA_09_Consultar_Facturas_Y_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_09_Consultar_Facturas_Y_Credito.oom"/>
+			<Model Expanded="Yes" ID="{29602666-DB1F-4F9F-904C-2F846A73C28A}" Loaded="No" Name="DA_10_Consultar_Mapa_Y_Ruta_Al_Estadio" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_10_Consultar_Mapa_Y_Ruta_Al_Estadio.oom"/>
+			<Model Expanded="Yes" ID="{7805828B-5CE4-471C-8A83-700BCEDFFC49}" Loaded="No" Name="DA_11_Consultar_Partidos_Y_Disponibilidad" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_11_Consultar_Partidos_Y_Disponibilidad.oom"/>
+			<Model Expanded="Yes" ID="{F50C6FDC-23D8-4E6E-A8E4-D3097DD03D84}" Loaded="No" Name="DA_12_Actualizar_Disponibilidad" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_12_Actualizar_Disponibilidad.oom"/>
+			<Model Expanded="Yes" ID="{F72D7D29-8BD8-460B-8FB2-255044958B83}" Loaded="No" Name="DA_13_Evaluar_Sujeto_De_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_13_Evaluar_Sujeto_De_Credito.oom"/>
+			<Model Expanded="Yes" ID="{2F63FD30-4CB2-47A8-8643-3956FB4F20FC}" Loaded="No" Name="DA_14_Otorgar_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_14_Otorgar_Credito.oom"/>
+			<Model Expanded="Yes" ID="{EDD9134A-C90F-45D2-877E-A82CEE450897}" Loaded="No" Name="DA_15_Cobrar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/02_ACTIVIDAD/DA_15_Cobrar_Con_Codigo_Qr.oom"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="03. SECUENCIA">
+			<Model Expanded="Yes" ID="{8BC8D966-C62E-44D9-A3FB-96DB0FE3491C}" Loaded="No" Name="DS_01_Iniciar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_01_Iniciar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{401D1137-D221-435C-A23A-74DF0E787F53}" Loaded="No" Name="DS_02_Cerrar_Sesion" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_02_Cerrar_Sesion.oom"/>
+			<Model Expanded="Yes" ID="{2D5F2630-5D59-4950-A00A-1B9C1D1166E0}" Loaded="No" Name="DS_03_Gestionar_Catalogos_Del_Mundial" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_03_Gestionar_Catalogos_Del_Mundial.oom"/>
+			<Model Expanded="Yes" ID="{4956DE12-4DF8-4342-AF68-91603576A821}" Loaded="No" Name="DS_04_Gestionar_Clientes" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_04_Gestionar_Clientes.oom"/>
+			<Model Expanded="Yes" ID="{B85F515E-9E59-491A-9314-1477537AE4BF}" Loaded="No" Name="DS_05_Consultar_Partidos_Y_Asientos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_05_Consultar_Partidos_Y_Asientos.oom"/>
+			<Model Expanded="Yes" ID="{C49ABC3E-184F-42E0-9807-E0613BE3D4D0}" Loaded="No" Name="DS_06_Gestionar_Carrito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_06_Gestionar_Carrito.oom"/>
+			<Model Expanded="Yes" ID="{67EB642A-8140-4423-B465-4588DD864172}" Loaded="No" Name="DS_07_Comprar_Boletos" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_07_Comprar_Boletos.oom"/>
+			<Model Expanded="Yes" ID="{685D10DA-B059-4CA7-BB77-19D3FED6A21B}" Loaded="No" Name="DS_08_Pagar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_08_Pagar_Con_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{0C9F11CA-001E-45D9-AEDD-5B286CB263AC}" Loaded="No" Name="DS_09_Consultar_Facturas_Y_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_09_Consultar_Facturas_Y_Credito.oom"/>
+			<Model Expanded="Yes" ID="{A1521E57-04A4-4892-B2CB-17757E66FED0}" Loaded="No" Name="DS_10_Consultar_Mapa_Y_Ruta_Al_Estadio" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_10_Consultar_Mapa_Y_Ruta_Al_Estadio.oom"/>
+			<Model Expanded="Yes" ID="{BE8FE40B-5B1E-4793-968D-E464C9984D13}" Loaded="No" Name="DS_11_Consultar_Partidos_Y_Disponibilidad" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_11_Consultar_Partidos_Y_Disponibilidad.oom"/>
+			<Model Expanded="Yes" ID="{9D061C1A-A5F2-4C7A-872C-9D73F049FF72}" Loaded="No" Name="DS_12_Actualizar_Disponibilidad" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_12_Actualizar_Disponibilidad.oom"/>
+			<Model Expanded="Yes" ID="{0C8CF181-F007-413E-BEDA-E0EBFD785F02}" Loaded="No" Name="DS_13_Evaluar_Sujeto_De_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_13_Evaluar_Sujeto_De_Credito.oom"/>
+			<Model Expanded="Yes" ID="{6EB09722-5A74-447A-93D0-DF0B70BD7D97}" Loaded="No" Name="DS_14_Otorgar_Credito" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_14_Otorgar_Credito.oom"/>
+			<Model Expanded="Yes" ID="{C9BE3448-8F2A-4AB7-89C0-3B6C77254C81}" Loaded="No" Name="DS_15_Cobrar_Con_Codigo_Qr" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_15_Cobrar_Con_Codigo_Qr.oom"/>
+			<Model Expanded="Yes" ID="{33D2DE8A-AFBE-4C7B-8773-0F0980BECFB3}" Loaded="No" Name="DS_18_Gestionar_Acceso_Denegado" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_18_Gestionar_Acceso_Denegado.oom"/>
+			<Model Expanded="Yes" ID="{95BF0D8B-9CDF-42F5-9FF7-A9CD15DBCA96}" Loaded="No" Name="DS_19_Gestionar_Compra_Rechazada" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_19_Gestionar_Compra_Rechazada.oom"/>
+			<Model Expanded="Yes" ID="{E83EDE1D-D901-4E27-BC71-5C14C79A3064}" Loaded="No" Name="DS_20_Gestionar_Credito_O_Pago_Rechazado" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_20_Gestionar_Credito_O_Pago_Rechazado.oom"/>
+			<Model Expanded="Yes" ID="{ED51ED53-CB94-43DE-99E3-086F0A84251A}" Loaded="No" Name="DS_21_Gestionar_Servicio_No_Disponible" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/03_SECUENCIA/DS_21_Gestionar_Servicio_No_Disponible.oom"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="04. CLASES">
+			<Model Expanded="Yes" ID="{C1BABFDD-548C-4A09-AFF3-0366EECED530}" Loaded="No" Name="WS_BANCO_JAVA_REST_DC" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/04_CLASES/WS_BANCO_JAVA_REST_DC.oom"/>
+			<Model Expanded="Yes" ID="{C9CEDC56-275F-4A40-989E-40157FFDE118}" Loaded="No" Name="WS_FIFA_JAVA_REST_DC" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/04_CLASES/WS_FIFA_JAVA_REST_DC.oom"/>
+			<Model Expanded="Yes" ID="{D1DFC2B3-F795-4806-807A-2D70AB2F16A1}" Loaded="No" Name="WS_TICKETPREMIUM_JAVA_REST_DC" Type="{18112060-1A4B-11D1-83D9-444553540000}" URL="01. UML/03 DIAGRAMAS/04_CLASES/WS_TICKETPREMIUM_JAVA_REST_DC.oom"/>
+		</Folder>
+		<Folder Expanded="Yes" Name="05. ARQUITECTURA">
+			<Model Expanded="Yes" ID="{578FCC87-54E3-4DB9-88D1-8945844C78BB}" Loaded="No" Name="Arquitectura_TicketPremium_FIFA_REST_Java" Type="{5215C79E-A9A1-4738-A627-36DA432EFE29}" URL="01. UML/03 DIAGRAMAS/05_ARQUITECTURA/Arquitectura_TicketPremium_FIFA_REST_Java.eam"/>
+		</Folder>
 		<Folder Expanded="Yes" Name="06. MER">
-			<Model Expanded="Yes" ID="{A431EF40-2C6B-442A-A5EB-4B58C584C446}" Loaded="No" Name="MER Conceptual Core Bancario REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_BancoDB_REST_Java.cdm"/>
-			<Model Expanded="Yes" ID="{0EA760D2-4DC6-43C4-890D-B9991D1AD0FD}" Loaded="No" Name="MER Conceptual Federación FIFA REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_FifaDB_REST_Java.cdm"/>
-			<Model Expanded="Yes" ID="{D6373A00-8A29-4D4F-B29C-32FF927D3392}" Loaded="No" Name="MER Conceptual TicketPremium REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_TicketPremiumDB_REST_Java.cdm"/>
-			<Model Expanded="Yes" ID="{FD5FA5CB-A457-42CA-B549-3CF6C03B1EFE}" Loaded="No" Name="MER Lógico Core Bancario REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_BancoDB_REST_Java.ldm"/>
-			<Model Expanded="Yes" ID="{293A6010-4727-44C2-93AB-BE12CFA5D5FD}" Loaded="No" Name="MER Lógico Federación FIFA REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_FifaDB_REST_Java.ldm"/>
-			<Model Expanded="Yes" ID="{3DF7B976-5729-4295-BDB9-8DC6D6E33110}" Loaded="No" Name="MER Lógico TicketPremium REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_TicketPremiumDB_REST_Java.ldm"/>
-			<Model Expanded="Yes" ID="{9451A681-A140-42F0-A639-A5F277478F0C}" Loaded="No" Name="MER Físico Core Bancario REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_BancoDB_REST_Java.pdm"/>
-			<Model Expanded="Yes" ID="{0EF58B5C-A41A-4925-A4C7-F22A7BDD324B}" Loaded="No" Name="MER Físico Federación FIFA REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_FifaDB_REST_Java.pdm"/>
-			<Model Expanded="Yes" ID="{CB79421B-F650-4482-AB8D-B82CEF2E135C}" Loaded="No" Name="MER Físico TicketPremium REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_TicketPremiumDB_REST_Java.pdm"/>
+			<Model Expanded="Yes" ID="{D6CA6D06-8AD5-4F34-A503-14CFEBB9B845}" Loaded="No" Name="MER Conceptual Core Bancario REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_BancoDB_REST_Java.cdm"/>
+			<Model Expanded="Yes" ID="{FF744BE4-9301-40F7-A529-46F7766BCF91}" Loaded="No" Name="MER Conceptual Federación FIFA REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_FifaDB_REST_Java.cdm"/>
+			<Model Expanded="Yes" ID="{E3719F4F-3668-42EE-8E5E-84070FE39074}" Loaded="No" Name="MER Conceptual TicketPremium REST Java" Type="{1E597170-9350-11D1-AB3C-0020AF71E433}" URL="02. MER/MER_Conceptual_TicketPremiumDB_REST_Java.cdm"/>
+			<Model Expanded="Yes" ID="{93B48C53-6D9A-4221-A779-072D342715A6}" Loaded="No" Name="MER Lógico Core Bancario REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_BancoDB_REST_Java.ldm"/>
+			<Model Expanded="Yes" ID="{207FB002-E4E0-47F1-8397-75B06A963E02}" Loaded="No" Name="MER Lógico Federación FIFA REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_FifaDB_REST_Java.ldm"/>
+			<Model Expanded="Yes" ID="{04513B2F-D899-42E2-B2FC-68CDE0C831C3}" Loaded="No" Name="MER Lógico TicketPremium REST Java" Type="{5F45F978-C4F3-4E35-A3FC-AF3318663A0F}" URL="02. MER/MER_Logico_TicketPremiumDB_REST_Java.ldm"/>
+			<Model Expanded="Yes" ID="{ADA62FE0-3D72-4895-9005-D620AF1A69DE}" Loaded="No" Name="MER Físico Core Bancario REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_BancoDB_REST_Java.pdm"/>
+			<Model Expanded="Yes" ID="{8E4EEEC0-4D40-486C-94DE-484AC9BB3664}" Loaded="No" Name="MER Físico Federación FIFA REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_FifaDB_REST_Java.pdm"/>
+			<Model Expanded="Yes" ID="{20B7B03B-CAFD-4ABC-AD30-AF85E23955E6}" Loaded="No" Name="MER Físico TicketPremium REST Java" Type="{CDE44E21-9669-11D1-9914-006097355D9B}" URL="02. MER/MER_Fisico_TicketPremiumDB_REST_Java.pdm"/>
 		</Folder>
 	</Local>
 	<BrowserModule Name="Repository"/>

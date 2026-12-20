@@ -1,0 +1,8 @@
+#|CU_04_Gestionar_Clientes|Caso de uso Gestionar clientes|ECUD4: GESTIONAR CLIENTES – REST JAVA MYSQL
+CU|ECUD4: Gestionar clientes|ECUD4|0|0|30000
+CU|ECUD16: Validar token y rol de sesión|ECUD16|48000|0|30000
+DEP|ECUD4|ECUD16|include
+ACTOR|Administrador|Administrador|-42000|0
+ASOC|Administrador|ECUD4
+RECT|-19000|9800|67000|-5800
+TITULO|-17000|9300|65000|5300
