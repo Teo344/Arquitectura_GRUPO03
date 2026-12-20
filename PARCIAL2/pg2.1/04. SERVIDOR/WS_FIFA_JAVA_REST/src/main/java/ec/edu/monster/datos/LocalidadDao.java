@@ -16,62 +16,68 @@ import java.util.List;
  */
 public class LocalidadDao {
 
-    private static final String COLUMNAS = "[Codigo], [Descripcion], [PartidoCodigo], [Capacidad], [PrecioBase]";
+    private static final String COLUMNAS = "Codigo, Descripcion, PartidoCodigo, Capacidad, PrecioBase";
 
     /** Localidades del partido con disponibilidad mayor a cero (punto 4 del PDF). */
     public List<LocalidadPartido> conDisponibilidad(Connection cn, String partido) throws SQLException {
-        return UtilSql.lista(cn, "SELECT " + COLUMNAS + " FROM [dbo].[LocalidadesPartido] "
-                + "WHERE [PartidoCodigo] = ? AND [Capacidad] > 0 ORDER BY [Codigo]", LocalidadDao::leer, partido);
+        return UtilSql.lista(cn, "SELECT " + COLUMNAS + " FROM LocalidadesPartido "
+                + "WHERE PartidoCodigo = ? AND Capacidad > 0 ORDER BY Codigo", LocalidadDao::leer, partido);
     }
 
     public LocalidadPartido buscar(Connection cn, String codigo) throws SQLException {
-        return UtilSql.uno(cn, "SELECT " + COLUMNAS + " FROM [dbo].[LocalidadesPartido] WHERE [Codigo] = ?",
+        return UtilSql.uno(cn, "SELECT " + COLUMNAS + " FROM LocalidadesPartido WHERE Codigo = ?",
                 LocalidadDao::leer, codigo);
     }
 
     /** Igual que buscar, pero la fila queda bloqueada hasta el fin de la transacción. */
     public LocalidadPartido buscarBloqueando(Connection cn, String codigo) throws SQLException {
-        return UtilSql.uno(cn, "SELECT " + COLUMNAS + " FROM [dbo].[LocalidadesPartido] WITH (UPDLOCK, ROWLOCK) "
-                + "WHERE [Codigo] = ?", LocalidadDao::leer, codigo);
+        return UtilSql.uno(cn, "SELECT " + COLUMNAS + " FROM LocalidadesPartido "
+                + "WHERE Codigo = ? FOR UPDATE", LocalidadDao::leer, codigo);
     }
 
     /** Resta la cantidad solo si alcanza; devuelve la nueva disponibilidad o null si no alcanzó. */
     public Integer decrementar(Connection cn, String codigo, int cantidad) throws SQLException {
-        return UtilSql.entero(cn, "UPDATE [dbo].[LocalidadesPartido] SET [Capacidad] = [Capacidad] - ? "
-                + "OUTPUT inserted.[Capacidad] WHERE [Codigo] = ? AND [Capacidad] >= ?", cantidad, codigo, cantidad);
+        int filas = UtilSql.ejecutar(cn, "UPDATE LocalidadesPartido SET Capacidad = Capacidad - ? "
+                + "WHERE Codigo = ? AND Capacidad >= ?", cantidad, codigo, cantidad);
+        return filas == 0 ? null : disponibilidad(cn, codigo);
     }
 
     public int sumar(Connection cn, String codigo, int cantidad) throws SQLException {
-        return UtilSql.entero(cn, "UPDATE [dbo].[LocalidadesPartido] SET [Capacidad] = [Capacidad] + ? "
-                + "OUTPUT inserted.[Capacidad] WHERE [Codigo] = ?", cantidad, codigo);
+        UtilSql.ejecutar(cn, "UPDATE LocalidadesPartido SET Capacidad = Capacidad + ? WHERE Codigo = ?", cantidad, codigo);
+        return disponibilidad(cn, codigo);
+    }
+
+    /** Se lee en la misma transacción del UPDATE: la fila sigue bloqueada. */
+    private static Integer disponibilidad(Connection cn, String codigo) throws SQLException {
+        return UtilSql.entero(cn, "SELECT Capacidad FROM LocalidadesPartido WHERE Codigo = ?", codigo);
     }
 
     /** Cantidad registrada para (referencia, localidad, tipo) o null; bloquea la clave hasta el fin de la transacción. */
     public Integer movimiento(Connection cn, String referencia, String localidad, String tipo) throws SQLException {
-        return UtilSql.entero(cn, "SELECT [Cantidad] FROM [dbo].[MovimientosDisponibilidad] WITH (UPDLOCK, HOLDLOCK) "
-                + "WHERE [Referencia] = ? AND [LocalidadCodigo] = ? AND [Tipo] = ?", referencia, localidad, tipo);
+        return UtilSql.entero(cn, "SELECT Cantidad FROM MovimientosDisponibilidad "
+                + "WHERE Referencia = ? AND LocalidadCodigo = ? AND Tipo = ? FOR UPDATE", referencia, localidad, tipo);
     }
 
     public void registrarMovimiento(Connection cn, String referencia, String localidad, String tipo, int cantidad)
             throws SQLException {
-        UtilSql.ejecutar(cn, "INSERT INTO [dbo].[MovimientosDisponibilidad] ([Referencia], [LocalidadCodigo], [Tipo], "
-                + "[Cantidad], [Fecha]) VALUES (?, ?, ?, ?, SYSDATETIME())", referencia, localidad, tipo, cantidad);
+        UtilSql.ejecutar(cn, "INSERT INTO MovimientosDisponibilidad (Referencia, LocalidadCodigo, Tipo, "
+                + "Cantidad, Fecha) VALUES (?, ?, ?, ?, NOW(6))", referencia, localidad, tipo, cantidad);
     }
 
     public void insertar(Connection cn, LocalidadPartido l) throws SQLException {
-        UtilSql.ejecutar(cn, "INSERT INTO [dbo].[LocalidadesPartido] ([Codigo], [Descripcion], [PartidoCodigo], "
-                + "[Capacidad], [PrecioBase]) VALUES (?, ?, ?, ?, ?)", recortar(l.codigo(), 50),
+        UtilSql.ejecutar(cn, "INSERT INTO LocalidadesPartido (Codigo, Descripcion, PartidoCodigo, "
+                + "Capacidad, PrecioBase) VALUES (?, ?, ?, ?, ?)", recortar(l.codigo(), 50),
                 recortar(l.descripcion(), 100), l.partidoCodigo(), l.disponibilidad(), l.precio());
     }
 
     /** Cambia la descripción y el precio; la disponibilidad solo la mueven las ventas. */
     public void actualizarDatos(Connection cn, LocalidadPartido l) throws SQLException {
-        UtilSql.ejecutar(cn, "UPDATE [dbo].[LocalidadesPartido] SET [Descripcion] = ?, [PrecioBase] = ? WHERE [Codigo] = ?",
+        UtilSql.ejecutar(cn, "UPDATE LocalidadesPartido SET Descripcion = ?, PrecioBase = ? WHERE Codigo = ?",
                 recortar(l.descripcion(), 100), l.precio(), l.codigo());
     }
 
     public void eliminarPorPartido(Connection cn, String partido) throws SQLException {
-        UtilSql.ejecutar(cn, "DELETE FROM [dbo].[LocalidadesPartido] WHERE [PartidoCodigo] = ?", partido);
+        UtilSql.ejecutar(cn, "DELETE FROM LocalidadesPartido WHERE PartidoCodigo = ?", partido);
     }
 
     private static LocalidadPartido leer(ResultSet rs) throws SQLException {

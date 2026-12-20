@@ -2,6 +2,7 @@ package ec.edu.monster.servicios;
 
 import ec.edu.monster.modelo.CodigoError;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -76,6 +77,12 @@ public class ServicioValidacion {
     public int validarEntero(Integer valor, int minimo, int maximo) {
         exigir(valor != null && valor >= minimo && valor <= maximo);
         return valor;
+    }
+
+    /** Coordenada en grados entre -maximo y maximo, o null si no se indica. */
+    public BigDecimal validarCoordenada(BigDecimal valor, int maximo) {
+        exigir(valor == null || valor.abs().compareTo(BigDecimal.valueOf(maximo)) <= 0);
+        return valor == null ? null : valor.setScale(6, RoundingMode.HALF_UP);
     }
 
     /** Importe mayor que cero, con dos decimales como máximo. */

@@ -15,7 +15,7 @@ import java.util.TreeMap;
 public class PruebaConexion {
 
     public static void main(String[] args) throws Exception {
-        System.out.println("=== PruebaConexion (TicketPremiumDB) ===");
+        System.out.println("=== PruebaConexion (ticketpremium_pg21) ===");
         ClienteRestPrueba prueba = new ClienteRestPrueba();
         prueba.comprobar("getInstancia devuelve siempre la misma instancia", ConexionBD.getInstancia() == ConexionBD.getInstancia());
         try (Connection a = ConexionBD.getInstancia().obtenerConexion(); Connection b = ConexionBD.getInstancia().obtenerConexion()) {
@@ -23,16 +23,16 @@ public class PruebaConexion {
             Map<String, Integer> esperados = new TreeMap<>(Map.of("Paises", 3, "Estadios", 16, "Localidades", 80, "Partidos", 104, "Asientos", 23920));
             for (Map.Entry<String, Integer> tabla : esperados.entrySet()) {
                 prueba.comprobar(tabla.getKey() + " tiene " + tabla.getValue() + " registros",
-                        UtilSql.entero(a, "SELECT COUNT(*) FROM [dbo].[" + tabla.getKey() + "]").equals(tabla.getValue()));
+                        UtilSql.entero(a, "SELECT COUNT(*) FROM " + tabla.getKey()).equals(tabla.getValue()));
             }
             prueba.comprobar("existen las columnas del complemento (06)", UtilSql.entero(a,
-                    "SELECT COUNT(*) FROM sys.columns WHERE (object_id = OBJECT_ID(N'dbo.Asientos') AND name = N'ReservadoPor') "
-                    + "OR (object_id = OBJECT_ID(N'dbo.Facturas') AND name IN (N'Estado', N'CreditoCodigo', N'TokenQr')) "
-                    + "OR (object_id = OBJECT_ID(N'dbo.DetallesFactura') AND name IN (N'OcupanteNombre', N'OcupanteCedula'))") == 6);
-            prueba.comprobar("hay un usuario ADMIN", UtilSql.entero(a, "SELECT COUNT(*) FROM [dbo].[Clientes] WHERE [Rol] = N'ADMIN'") >= 1);
+                    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND ((table_name = 'Asientos' AND column_name = 'ReservadoPor') "
+                    + "OR (table_name = 'Facturas' AND column_name IN ('Estado', 'CreditoCodigo', 'TokenQr')) "
+                    + "OR (table_name = 'DetallesFactura' AND column_name IN ('OcupanteNombre', 'OcupanteCedula')))") == 6);
+            prueba.comprobar("hay un usuario ADMIN", UtilSql.entero(a, "SELECT COUNT(*) FROM Clientes WHERE Rol = 'ADMIN'") >= 1);
             prueba.comprobar("cada asiento es de una localidad del estadio de su partido", UtilSql.entero(a,
-                    "SELECT COUNT(*) FROM [dbo].[Asientos] a JOIN [dbo].[Partidos] p ON p.[Codigo] = a.[PartidoCodigo] "
-                    + "JOIN [dbo].[Localidades] l ON l.[Codigo] = a.[LocalidadCodigo] WHERE l.[EstadioCodigo] <> p.[EstadioCodigo]") == 0);
+                    "SELECT COUNT(*) FROM Asientos a JOIN Partidos p ON p.Codigo = a.PartidoCodigo "
+                    + "JOIN Localidades l ON l.Codigo = a.LocalidadCodigo WHERE l.EstadioCodigo <> p.EstadioCodigo") == 0);
         }
         prueba.terminar();
     }

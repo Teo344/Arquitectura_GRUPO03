@@ -13,33 +13,35 @@ import java.util.List;
  */
 public class PaisDao {
 
-    private static final String CONSULTA = "SELECT [Codigo], [Nombre], [Continente] FROM [dbo].[Paises] ";
+    private static final String CONSULTA = "SELECT Codigo, Nombre, Continente FROM Paises ";
 
     public List<Pais> listar(Connection cn) throws SQLException {
-        return UtilSql.lista(cn, CONSULTA + "ORDER BY [Nombre]", PaisDao::leer);
+        return UtilSql.lista(cn, CONSULTA + "ORDER BY Nombre", PaisDao::leer);
     }
 
     public Pais buscar(Connection cn, String codigo) throws SQLException {
-        return UtilSql.uno(cn, CONSULTA + "WHERE [Codigo] = ?", PaisDao::leer, codigo);
+        return UtilSql.uno(cn, CONSULTA + "WHERE Codigo = ?", PaisDao::leer, codigo);
     }
 
     public void insertar(Connection cn, Pais p) throws SQLException {
-        UtilSql.ejecutar(cn, "INSERT INTO [dbo].[Paises] ([Codigo], [Nombre], [Continente]) VALUES (?, ?, ?)",
+        UtilSql.ejecutar(cn, "INSERT INTO Paises (Codigo, Nombre, Continente) VALUES (?, ?, ?)",
                 p.codigo(), p.nombre(), p.continente());
     }
 
     public int actualizar(Connection cn, Pais p) throws SQLException {
-        return UtilSql.ejecutar(cn, "UPDATE [dbo].[Paises] SET [Nombre] = ?, [Continente] = ? WHERE [Codigo] = ?",
+        return UtilSql.ejecutar(cn, "UPDATE Paises SET Nombre = ?, Continente = ? WHERE Codigo = ?",
                 p.nombre(), p.continente(), p.codigo());
     }
 
     public void eliminar(Connection cn, String codigo) throws SQLException {
-        UtilSql.ejecutar(cn, "DELETE FROM [dbo].[Paises] WHERE [Codigo] = ?", codigo);
+        UtilSql.ejecutar(cn, "DELETE FROM Paises WHERE Codigo = ?", codigo);
     }
 
+    /** Bloquea primero la fila padre: nadie le agrega hijos (clave foránea) hasta el fin de la transacción. */
     public boolean tieneEstadios(Connection cn, String codigo) throws SQLException {
-        return UtilSql.entero(cn, "SELECT CASE WHEN EXISTS (SELECT 1 FROM [dbo].[Estadios] WITH (UPDLOCK, HOLDLOCK) "
-                + "WHERE [PaisCodigo] = ?) THEN 1 ELSE 0 END", codigo) == 1;
+        UtilSql.uno(cn, "SELECT Codigo FROM Paises WHERE Codigo = ? FOR UPDATE", rs -> rs.getString(1), codigo);
+        return UtilSql.entero(cn, "SELECT CASE WHEN EXISTS (SELECT 1 FROM Estadios "
+                + "WHERE PaisCodigo = ?) THEN 1 ELSE 0 END", codigo) == 1;
     }
 
     private static Pais leer(ResultSet rs) throws SQLException {

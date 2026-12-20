@@ -64,7 +64,12 @@ public final class ClienteRestPrueba {
     }
 
     public static String login(String usuario, String clave) {
-        return texto(post("autenticacion/login", null, "{\"usuario\":\"" + usuario + "\",\"clave\":\"" + clave + "\"}").datos(), "token");
+        Respuesta r = post("autenticacion/login", null, "{\"usuario\":\"" + usuario + "\",\"clave\":\"" + clave + "\"}");
+        if (!r.ok()) {
+            throw new IllegalStateException("No se pudo iniciar sesión con " + usuario + ": HTTP " + r.http() + " " + r.codigo()
+                    + " (revise los servidores, la base de datos y que los datos de ejemplo estén cargados)");
+        }
+        return texto(r.datos(), "token");
     }
 
     public static Respuesta get(String ruta, String token) {

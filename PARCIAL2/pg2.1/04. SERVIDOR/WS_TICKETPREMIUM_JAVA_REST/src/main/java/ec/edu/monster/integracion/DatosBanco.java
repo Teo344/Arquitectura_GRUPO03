@@ -38,6 +38,8 @@ public final class DatosBanco {
         public BigDecimal capitalPagado;
         public BigDecimal saldo;
         public String fechaPago;
+        public boolean pagada;
+        public String fechaCancelacion;
     }
 
     /** Crédito o simulación (codigo 0). */
@@ -55,6 +57,8 @@ public final class DatosBanco {
         public String referencia;
         public BigDecimal totalIntereses;
         public BigDecimal totalPagar;
+        public int cuotasPagadas;
+        public BigDecimal saldoPendiente;
         public List<Cuota> cuotas;
     }
 

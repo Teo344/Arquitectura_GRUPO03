@@ -38,11 +38,11 @@ public class PruebaMontoMaximo {
     /** Los promedios son por movimiento, sobre las cuentas del cliente y los últimos 3 meses. */
     private static BigDecimal calcular(String cedula) throws SQLException {
         try (Connection cn = ConexionBD.getInstancia().obtenerConexion()) {
-            BigDecimal diferencia = UtilSql.uno(cn, "SELECT ISNULL(AVG(CASE WHEN m.[Tipo] = N'DEP' THEN m.[Monto] END), 0), "
-                    + "ISNULL(AVG(CASE WHEN m.[Tipo] = N'RET' THEN m.[Monto] END), 0) "
-                    + "FROM [dbo].[Movimientos] m JOIN [dbo].[Cuentas] cu ON cu.[Numero] = m.[CuentaNumero] "
-                    + "JOIN [dbo].[Clientes] cl ON cl.[Id] = cu.[ClienteId] "
-                    + "WHERE cl.[Cedula] = ? AND m.[Fecha] >= DATEADD(MONTH, -3, SYSDATETIME())",
+            BigDecimal diferencia = UtilSql.uno(cn, "SELECT COALESCE(AVG(CASE WHEN m.Tipo = 'DEP' THEN m.Monto END), 0), "
+                    + "COALESCE(AVG(CASE WHEN m.Tipo = 'RET' THEN m.Monto END), 0) "
+                    + "FROM Movimientos m JOIN Cuentas cu ON cu.Numero = m.CuentaNumero "
+                    + "JOIN Clientes cl ON cl.Id = cu.ClienteId "
+                    + "WHERE cl.Cedula = ? AND m.Fecha >= NOW(6) - INTERVAL 3 MONTH",
                     rs -> redondear(rs.getBigDecimal(1)).subtract(redondear(rs.getBigDecimal(2))), cedula);
             return diferencia.signum() <= 0 ? BigDecimal.ZERO : redondear(diferencia.multiply(new BigDecimal("1.80")));
         }

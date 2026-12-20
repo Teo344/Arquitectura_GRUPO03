@@ -1,9 +1,11 @@
 package ec.edu.monster.servicios;
 
+import static ec.edu.monster.servicios.ServicioValidacion.esNombrePersona;
 import static ec.edu.monster.servicios.ServicioValidacion.vacio;
 
 import ec.edu.monster.datos.ClienteDao;
 import ec.edu.monster.datos.EstadioDao;
+import ec.edu.monster.datos.FacturaDao;
 import ec.edu.monster.datos.LocalidadDao;
 import ec.edu.monster.datos.PaisDao;
 import ec.edu.monster.datos.PartidoDao;
@@ -15,6 +17,7 @@ import ec.edu.monster.modelo.Localidad;
 import ec.edu.monster.modelo.Pais;
 import ec.edu.monster.modelo.Partido;
 import ec.edu.monster.modelo.Roles;
+import ec.edu.monster.seguridad.GestorToken;
 import ec.edu.monster.vista.Mapeador;
 import ec.edu.monster.vista.PartidoDto;
 import ec.edu.monster.vista.SolicitudClienteDto;
@@ -59,10 +62,13 @@ public class ServicioCatalogo {
     private final LocalidadDao localidadDao = new LocalidadDao();
     private final PartidoDao partidoDao = new PartidoDao();
     private final ClienteDao clienteDao = new ClienteDao();
+    private final FacturaDao facturaDao = new FacturaDao();
     private final ServicioValidacion validacion = new ServicioValidacion();
 
     @Inject
     private ClienteFifaRest fifa;
+    @Inject
+    private GestorToken gestorToken;
 
     // ---------------- Países ----------------
 
@@ -114,7 +120,11 @@ public class ServicioCatalogo {
         boolean nuevo = codigo == null;
         Estadio estadio = new Estadio(validacion.validarCodigoNuevo(nuevo ? s.codigo : codigo, 10), validacion.validarTexto(s.nombre, 100),
                 validacion.validarTextoOpcional(s.ciudad, 100), validacion.validarEntero(s.capacidadTotal, 1, 500_000),
-                validacion.validarCodigoNuevo(s.paisCodigo, 10), null, null, null);
+                validacion.validarCodigoNuevo(s.paisCodigo, 10), null,
+                validacion.validarCoordenada(s.latitud, 90), validacion.validarCoordenada(s.longitud, 180));
+        if ((estadio.latitud() == null) != (estadio.longitud() == null)) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("Indique la latitud y la longitud, o ninguna"));
+        }
         return guardar(nuevo, cn -> {
             relacionado(paisDao.buscar(cn, estadio.paisCodigo()), "País " + estadio.paisCodigo());
             if (nuevo) {
@@ -161,6 +171,10 @@ public class ServicioCatalogo {
                 Localidad anterior = existente(localidadDao.buscar(cn, localidad.codigo()));
                 rechazarSi(!anterior.estadioCodigo().equals(localidad.estadioCodigo()) && localidadDao.tieneAsientos(cn, localidad.codigo()),
                         "La localidad tiene asientos; no puede cambiar de estadio");
+                rechazarSi(localidad.capacidad() < anterior.capacidad()
+                        && localidad.capacidad() < localidadDao.asientosPorPartido(cn, localidad.codigo()),
+                        "La localidad tiene " + localidadDao.asientosPorPartido(cn, localidad.codigo())
+                        + " asientos por partido; la capacidad no puede ser menor");
                 localidadDao.actualizar(cn, localidad);
             }
             return localidadDao.buscar(cn, localidad.codigo());
@@ -195,15 +209,19 @@ public class ServicioCatalogo {
 
     /**
      * El código del partido llega hasta 9 caracteres porque forma parte del código de cada asiento
-     * (AS-L-PAR-001-1-A10, NVARCHAR(20)). Cambiar de estadio regenera los asientos si el partido
-     * todavía no tiene ventas. Al final se sincroniza con la Federación para que quede a la venta.
+     * (AS-L-PAR-001-1-A10, VARCHAR(20)). Cambiar de estadio regenera los asientos si el partido
+     * todavía no tiene ventas, y cambiar la hora no puede dejar a nadie con dos asientos a la vez. La
+     * Federación se sincroniza antes de confirmar: si no responde, aquí tampoco cambia nada.
      */
     public PartidoDto guardarPartido(String codigo, SolicitudPartidoDto s) {
         boolean nuevo = codigo == null;
         Partido partido = new Partido(validacion.validarCodigoNuevo(nuevo ? s.codigo : codigo, 9), validacion.validarTexto(s.equipoLocal, 100),
                 validacion.validarTexto(s.equipoVisitante, 100), validacion.validarFechaHora(s.fechaHora),
                 validacion.validarCodigoNuevo(s.estadioCodigo, 10), null, null);
-        List<Localidad> localidades = guardar(nuevo, cn -> {
+        if (partido.equipoLocal().equalsIgnoreCase(partido.equipoVisitante())) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("Los dos equipos deben ser diferentes"));
+        }
+        guardar(nuevo, cn -> {
             relacionado(estadioDao.buscar(cn, partido.estadioCodigo()), "Estadio " + partido.estadioCodigo());
             List<Localidad> delEstadio = localidadDao.listar(cn, partido.estadioCodigo());
             relacionado(delEstadio.isEmpty() ? null : delEstadio, "El estadio no tiene localidades para generar los asientos");
@@ -211,7 +229,11 @@ public class ServicioCatalogo {
                 partidoDao.insertar(cn, partido);
                 generarAsientos(cn, partido.codigo(), delEstadio);
             } else {
-                if (!existente(partidoDao.buscar(cn, partido.codigo())).estadioCodigo().equals(partido.estadioCodigo())) {
+                Partido anterior = existente(partidoDao.buscar(cn, partido.codigo()));
+                if (!anterior.fechaHora().equals(partido.fechaHora())) {
+                    exigirOcupantesSinConflicto(cn, partido);
+                }
+                if (!anterior.estadioCodigo().equals(partido.estadioCodigo())) {
                     rechazarSi(partidoDao.tieneVentas(cn, partido.codigo()),
                             "El partido tiene asientos vendidos o reservados; no puede cambiar de estadio");
                     partidoDao.eliminarAsientos(cn, partido.codigo());
@@ -219,10 +241,18 @@ public class ServicioCatalogo {
                 }
                 partidoDao.actualizar(cn, partido);
             }
-            return delEstadio;
+            fifa.sincronizarPartido(partidoFifa(partido, delEstadio));
+            return null;
         });
-        fifa.sincronizarPartido(partidoFifa(partido, localidades));
         return partido(partido.codigo());
+    }
+
+    private void exigirOcupantesSinConflicto(Connection cn, Partido partido) throws SQLException {
+        List<String> cedulas = facturaDao.ocupantesEnConflicto(cn, partido.codigo(), partido.fechaHora());
+        if (!cedulas.isEmpty()) {
+            throw new ExcepcionServicio(CodigoError.FAC_007,
+                    List.of("A esa hora ya tienen asiento en otro partido: " + String.join(", ", cedulas)));
+        }
     }
 
     public void eliminarPartido(String codigo) {
@@ -232,9 +262,9 @@ public class ServicioCatalogo {
             rechazarSi(partidoDao.tieneVentas(cn, c), "El partido tiene asientos vendidos o reservados");
             partidoDao.eliminarAsientos(cn, c);
             partidoDao.eliminar(cn, c);
+            fifa.eliminarPartido(c);
             return null;
         });
-        fifa.eliminarPartido(c);
     }
 
     private void generarAsientos(Connection cn, String partido, List<Localidad> localidades) throws SQLException {
@@ -270,6 +300,25 @@ public class ServicioCatalogo {
         return Transaccion.consultar(cn -> clienteExistente(clienteDao.buscar(cn, c)));
     }
 
+    /**
+     * Registro que hace el propio cliente: correo y contraseña obligatorios, cédula de 10 dígitos y
+     * mayor de edad. El rol y el estado no los elige quien se registra.
+     */
+    public Cliente registrarCliente(SolicitudClienteDto s) {
+        if (vacio(s.email) || vacio(s.clave)) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("El correo y la contraseña son obligatorios"));
+        }
+        if (validacion.validarCedula(s.cedula).length() != 10) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("La cédula debe tener 10 dígitos"));
+        }
+        if (validacion.validarFecha(s.fechaNacimiento).plusYears(18).isAfter(LocalDate.now())) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("Debe ser mayor de edad para registrarse"));
+        }
+        s.rol = Roles.CLIENTE;
+        s.estado = Cliente.ACTIVO;
+        return guardarCliente(null, s);
+    }
+
     public Cliente guardarCliente(String cedula, SolicitudClienteDto s) {
         boolean nuevo = cedula == null;
         LocalDate nacimiento = validacion.validarFecha(s.fechaNacimiento);
@@ -280,14 +329,19 @@ public class ServicioCatalogo {
         if (sinClave ? nuevo : s.clave.length() < 6 || s.clave.length() > 100) {
             throw new ExcepcionServicio(CodigoError.DATA_001, List.of("La contraseña debe tener entre 6 y 100 caracteres"));
         }
+        if (!esNombrePersona(validacion.validarTexto(s.nombre, 100)) || !esNombrePersona(validacion.validarTexto(s.apellido, 100))) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("El nombre y el apellido solo pueden tener letras"));
+        }
+        String estado = vacio(s.estado) ? (nuevo ? Cliente.ACTIVO : null)
+                : validacion.validarOpcion(s.estado, Cliente.ACTIVO, Cliente.INACTIVO);
         Cliente cliente = new Cliente(validacion.validarCedula(nuevo ? s.cedula : cedula), validacion.validarTexto(s.nombre, 100),
                 validacion.validarTexto(s.apellido, 100), nacimiento,
                 vacio(s.genero) ? null : validacion.validarOpcion(s.genero, "MASCULINO", "FEMENINO", "OTRO"),
                 validacion.validarTelefono(s.telefono), validacion.validarEmail(s.email),
                 sinClave ? null : ServicioAutenticacion.hash(s.clave),
-                vacio(s.rol) ? Roles.CLIENTE : validacion.validarOpcion(s.rol, Roles.ADMIN, Roles.CLIENTE));
+                vacio(s.rol) ? Roles.CLIENTE : validacion.validarOpcion(s.rol, Roles.ADMIN, Roles.CLIENTE), estado);
         try {
-            return Transaccion.ejecutar(cn -> {
+            Cliente guardado = Transaccion.ejecutar(cn -> {
                 if (nuevo) {
                     clienteDao.insertar(cn, cliente);
                 } else if (clienteDao.actualizar(cn, cliente) == 0) {
@@ -295,8 +349,19 @@ public class ServicioCatalogo {
                 }
                 return clienteDao.buscar(cn, cliente.cedula());
             });
+            if (!guardado.activo()) {
+                gestorToken.invalidarDe(guardado.cedula());
+            }
+            return guardado;
         } catch (Transaccion.ExcepcionDuplicado e) {
             throw new ExcepcionServicio(CodigoError.CLI_002);
+        }
+    }
+
+    /** El administrador no puede desactivarse ni quitarse el rol a sí mismo: se quedaría sin acceso. */
+    public void exigirNoBloquearse(String cedula, SolicitudClienteDto s, String cedulaSesion) {
+        if (cedulaSesion.equals(cedula) && (Cliente.INACTIVO.equalsIgnoreCase(s.estado) || !Roles.ADMIN.equalsIgnoreCase(s.rol))) {
+            throw new ExcepcionServicio(CodigoError.DATA_001, List.of("No puede desactivar ni quitar el rol a su propio usuario"));
         }
     }
 
@@ -309,6 +374,7 @@ public class ServicioCatalogo {
             clienteDao.eliminar(cn, c);
             return null;
         });
+        gestorToken.invalidarDe(c);
     }
 
     // ---------------- Reglas comunes ----------------

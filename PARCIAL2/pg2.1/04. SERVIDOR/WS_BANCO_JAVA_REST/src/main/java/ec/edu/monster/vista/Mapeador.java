@@ -73,6 +73,8 @@ public final class Mapeador {
         dto.referencia = c.referencia();
         dto.totalIntereses = suma(c, Cuota::interesPagado);
         dto.totalPagar = suma(c, Cuota::valorCuota);
+        dto.cuotasPagadas = (int) c.cuotas().stream().filter(Cuota::pagada).count();
+        dto.saldoPendiente = suma(c, q -> q.pagada() ? BigDecimal.ZERO : q.valorCuota());
         dto.repetido = c.repetido();
         return dto;
     }
@@ -115,6 +117,8 @@ public final class Mapeador {
         dto.capitalPagado = c.capitalPagado();
         dto.saldo = c.saldo();
         dto.fechaPago = c.fechaPago().toString();
+        dto.pagada = c.pagada();
+        dto.fechaCancelacion = fecha(c.fechaCancelacion());
         return dto;
     }
 

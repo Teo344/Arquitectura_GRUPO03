@@ -1,13 +1,17 @@
 # Copiar este archivo como db.properties en la MISMA carpeta (src/main/resources). El real NO se
 # sube al repositorio (.gitignore: **/db.properties).
 #
-# SQL Server local (.\\SQLEXPRESS): requiere el protocolo TCP/IP habilitado en el puerto 1433.
-db.url=jdbc:sqlserver://127.0.0.1:1433;databaseName=BancoDB;encrypt=true;trustServerCertificate=true
-# SQL Server en la nube (AWS RDS) por el túnel SSM (.\aws-bdd.ps1 tunel sqlserver):
-#db.url=jdbc:sqlserver://127.0.0.1:1434;databaseName=BancoDB;encrypt=true;trustServerCertificate=true
-# La clave del login es la de 03. BDD/00_usuario_local.sql
-db.usuario=usr_banco
-db.clave=cambiar_usr_banco
+# MySQL en la nube (AWS RDS grupo03-mysql). Antes de desplegar, abrir el túnel desde
+# PARCIAL2/BDD_NUBE_AWS y dejar la ventana abierta:
+#   .\aws-bdd.ps1 encender mysql
+#   .\aws-bdd.ps1 tunel mysql        (RDS en 127.0.0.1:3307)
+# La sesión usa la hora de Ecuador (RDS está en UTC) y espera un bloqueo 10 s como máximo.
+db.url=jdbc:mysql://127.0.0.1:3307/banco_pg21?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=-05:00&forceConnectionTimeZoneToSession=true&sessionVariables=innodb_lock_wait_timeout=10
+# MySQL local (3306), con los mismos scripts:
+#db.url=jdbc:mysql://127.0.0.1:3306/banco_pg21?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=-05:00&forceConnectionTimeZoneToSession=true&sessionVariables=innodb_lock_wait_timeout=10
+# La clave del usuario es la de 03. BDD/00_usuarios.sql
+db.usuario=pg21_banco
+db.clave=cambiar_pg21_banco
 
 # Conexiones máximas del pool HikariCP (opcional, por defecto 10)
 #db.pool.maximo=10

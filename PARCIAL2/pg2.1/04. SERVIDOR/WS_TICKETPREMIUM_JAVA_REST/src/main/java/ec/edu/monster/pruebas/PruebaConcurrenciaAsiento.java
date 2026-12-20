@@ -65,9 +65,30 @@ public class PruebaConcurrenciaAsiento {
         prueba.comprobar("la Federación bajó exactamente 1", disponibilidad(ganador, PARTIDO, 5) == disponibles - 1);
         prueba.comprobar("el asiento queda VENDIDO", texto(asiento(ganador, PARTIDO, asiento), "estado").equals("VENDIDO"));
 
+        maximoDelCarrito(prueba);
+
         Supplier<Respuesta> consulta = () -> get("catalogo/partidos/" + PARTIDO, ganador);
         prueba.comprobar("20 consultas simultáneas reciben el precio de la Federación (sin aviso)",
                 simultaneas(Collections.nCopies(20, consulta)).stream().allMatch(r -> r.ok() && !r.datos().has("aviso")));
         prueba.terminar();
+    }
+
+    /** El mismo cliente con dos sesiones (web y móvil) pide 24 asientos a la vez: solo entran 20. */
+    private static void maximoDelCarrito(ClienteRestPrueba prueba) {
+        List<String> sesiones = List.of(login("1712345683", "cliente123"), login("1712345683", "cliente123"));
+        delete("carrito", sesiones.get(0));
+        List<String> asientos = libres(sesiones.get(0), PARTIDO, 4, 24);
+        List<Supplier<Respuesta>> pedidos = new ArrayList<>();
+        for (int i = 0; i < asientos.size(); i++) {
+            String token = sesiones.get(i % 2);
+            String codigo = asientos.get(i);
+            pedidos.add(() -> reservar(token, codigo));
+        }
+        List<Respuesta> respuestas = simultaneas(pedidos);
+        prueba.comprobar("24 reservas simultáneas desde dos sesiones: entran 20 y las demás responden 409 CAR-002",
+                respuestas.stream().filter(Respuesta::ok).count() == 20
+                && respuestas.stream().filter(r -> !r.ok()).allMatch(r -> r.es(409, "CAR-002"))
+                && get("carrito", sesiones.get(0)).datos().get("cantidad").getAsInt() == 20);
+        delete("carrito", sesiones.get(0));
     }
 }

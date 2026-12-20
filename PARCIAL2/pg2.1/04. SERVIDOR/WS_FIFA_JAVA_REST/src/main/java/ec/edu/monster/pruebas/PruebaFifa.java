@@ -45,7 +45,9 @@ public class PruebaFifa {
                 && l.getAsJsonObject().get("precio").getAsBigDecimal().compareTo(BigDecimal.ZERO) > 0));
         prueba.comprobar("un partido que no existe responde 404 FIFA-001", get("partidos/PAR-999").es(404, "FIFA-001"));
 
-        String localidad = textos(localidades.lista(), "codigo").get(0);
+        // Con cupo para los decrementos simultáneos (los palcos tienen 10 y algunos ya están vendidos)
+        String localidad = flujo(localidades.lista()).map(l -> l.getAsJsonObject())
+                .filter(l -> l.get("disponibilidad").getAsInt() >= HILOS).map(l -> l.get("codigo").getAsString()).findFirst().orElseThrow();
         int inicial = disponibilidad(localidad);
         String r = "PRUEBA-FIFA-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         prueba.comprobar("decrementar 2 baja la disponibilidad a " + (inicial - 2),

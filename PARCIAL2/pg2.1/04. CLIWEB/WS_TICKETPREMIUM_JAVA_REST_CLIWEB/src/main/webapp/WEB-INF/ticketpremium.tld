@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Funciones EL de la vista: formatos de importes y fechas (vista/Formato). -->
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <tlib-version>1.0</tlib-version>
+    <short-name>f</short-name>
+    <uri>http://monster.edu.ec/ticketpremium</uri>
+
+    <function>
+        <description>Importe en dólares con separador de miles: $ 1,234.50</description>
+        <name>importe</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String importe(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <description>Hora local (HH:mm) de un instante</description>
+        <name>hora</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String hora(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <description>El valor, o "-" si no hay</description>
+        <name>valorO</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String valorO(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Fecha y hora de un partido: vie 11 jun 2027 · 13:00</description>
+        <name>fecha</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String fecha(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Día completo: Viernes 11 de junio de 2027</description>
+        <name>diaLargo</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String diaLargo(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Día del mes: 11</description>
+        <name>numeroDia</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String numeroDia(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Mes abreviado: JUN</description>
+        <name>mes</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String mes(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Iniciales del equipo para su escudo</description>
+        <name>iniciales</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String iniciales(java.lang.String)</function-signature>
+    </function>
+    <function>
+        <description>Número con dos decimales y separador de miles</description>
+        <name>cantidad</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String cantidad(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <description>Distancia en m o km</description>
+        <name>distancia</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String distancia(double)</function-signature>
+    </function>
+    <function>
+        <description>Duración en min o h</description>
+        <name>duracion</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String duracion(double)</function-signature>
+    </function>
+    <function>
+        <description>JSON del mapa de estadios y la ruta</description>
+        <name>datosMapa</name>
+        <function-class>ec.edu.monster.vista.Formato</function-class>
+        <function-signature>java.lang.String datosMapa(java.util.List, ec.edu.monster.modelo.RutaModelo, java.lang.Integer)</function-signature>
+    </function>
+</taglib>

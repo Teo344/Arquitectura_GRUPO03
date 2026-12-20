@@ -3,7 +3,7 @@ package ec.edu.monster.modelo;
 import java.math.BigDecimal;
 
 /**
- * Datos que necesitan las reglas de crédito, calculados en la base con SYSDATETIME().
+ * Datos que necesitan las reglas de crédito, calculados en la base con NOW(6).
  *
  * @author carlo
  */

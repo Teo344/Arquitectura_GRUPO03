@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.stream.StreamSupport;
 
 /**
- * Prueba de las reglas de sujeto de crédito con los clientes de 05_BancoDB_complemento.sql: casos
+ * Prueba de las reglas de sujeto de crédito con los clientes de 03. BDD/banco/02_carga_datos.sql: casos
  * aprobados y uno rechazado por cada regla, además de una cédula que no es cliente y la clave de API.
  * Necesita WS_BANCO_JAVA_REST desplegado.
  *

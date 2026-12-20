@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * Conversión de moneda con Frankfurter.
  * <pre>
- *   GET /api/conversion?importe=202.40&amp;destino=MXN
+ *   GET /api/conversion?importe=202.40&amp;destino=MXN&amp;origen=USD   sin origen, desde la moneda base
  *   GET /api/conversion/monedas
  * </pre>
  *
@@ -31,13 +31,16 @@ public class ConversionRecurso extends RecursoBase {
     private ServicioConversion servicio;
 
     @GET
-    public RespuestaDto convertir(@QueryParam("importe") String importe, @QueryParam("destino") String destino) {
-        return RespuestaDto.ok(servicio.convertir(validacion.validarImporteTexto(importe), destino));
+    public RespuestaDto convertir(@QueryParam("importe") String importe, @QueryParam("origen") String origen,
+            @QueryParam("destino") String destino) {
+        return RespuestaDto.ok(servicio.convertir(validacion.validarImporteTexto(importe),
+                ServicioValidacion.vacio(origen) ? servicio.getMonedaBase() : origen, destino));
     }
 
     @GET
     @Path("monedas")
     public RespuestaDto monedas() {
-        return RespuestaDto.ok(Map.of("monedaBase", servicio.getMonedaBase(), "monedas", servicio.getMonedas()));
+        return RespuestaDto.ok(Map.of("monedaBase", servicio.getMonedaBase(), "monedas", servicio.getMonedas(),
+                "detalle", servicio.detalleMonedas()));
     }
 }

@@ -15,27 +15,26 @@ import java.sql.SQLException;
  */
 public class ClienteDao {
 
-    private static final String CONSULTA = "SELECT [Id], [Cedula], [Nombre], [Apellido], [Genero], [Estado] FROM [dbo].[Clientes] ";
+    private static final String CONSULTA = "SELECT Id, Cedula, Nombre, Apellido, Genero, Estado FROM Clientes ";
 
-    private static final String MOVIMIENTOS = "FROM [dbo].[Movimientos] m JOIN [dbo].[Cuentas] c ON c.[Numero] = m.[CuentaNumero] "
-            + "WHERE c.[ClienteId] = cl.[Id] AND m.[Tipo] = N'%s' AND m.[Fecha] >= DATEADD(MONTH, -%d, SYSDATETIME())";
+    private static final String MOVIMIENTOS = "FROM Movimientos m JOIN Cuentas c ON c.Numero = m.CuentaNumero "
+            + "WHERE c.ClienteId = cl.Id AND m.Tipo = '%s' AND m.Fecha >= NOW(6) - INTERVAL %d MONTH";
 
     private static final String REGLAS = "SELECT "
             + "CASE WHEN EXISTS (SELECT 1 " + MOVIMIENTOS.formatted("DEP", 1) + ") THEN 1 ELSE 0 END, "
-            + "DATEDIFF(YEAR, cl.[FechaNacimiento], SYSDATETIME()) - "
-            + "CASE WHEN DATEADD(YEAR, DATEDIFF(YEAR, cl.[FechaNacimiento], SYSDATETIME()), cl.[FechaNacimiento]) > SYSDATETIME() THEN 1 ELSE 0 END, "
-            + "CASE WHEN EXISTS (SELECT 1 FROM [dbo].[Creditos] cr WHERE cr.[ClienteId] = cl.[Id] AND cr.[Estado] = N'ACTIVO') THEN 1 ELSE 0 END, "
-            + "COALESCE((SELECT AVG(m.[Monto]) " + MOVIMIENTOS.formatted("DEP", 3) + "), 0), "
-            + "COALESCE((SELECT AVG(m.[Monto]) " + MOVIMIENTOS.formatted("RET", 3) + "), 0) "
-            + "FROM [dbo].[Clientes] cl WHERE cl.[Id] = ?";
+            + "TIMESTAMPDIFF(YEAR, cl.FechaNacimiento, NOW(6)), "
+            + "CASE WHEN EXISTS (SELECT 1 FROM Creditos cr WHERE cr.ClienteId = cl.Id AND cr.Estado = 'ACTIVO') THEN 1 ELSE 0 END, "
+            + "COALESCE((SELECT AVG(m.Monto) " + MOVIMIENTOS.formatted("DEP", 3) + "), 0), "
+            + "COALESCE((SELECT AVG(m.Monto) " + MOVIMIENTOS.formatted("RET", 3) + "), 0) "
+            + "FROM Clientes cl WHERE cl.Id = ?";
 
     public Cliente buscarPorCedula(Connection cn, String cedula) throws SQLException {
-        return buscar(cn, CONSULTA + "WHERE [Cedula] = ?", cedula);
+        return buscar(cn, CONSULTA + "WHERE Cedula = ?", cedula);
     }
 
     /** Igual, pero la fila queda bloqueada hasta el fin de la transacción. */
     public Cliente buscarBloqueando(Connection cn, String cedula) throws SQLException {
-        return buscar(cn, CONSULTA + "WITH (UPDLOCK, HOLDLOCK) WHERE [Cedula] = ?", cedula);
+        return buscar(cn, CONSULTA + "WHERE Cedula = ? FOR UPDATE", cedula);
     }
 
     public DatosReglas reglas(Connection cn, Cliente cliente) throws SQLException {

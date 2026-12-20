@@ -11,7 +11,7 @@ import java.util.logging.Logger;
 
 /**
  * Ejecuta un trabajo en una transacción JDBC (READ COMMITTED): commit si termina, rollback si
- * falla. Un error de la base que no sea de negocio responde SYS-001; un deadlock (1205) se reintenta
+ * falla. Un error de la base que no sea de negocio responde SYS-001; un deadlock (1213) se reintenta
  * una vez y una clave única repetida se lanza como {@link ExcepcionDuplicado}.
  *
  * @author carlo
@@ -62,9 +62,9 @@ public final class Transaccion {
         }
     }
 
-    /** La hora del servidor de base de datos, la misma que usan los DAO con SYSDATETIME(). */
+    /** La hora del servidor de base de datos, la misma que usan los DAO con NOW(6). */
     public static LocalDateTime ahora(Connection cn) throws SQLException {
-        return UtilSql.uno(cn, "SELECT SYSDATETIME()", rs -> UtilSql.fecha(rs, 1));
+        return UtilSql.uno(cn, "SELECT NOW(6)", rs -> UtilSql.fecha(rs, 1));
     }
 
     /** Al devolver la conexión al pool, HikariCP restaura el autoCommit. */

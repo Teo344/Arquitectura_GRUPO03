@@ -1,6 +1,7 @@
 package ec.edu.monster.servicios;
 
 import ec.edu.monster.datos.AsientoDao;
+import ec.edu.monster.datos.ClienteDao;
 import ec.edu.monster.datos.PartidoDao;
 import ec.edu.monster.integracion.ClienteFifaRest;
 import ec.edu.monster.integracion.DatosFifa;
@@ -46,6 +47,7 @@ public class ServicioCarrito {
 
     private final PartidoDao partidoDao = new PartidoDao();
     private final AsientoDao asientoDao = new AsientoDao();
+    private final ClienteDao clienteDao = new ClienteDao();
     private final ServicioValidacion validacion = new ServicioValidacion();
 
     @Inject
@@ -185,6 +187,8 @@ public class ServicioCarrito {
     public CarritoDto reservar(String asiento, Sesion sesion) {
         String c = validacion.validarCodigo(asiento, 20);
         Transaccion.ejecutar(cn -> {
+            // Desde dos clientes a la vez (web y móvil) tampoco se pasa del máximo
+            clienteDao.bloquear(cn, sesion.cedula());
             asientoDao.liberarVencidos(cn, minutosReserva);
             Asiento asientoPedido = asientoDao.buscar(cn, c);
             if (asientoPedido == null) {
@@ -192,7 +196,7 @@ public class ServicioCarrito {
             }
             exigirPorJugar(cn, List.of(partidoDao.buscar(cn, asientoPedido.partidoCodigo())));
             if (asientoDao.reservar(cn, c, sesion.cedula())) {
-                if (asientoDao.contarCarrito(cn, sesion.cedula()) > maximoAsientos) {
+                if (asientoDao.contarReservados(cn, sesion.cedula()) > maximoAsientos) {
                     throw new ExcepcionServicio(CodigoError.CAR_002, List.of("Máximo " + maximoAsientos + " asientos"));
                 }
                 return null;

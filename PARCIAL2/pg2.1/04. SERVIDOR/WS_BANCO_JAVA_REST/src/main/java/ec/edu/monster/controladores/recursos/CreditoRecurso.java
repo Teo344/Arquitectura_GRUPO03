@@ -1,9 +1,11 @@
 package ec.edu.monster.controladores.recursos;
 
+import ec.edu.monster.modelo.Credito;
 import ec.edu.monster.servicios.ServicioCredito;
 import ec.edu.monster.vista.Mapeador;
 import ec.edu.monster.vista.RespuestaDto;
 import ec.edu.monster.vista.SolicitudCreditoDto;
+import ec.edu.monster.vista.SolicitudCuotaDto;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
@@ -21,7 +23,9 @@ import jakarta.ws.rs.QueryParam;
  *   GET  /api/creditos?cedula=...                       créditos de un cliente, sin las cuotas
  *   GET  /api/creditos/{codigo}
  *   GET  /api/creditos/{codigo}/amortizacion
+ *   POST /api/creditos/{codigo}/cuotas/{numero}/pagar {cedula, cuentaOrigen}
  *   PUT  /api/creditos/{codigo}/anular                  compensación de una venta no completada
+ *   PUT  /api/creditos/referencia/{referencia}/anular   la misma, con el número de factura
  * </pre>
  *
  * @author carlo
@@ -62,9 +66,24 @@ public class CreditoRecurso {
         return RespuestaDto.ok(Mapeador.credito(servicio.consultar(codigo)));
     }
 
+    @POST
+    @Path("{codigo: -?[0-9]+}/cuotas/{numero: [0-9]{1,2}}/pagar")
+    public RespuestaDto pagarCuota(@PathParam("codigo") int codigo, @PathParam("numero") int numero, SolicitudCuotaDto solicitud) {
+        SolicitudCuotaDto s = solicitud == null ? new SolicitudCuotaDto() : solicitud;
+        return RespuestaDto.ok(Mapeador.credito(servicio.pagarCuota(codigo, numero, s.cedula, s.cuentaOrigen)), "Cuota pagada");
+    }
+
     @PUT
     @Path("{codigo: -?[0-9]+}/anular")
     public RespuestaDto anular(@PathParam("codigo") int codigo) {
         return RespuestaDto.ok(Mapeador.credito(servicio.anular(codigo)), "Crédito anulado");
+    }
+
+    @PUT
+    @Path("referencia/{referencia}/anular")
+    public RespuestaDto anularPorReferencia(@PathParam("referencia") String referencia) {
+        Credito credito = servicio.anularPorReferencia(referencia);
+        return credito == null ? RespuestaDto.ok(null, "La referencia no tiene un crédito")
+                : RespuestaDto.ok(Mapeador.credito(credito), "Crédito anulado");
     }
 }
