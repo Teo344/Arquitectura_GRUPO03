@@ -1,0 +1,106 @@
+TABLA|Paises|Paises|País: País sede.|0|0
+COL|Paises|Codigo|Codigo|NVARCHAR(10)|1||0|Código del país
+COL|Paises|Nombre|Nombre|NVARCHAR(100)|1||0|Nombre del país
+COL|Paises|Continente|Continente|NVARCHAR(50)|0||0|Continente
+PK|Paises|PK_Paises|Codigo
+TABLA|Estadios|Estadios|Estadio: Estadio sede con sus coordenadas (mapa y ruta con OSRM).|1|0
+COL|Estadios|Codigo|Codigo|NVARCHAR(10)|1||0|Código del estadio
+COL|Estadios|Nombre|Nombre|NVARCHAR(100)|1||0|Nombre del estadio
+COL|Estadios|Ciudad|Ciudad|NVARCHAR(100)|0||0|Ciudad
+COL|Estadios|CapacidadTotal|CapacidadTotal|INT|1||0|Capacidad total
+COL|Estadios|PaisCodigo|PaisCodigo|NVARCHAR(10)|1||0|País
+COL|Estadios|Latitud|Latitud|DECIMAL(9,6)|0||0|Latitud del estadio
+COL|Estadios|Longitud|Longitud|DECIMAL(9,6)|0||0|Longitud del estadio
+PK|Estadios|PK_Estadios|Codigo
+CHK|Estadios|CapacidadTotal|CK_Estadios_Capacidad|CapacidadTotal > 0
+TCHK|Estadios|CK_Estadios_Coordenadas|Latitud BETWEEN -90 AND 90 AND Longitud BETWEEN -180 AND 180
+TABLA|PuntosPartida|PuntosPartida|Punto de partida: Punto sugerido para calcular la ruta al estadio.|2|0
+COL|PuntosPartida|Codigo|Codigo|NVARCHAR(10)|1||0|Código del punto
+COL|PuntosPartida|EstadioCodigo|EstadioCodigo|NVARCHAR(10)|1||0|Estadio de destino
+COL|PuntosPartida|Nombre|Nombre|NVARCHAR(150)|1||0|Nombre del punto
+COL|PuntosPartida|Latitud|Latitud|DECIMAL(9,6)|1||0|Latitud del punto
+COL|PuntosPartida|Longitud|Longitud|DECIMAL(9,6)|1||0|Longitud del punto
+PK|PuntosPartida|PK_PuntosPartida|Codigo
+TCHK|PuntosPartida|CK_PuntosPartida_Coordenadas|Latitud BETWEEN -90 AND 90 AND Longitud BETWEEN -180 AND 180
+TABLA|Localidades|Localidades|Localidad: Zona del estadio con su precio base.|1|1
+COL|Localidades|Codigo|Codigo|NVARCHAR(10)|1||0|Código de la localidad
+COL|Localidades|Descripcion|Descripcion|NVARCHAR(100)|0||0|Descripción de la localidad
+COL|Localidades|Capacidad|Capacidad|INT|1||0|Capacidad de la localidad
+COL|Localidades|PrecioBase|PrecioBase|DECIMAL(18,2)|1||0|Precio base
+COL|Localidades|EstadioCodigo|EstadioCodigo|NVARCHAR(10)|1||0|Estadio
+PK|Localidades|PK_Localidades|Codigo
+CHK|Localidades|PrecioBase|CK_Localidades_Precio|PrecioBase > 0
+TABLA|Partidos|Partidos|Partido: Partido a la venta (la misma lista que la FIFA).|0|1
+COL|Partidos|Codigo|Codigo|NVARCHAR(10)|1||0|Código del partido
+COL|Partidos|EquipoLocal|EquipoLocal|NVARCHAR(100)|1||0|Equipo local
+COL|Partidos|EquipoVisitante|EquipoVisitante|NVARCHAR(100)|1||0|Equipo visitante
+COL|Partidos|FechaHora|FechaHora|DATETIME2|1||0|Fecha y hora del partido
+COL|Partidos|EstadioCodigo|EstadioCodigo|NVARCHAR(10)|1||0|Estadio
+PK|Partidos|PK_Partidos|Codigo
+TABLA|Clientes|Clientes|Cliente: Usuario de TicketPremium: ADMIN o CLIENTE (clave BCrypt).|3|1
+COL|Clientes|Cedula|Cedula|NVARCHAR(20)|1||0|Cédula
+COL|Clientes|Nombre|Nombre|NVARCHAR(100)|1||0|Nombre
+COL|Clientes|Apellido|Apellido|NVARCHAR(100)|1||0|Apellido
+COL|Clientes|FechaNacimiento|FechaNacimiento|DATETIME2|1||0|Fecha de nacimiento
+COL|Clientes|Genero|Genero|NVARCHAR(20)|0||0|Género
+COL|Clientes|Telefono|Telefono|NVARCHAR(20)|0||0|Teléfono
+COL|Clientes|Email|Email|NVARCHAR(200)|0||0|Correo electrónico
+COL|Clientes|PasswordHash|PasswordHash|NVARCHAR(256)|1|N|0|Clave (hash BCrypt)|DF_Clientes_PasswordHash
+COL|Clientes|Rol|Rol|NVARCHAR(20)|1|CLIENTE|0|Rol (ADMIN o CLIENTE)|DF_Clientes_Rol
+PK|Clientes|PK_Clientes|Cedula
+LOV|Clientes|Rol|CK_Clientes_Rol|ADMIN;CLIENTE
+TABLA|Asientos|Asientos|Asiento: Asiento de un partido; ReservadoPor = carrito del cliente o factura pendiente de QR.|1|2
+COL|Asientos|Codigo|Codigo|NVARCHAR(20)|1||0|Código del asiento (igual que en FifaDB)
+COL|Asientos|Fila|Fila|NVARCHAR(5)|0||0|Fila
+COL|Asientos|Numero|Numero|INT|1||0|Número de asiento
+COL|Asientos|Estado|Estado|NVARCHAR(20)|0|LIBRE|0|Estado (LIBRE, RESERVADO o VENDIDO)|DF_Asientos_Estado
+COL|Asientos|TimestampReserva|TimestampReserva|DATETIME2|0||0|Fecha de la reserva
+COL|Asientos|ReservadoPor|ReservadoPor|NVARCHAR(30)|0||0|Cédula del carrito o factura pendiente
+COL|Asientos|LocalidadCodigo|LocalidadCodigo|NVARCHAR(10)|1||0|Localidad
+COL|Asientos|PartidoCodigo|PartidoCodigo|NVARCHAR(10)|1||0|Partido
+PK|Asientos|PK_Asientos|Codigo
+LOV|Asientos|Estado|CK_Asientos_Estado|LIBRE;RESERVADO;VENDIDO
+TABLA|Facturas|Facturas|Factura: Venta en efectivo (12 % de descuento), con crédito directo o con QR del banco.|3|2
+COL|Facturas|Numero|Numero|NVARCHAR(30)|1||0|Número de factura
+COL|Facturas|Fecha|Fecha|DATETIME2|1||0|Fecha de la factura
+COL|Facturas|Subtotal|Subtotal|DECIMAL(18,2)|1||0|Subtotal
+COL|Facturas|Descuento|Descuento|DECIMAL(18,2)|1||0|Descuento
+COL|Facturas|Iva|Iva|DECIMAL(18,2)|1||0|IVA (15 %)
+COL|Facturas|Total|Total|DECIMAL(18,2)|1||0|Total
+COL|Facturas|MetodoPago|MetodoPago|NVARCHAR(30)|0||0|Forma de pago (EFECTIVO, CREDITO o QR)
+COL|Facturas|ClienteCedula|ClienteCedula|NVARCHAR(20)|1||0|Cliente que compra
+COL|Facturas|Estado|Estado|NVARCHAR(20)|1|PAGADA|0|Estado (PAGADA, PENDIENTE_QR o ANULADA)|DF_Facturas_Estado
+COL|Facturas|CreditoCodigo|CreditoCodigo|INT|0||0|Crédito otorgado por el banco
+COL|Facturas|PlazoMeses|PlazoMeses|INT|0||0|Plazo del crédito en meses
+COL|Facturas|TokenQr|TokenQr|NVARCHAR(64)|0||0|Token del cobro QR del banco
+COL|Facturas|VenceQr|VenceQr|DATETIME2|0||0|Vencimiento del cobro QR
+COL|Facturas|VendedorCedula|VendedorCedula|NVARCHAR(20)|0||0|Usuario que vendió
+PK|Facturas|PK_Facturas|Numero
+LOV|Facturas|MetodoPago|CK_Facturas_MetodoPago|EFECTIVO;CREDITO;QR
+LOV|Facturas|Estado|CK_Facturas_Estado|PAGADA;PENDIENTE_QR;ANULADA
+CHK|Facturas|PlazoMeses|CK_Facturas_Plazo|PlazoMeses IS NULL OR PlazoMeses BETWEEN 3 AND 18
+TABLA|DetallesFactura|DetallesFactura|Detalle de factura: Asiento vendido en la factura con su ocupante.|2|2
+COL|DetallesFactura|Id|Id|INT|1||1|Identificador del detalle
+COL|DetallesFactura|FacturaNumero|FacturaNumero|NVARCHAR(30)|1||0|Factura
+COL|DetallesFactura|AsientoCodigo|AsientoCodigo|NVARCHAR(20)|1||0|Asiento vendido
+COL|DetallesFactura|PrecioUnitario|PrecioUnitario|DECIMAL(18,2)|1||0|Precio del asiento
+COL|DetallesFactura|OcupanteNombre|OcupanteNombre|NVARCHAR(200)|0||0|Nombre del ocupante
+COL|DetallesFactura|OcupanteCedula|OcupanteCedula|NVARCHAR(20)|0||0|Cédula del ocupante
+PK|DetallesFactura|PK_DetallesFactura|Id
+UQ|Clientes|UQ_Clientes_Email|Email
+IDX|Asientos|IX_Asientos_Partido_Estado|PartidoCodigo,Estado
+IDX|Asientos|IX_Asientos_ReservadoPor|ReservadoPor
+UQ|Facturas|UQ_Facturas_TokenQr|TokenQr
+IDX|Facturas|IX_Facturas_Cliente_Fecha|ClienteCedula,Fecha
+IDX|DetallesFactura|IX_DetallesFactura_Asiento|AsientoCodigo
+IDX|DetallesFactura|IX_DetallesFactura_OcupanteCedula|OcupanteCedula
+REF|FK_Estadios_Paises_PaisCodigo|Estadios|Paises|PaisCodigo|Codigo|Tiene|0..*
+REF|FK_PuntosPartida_Estadios_EstadioCodigo|PuntosPartida|Estadios|EstadioCodigo|Codigo|Sugiere|0..*
+REF|FK_Localidades_Estadios_EstadioCodigo|Localidades|Estadios|EstadioCodigo|Codigo|Se divide en|0..*
+REF|FK_Partidos_Estadios_EstadioCodigo|Partidos|Estadios|EstadioCodigo|Codigo|Alberga|0..*
+REF|FK_Asientos_Localidades_LocalidadCodigo|Asientos|Localidades|LocalidadCodigo|Codigo|Contiene|0..*
+REF|FK_Asientos_Partidos_PartidoCodigo|Asientos|Partidos|PartidoCodigo|Codigo|Ofrece|0..*
+REF|FK_Facturas_Clientes_ClienteCedula|Facturas|Clientes|ClienteCedula|Cedula|Compra|0..*
+REF|FK_Facturas_Clientes_VendedorCedula|Facturas|Clientes|VendedorCedula|Cedula|Vende|0..*
+REF|FK_DetallesFactura_Facturas_FacturaNumero|DetallesFactura|Facturas|FacturaNumero|Numero|Contiene|0..*
+REF|FK_DetallesFactura_Asientos_AsientoCodigo|DetallesFactura|Asientos|AsientoCodigo|Codigo|Se vende en|0..*
