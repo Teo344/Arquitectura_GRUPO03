@@ -47,7 +47,8 @@ public class ClienteRecurso extends RecursoBase {
     @PUT
     @Path("{cedula}")
     public RespuestaDto actualizar(@PathParam("cedula") String cedula, SolicitudClienteDto s) {
-        return RespuestaDto.ok(Mapeador.cliente(servicio.guardarCliente(cedula, cuerpo(s))), "Cliente actualizado");
+        servicio.exigirNoBloquearse(cedula, cuerpo(s), sesion().cedula());
+        return RespuestaDto.ok(Mapeador.cliente(servicio.guardarCliente(cedula, s)), "Cliente actualizado");
     }
 
     @DELETE

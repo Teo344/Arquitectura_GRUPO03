@@ -1,6 +1,6 @@
 <!--
     TicketPremium FIFA - Grupo 03. TicketPremium (venta de boletos), RESTful Java.
-    Migración de WS_TICKETPREMIUM_DOTNET_REST (EX.2.1) con las mismas rutas, reglas y JSON. Base TicketPremiumDB (SQL Server).
+    Migración de WS_TICKETPREMIUM_DOTNET_REST (EX.2.1) con las mismas rutas, reglas y JSON. Base ticketpremium_pg21 (MySQL).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -29,11 +29,11 @@
             <version>3.1</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Payara no trae el driver de SQL Server: se empaqueta en el WAR -->
+        <!-- Payara no trae el driver de MySQL: se empaqueta en el WAR -->
         <dependency>
-            <groupId>com.microsoft.sqlserver</groupId>
-            <artifactId>mssql-jdbc</artifactId>
-            <version>13.2.1.jre11</version>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.7.0</version>
         </dependency>
         <!-- Pool de conexiones: si todas están ocupadas la petición espera en vez de fallar -->
         <dependency>

@@ -6,12 +6,14 @@ import ec.edu.monster.integracion.ProveedorTasas.Tasa;
 import ec.edu.monster.modelo.CodigoError;
 import ec.edu.monster.modelo.Conversion;
 import ec.edu.monster.modelo.Totales;
+import ec.edu.monster.vista.MonedaDto;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -20,7 +22,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Conversión de moneda del mashup con Frankfurter v2, como en TG.2.x. Los precios están en dólares;
- * se convierten a MXN, CAD o EUR (conversion.monedas). Cada tasa se guarda conversion.minutos-cache
+ * se convierten a cualquiera de conversion.monedas. Cada tasa se guarda conversion.minutos-cache
  * minutos; si Frankfurter no responde se usa la última tasa conocida con un aviso, y sin ninguna
  * responde EXT-001.
  *
@@ -67,34 +69,59 @@ public class ServicioConversion {
         return monedas;
     }
 
+    /** Las monedas admitidas con su nombre en español y su símbolo. */
+    public List<MonedaDto> detalleMonedas() {
+        return monedas.stream().map(codigo -> {
+            Currency moneda = Currency.getInstance(codigo);
+            MonedaDto dto = new MonedaDto();
+            dto.codigo = codigo;
+            String nombre = moneda.getDisplayName(Locale.of("es", "EC"));
+            dto.nombre = nombre.substring(0, 1).toUpperCase(Locale.ROOT) + nombre.substring(1);
+            dto.simbolo = moneda.getSymbol(Locale.ROOT);
+            return dto;
+        }).toList();
+    }
+
+    /** Desde la moneda base (la de los precios). */
     public Conversion convertir(BigDecimal importe, String destino) {
-        String moneda = destino == null ? "" : destino.strip().toUpperCase(Locale.ROOT);
-        if (!monedas.contains(moneda)) {
-            throw new ExcepcionServicio(CodigoError.CNV_001, List.of("Monedas: " + String.join(", ", monedas)));
-        }
-        if (moneda.equals(monedaBase)) {
-            return new Conversion(monedaBase, moneda, BigDecimal.ONE, importe, importe, LocalDate.now().toString(),
+        return convertir(importe, monedaBase, destino);
+    }
+
+    public Conversion convertir(BigDecimal importe, String monedaOrigen, String destino) {
+        String origen = admitida(monedaOrigen);
+        String moneda = admitida(destino);
+        if (moneda.equals(origen)) {
+            return new Conversion(origen, moneda, BigDecimal.ONE, importe, importe, LocalDate.now().toString(),
                     FrankfurterClient.PROVEEDOR, null);
         }
-        Guardada guardada = cache.get(moneda);
+        String par = origen + "-" + moneda;
+        Guardada guardada = cache.get(par);
         if (guardada != null && guardada.obtenida().plus(Duration.ofMinutes(minutosCache)).isAfter(Instant.now())) {
-            return conversion(moneda, importe, guardada.tasa(), null);
+            return conversion(origen, moneda, importe, guardada.tasa(), null);
         }
         try {
-            Tasa nueva = proveedor.obtener(monedaBase, moneda);
-            cache.put(moneda, new Guardada(nueva, Instant.now()));
-            return conversion(moneda, importe, nueva, null);
+            Tasa nueva = proveedor.obtener(origen, moneda);
+            cache.put(par, new Guardada(nueva, Instant.now()));
+            return conversion(origen, moneda, importe, nueva, null);
         } catch (ExcepcionServicio e) {
             if (guardada == null || !e.es(CodigoError.EXT_001)) {
                 throw e;
             }
-            return conversion(moneda, importe, guardada.tasa(),
+            return conversion(origen, moneda, importe, guardada.tasa(),
                     "Frankfurter no respondió; se usa la última tasa conocida, del " + guardada.tasa().fecha());
         }
     }
 
-    private Conversion conversion(String moneda, BigDecimal importe, Tasa tasa, String aviso) {
-        return new Conversion(monedaBase, moneda, tasa.valor(), importe, Totales.redondear(importe.multiply(tasa.valor())), tasa.fecha(),
+    private String admitida(String valor) {
+        String moneda = valor == null ? "" : valor.strip().toUpperCase(Locale.ROOT);
+        if (!monedas.contains(moneda)) {
+            throw new ExcepcionServicio(CodigoError.CNV_001, List.of("Monedas: " + String.join(", ", monedas)));
+        }
+        return moneda;
+    }
+
+    private Conversion conversion(String origen, String moneda, BigDecimal importe, Tasa tasa, String aviso) {
+        return new Conversion(origen, moneda, tasa.valor(), importe, Totales.redondear(importe.multiply(tasa.valor())), tasa.fecha(),
                 FrankfurterClient.PROVEEDOR, aviso);
     }
 }

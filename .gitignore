@@ -41,6 +41,8 @@
 /EX.1.1. PAO202651_BANQUITO_CELULARES_RESTFUL_JAVA_NRC36884_GR03/04. CLIMOV/**/*.iml
 
 
+/PARCIAL2/pg2.1/04. CLIMOV/local.properties
+
 # Visual Studio, .NET y MAUI: archivos locales y resultados generados
 **/.vs/
 **/bin/

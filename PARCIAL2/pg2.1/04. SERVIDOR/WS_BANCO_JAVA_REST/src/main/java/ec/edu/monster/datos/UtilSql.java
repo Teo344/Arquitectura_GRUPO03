@@ -5,14 +5,15 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ejecución de consultas con parámetros: el tipo de Java decide el de SQL Server (String es
- * NVARCHAR, LocalDateTime es DATETIME2) y un null se envía como NULL.
+ * Ejecución de consultas con parámetros: el tipo de Java decide el de MySQL (String es
+ * VARCHAR, LocalDateTime es DATETIME) y un null se envía como NULL.
  *
  * @author carlo
  */
@@ -38,16 +39,30 @@ public final class UtilSql {
         }
     }
 
-    /** La primera fila, o null si no hay ninguna. También sirve para UPDATE ... OUTPUT. */
+    /** La primera fila, o null si no hay ninguna. */
     public static <T> T uno(Connection cn, String sql, Lector<T> lector, Object... parametros) throws SQLException {
         try (PreparedStatement ps = preparar(cn, sql, parametros); ResultSet rs = ps.executeQuery()) {
             return rs.next() ? lector.leer(rs) : null;
         }
     }
 
-    /** Un entero (COUNT, EXISTS, OUTPUT inserted...), o null si no hay filas. */
+    /** Un entero (COUNT, EXISTS...), o null si no hay filas. */
     public static Integer entero(Connection cn, String sql, Object... parametros) throws SQLException {
         return uno(cn, sql, rs -> rs.getInt(1), parametros);
+    }
+
+    /** Inserta una fila y devuelve su código AUTO_INCREMENT. */
+    public static int insertar(Connection cn, String sql, Object... parametros) throws SQLException {
+        try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            for (int i = 0; i < parametros.length; i++) {
+                asignar(ps, i + 1, parametros[i]);
+            }
+            ps.executeUpdate();
+            try (ResultSet claves = ps.getGeneratedKeys()) {
+                claves.next();
+                return claves.getInt(1);
+            }
+        }
     }
 
     /** Filas afectadas por un INSERT, UPDATE o DELETE. */
@@ -66,19 +81,19 @@ public final class UtilSql {
         return rs.wasNull() ? null : valor;
     }
 
-    /** Recorta al tamaño de la columna, como los parámetros NVARCHAR(n) del servidor .NET. */
+    /** Recorta al tamaño de la columna. */
     public static String recortar(String valor, int tamano) {
         return valor == null || valor.length() <= tamano ? valor : valor.substring(0, tamano);
     }
 
-    /** 2627 y 2601: clave primaria o índice único repetido. */
+    /** 1062: clave primaria o índice único repetido. */
     public static boolean esDuplicado(SQLException e) {
-        return e.getErrorCode() == 2627 || e.getErrorCode() == 2601;
+        return e.getErrorCode() == 1062;
     }
 
-    /** 1205: SQL Server eligió esta transacción como víctima de un deadlock. */
+    /** 1213: MySQL eligió esta transacción como víctima de un deadlock. */
     public static boolean esDeadlock(SQLException e) {
-        return e.getErrorCode() == 1205;
+        return e.getErrorCode() == 1213;
     }
 
     private static PreparedStatement preparar(Connection cn, String sql, Object... parametros) throws SQLException {
@@ -96,8 +111,8 @@ public final class UtilSql {
 
     private static void asignar(PreparedStatement ps, int indice, Object valor) throws SQLException {
         switch (valor) {
-            case null -> ps.setNull(indice, Types.NVARCHAR);
-            case String texto -> ps.setNString(indice, texto);
+            case null -> ps.setNull(indice, Types.VARCHAR);
+            case String texto -> ps.setString(indice, texto);
             case Integer entero -> ps.setInt(indice, entero);
             case BigDecimal decimal -> ps.setBigDecimal(indice, decimal);
             case LocalDateTime fecha -> ps.setObject(indice, fecha);

@@ -66,7 +66,7 @@ public class PruebaPagoQR {
 
         String vencido = crear("V", "3.00");
         try (Connection cn = ConexionBD.getInstancia().obtenerConexion()) {
-            UtilSql.ejecutar(cn, "UPDATE [dbo].[CobrosQr] SET [FechaVencimiento] = DATEADD(MINUTE, -1, SYSDATETIME()) WHERE [Token] = ?", vencido);
+            UtilSql.ejecutar(cn, "UPDATE CobrosQr SET FechaVencimiento = NOW(6) - INTERVAL 1 MINUTE WHERE Token = ?", vencido);
         }
         prueba.comprobar("un cobro con la fecha de vencimiento pasada se muestra VENCIDO",
                 texto(get("cobros-qr/" + vencido), "estado").equals("VENCIDO"));

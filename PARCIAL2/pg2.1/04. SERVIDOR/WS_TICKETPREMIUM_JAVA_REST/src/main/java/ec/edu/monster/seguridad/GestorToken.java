@@ -60,6 +60,11 @@ public class GestorToken {
         sesiones.remove(token.strip());
     }
 
+    /** Cierra las sesiones de un cliente que se desactivó o se eliminó. */
+    public void invalidarDe(String cedula) {
+        sesiones.values().removeIf(entrada -> entrada.sesion.cedula().equals(cedula));
+    }
+
     private Entrada vigente(String token) {
         Entrada entrada = token == null ? null : sesiones.get(token.strip());
         if (entrada != null && vencida(entrada, Instant.now())) {

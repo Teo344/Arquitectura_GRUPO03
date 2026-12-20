@@ -92,8 +92,8 @@ public class PruebaOcupantes {
 
         List<String> mismaHora;
         try (Connection cn = ConexionBD.getInstancia().obtenerConexion()) {
-            mismaHora = UtilSql.lista(cn, "SELECT TOP 2 [Codigo] FROM [dbo].[Partidos] WHERE [FechaHora] = (SELECT TOP 1 [FechaHora] "
-                    + "FROM [dbo].[Partidos] GROUP BY [FechaHora] HAVING COUNT(*) > 1 ORDER BY [FechaHora]) ORDER BY [Codigo]", rs -> rs.getString(1));
+            mismaHora = UtilSql.lista(cn, "SELECT Codigo FROM Partidos WHERE FechaHora = (SELECT FechaHora "
+                    + "FROM Partidos GROUP BY FechaHora HAVING COUNT(*) > 1 ORDER BY FechaHora LIMIT 1) ORDER BY Codigo LIMIT 2", rs -> rs.getString(1));
         }
         List<String> asientos = mismaHora.stream().map(p -> libres(token, p, 5, 1).get(0)).toList();
         String persona = cedulaNueva();
@@ -155,10 +155,10 @@ public class PruebaOcupantes {
     /** Un partido a cuya hora la persona todavía no ocupa ningún asiento. */
     private static String partidoSin(String cedula) throws Exception {
         try (Connection cn = ConexionBD.getInstancia().obtenerConexion()) {
-            return UtilSql.uno(cn, "SELECT TOP 1 p.[Codigo] FROM [dbo].[Partidos] p WHERE p.[FechaHora] NOT IN (SELECT x.[FechaHora] "
-                    + "FROM [dbo].[DetallesFactura] d JOIN [dbo].[Facturas] f ON f.[Numero] = d.[FacturaNumero] "
-                    + "JOIN [dbo].[Asientos] a ON a.[Codigo] = d.[AsientoCodigo] JOIN [dbo].[Partidos] x ON x.[Codigo] = a.[PartidoCodigo] "
-                    + "WHERE d.[OcupanteCedula] = ? AND f.[Estado] <> N'ANULADA') ORDER BY p.[Codigo] DESC", rs -> rs.getString(1), cedula);
+            return UtilSql.uno(cn, "SELECT p.Codigo FROM Partidos p WHERE p.FechaHora NOT IN (SELECT x.FechaHora "
+                    + "FROM DetallesFactura d JOIN Facturas f ON f.Numero = d.FacturaNumero "
+                    + "JOIN Asientos a ON a.Codigo = d.AsientoCodigo JOIN Partidos x ON x.Codigo = a.PartidoCodigo "
+                    + "WHERE d.OcupanteCedula = ? AND f.Estado <> 'ANULADA') ORDER BY p.Codigo DESC LIMIT 1", rs -> rs.getString(1), cedula);
         }
     }
 

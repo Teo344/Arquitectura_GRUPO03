@@ -22,6 +22,8 @@ public class CreditoDto {
     public String referencia;
     public BigDecimal totalIntereses;
     public BigDecimal totalPagar;
+    public int cuotasPagadas;
+    public BigDecimal saldoPendiente;
     public boolean repetido;
     public List<CuotaDto> cuotas;
 }

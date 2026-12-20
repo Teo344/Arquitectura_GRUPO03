@@ -1,5 +1,7 @@
 package ec.edu.monster.vista;
 
+import java.math.BigDecimal;
+
 /**
  * Estadio con el nombre de su país.
  *
@@ -13,4 +15,6 @@ public class EstadioDto {
     public int capacidadTotal;
     public String paisCodigo;
     public String pais;
+    public BigDecimal latitud;
+    public BigDecimal longitud;
 }

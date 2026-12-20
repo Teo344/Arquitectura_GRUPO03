@@ -48,6 +48,8 @@ public final class Mapeador {
         dto.capacidadTotal = e.capacidadTotal();
         dto.paisCodigo = e.paisCodigo();
         dto.pais = e.pais();
+        dto.latitud = e.latitud();
+        dto.longitud = e.longitud();
         return dto;
     }
 
@@ -93,6 +95,7 @@ public final class Mapeador {
         dto.telefono = c.telefono();
         dto.email = c.email();
         dto.rol = c.rol();
+        dto.estado = c.estado();
         return dto;
     }
 
@@ -125,6 +128,23 @@ public final class Mapeador {
         dto.iva = f.totales().iva();
         dto.total = f.totales().total();
         dto.vendedorCedula = f.vendedorCedula();
+        dto.plazoMeses = f.plazoMeses();
+        if (f.tokenQr() != null) {
+            dto.qr = qr(f);
+        }
+        return dto;
+    }
+
+    private static QrFacturaDto qr(Factura f) {
+        QrFacturaDto dto = new QrFacturaDto();
+        dto.token = f.tokenQr();
+        dto.imagen = "/api/pagos-qr/" + f.tokenQr() + "/imagen";
+        dto.venceEn = fecha(f.venceQr());
+        dto.estado = switch (f.estado()) {
+            case Factura.PAGADA -> "PAGADO";
+            case Factura.ANULADA -> "ANULADO";
+            default -> "PENDIENTE";
+        };
         return dto;
     }
 

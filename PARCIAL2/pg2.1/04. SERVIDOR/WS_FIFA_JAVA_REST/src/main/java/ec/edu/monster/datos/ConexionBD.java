@@ -15,7 +15,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Singleton de acceso a FifaDB (SQL Server). Lee db.properties una sola vez y mantiene un pool
+ * Singleton de acceso a fifa_pg21 (MySQL). Lee db.properties una sola vez y mantiene un pool
  * HikariCP: cada llamada a {@link #obtenerConexion()} entrega una conexión que el llamador cierra
  * (la devuelve al pool). Cada transacción necesita la suya.
  *
@@ -41,7 +41,7 @@ public final class ConexionBD {
             } else {
                 propiedades.load(new InputStreamReader(entrada, StandardCharsets.UTF_8));
                 HikariConfig config = new HikariConfig();
-                config.setDriverClassName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+                config.setDriverClassName("com.mysql.cj.jdbc.Driver");
                 config.setJdbcUrl(propiedades.getProperty("db.url"));
                 config.setUsername(propiedades.getProperty("db.usuario"));
                 config.setPassword(propiedades.getProperty("db.clave"));

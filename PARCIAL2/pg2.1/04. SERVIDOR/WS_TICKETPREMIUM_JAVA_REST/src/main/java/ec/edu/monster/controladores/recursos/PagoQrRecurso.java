@@ -19,6 +19,8 @@ import java.util.concurrent.CompletionStage;
  *   GET  /api/pagos-qr/{token}
  *   GET  /api/pagos-qr/{token}/imagen  image/png
  *   POST /api/pagos-qr/{token}/pagar   {cuentaOrigen, claveIdempotencia}
+ *   GET  /api/pagos-qr/{token}/comprobante
+ *   POST /api/pagos-qr/{token}/cancelar
  * </pre>
  *
  * @author carlo
@@ -48,5 +50,17 @@ public class PagoQrRecurso extends RecursoBase {
     public CompletionStage<RespuestaDto> pagar(@PathParam("token") String token, SolicitudPagoQrDto s) {
         cuerpo(s);
         return aparte(sesion -> RespuestaDto.ok(servicio.pagar(token, sesion, s), "Pago registrado"));
+    }
+
+    @GET
+    @Path("comprobante")
+    public CompletionStage<RespuestaDto> comprobante(@PathParam("token") String token) {
+        return aparte(sesion -> RespuestaDto.ok(servicio.comprobante(token)));
+    }
+
+    @POST
+    @Path("cancelar")
+    public CompletionStage<RespuestaDto> cancelar(@PathParam("token") String token) {
+        return aparte(sesion -> RespuestaDto.ok(servicio.cancelar(token, sesion), "Pago cancelado"));
     }
 }

@@ -15,30 +15,30 @@ import java.util.List;
  */
 public class CuentaDao {
 
-    private static final String CONSULTA = "SELECT [Numero], [ClienteId], [Tipo], [Saldo] FROM [dbo].[Cuentas] ";
+    private static final String CONSULTA = "SELECT Numero, ClienteId, Tipo, Saldo FROM Cuentas ";
 
     public Cuenta buscar(Connection cn, String numero) throws SQLException {
-        return UtilSql.uno(cn, CONSULTA + "WHERE [Numero] = ?", CuentaDao::leer, numero);
+        return UtilSql.uno(cn, CONSULTA + "WHERE Numero = ?", CuentaDao::leer, numero);
     }
 
     /** Igual, pero la fila queda bloqueada hasta el fin de la transacción. */
     public Cuenta buscarBloqueando(Connection cn, String numero) throws SQLException {
-        return UtilSql.uno(cn, CONSULTA + "WITH (UPDLOCK, ROWLOCK) WHERE [Numero] = ?", CuentaDao::leer, numero);
+        return UtilSql.uno(cn, CONSULTA + "WHERE Numero = ? FOR UPDATE", CuentaDao::leer, numero);
     }
 
     public List<Cuenta> deCliente(Connection cn, Cliente cliente) throws SQLException {
-        return UtilSql.lista(cn, CONSULTA + "WHERE [ClienteId] = ? ORDER BY [Numero]", CuentaDao::leer, cliente.id());
+        return UtilSql.lista(cn, CONSULTA + "WHERE ClienteId = ? ORDER BY Numero", CuentaDao::leer, cliente.id());
     }
 
     /** Suma (o resta, si es negativo) el importe y devuelve el saldo que queda. */
     public BigDecimal sumar(Connection cn, String numero, BigDecimal importe) throws SQLException {
-        return UtilSql.uno(cn, "UPDATE [dbo].[Cuentas] SET [Saldo] = [Saldo] + ? OUTPUT inserted.[Saldo] WHERE [Numero] = ?",
-                rs -> rs.getBigDecimal(1), importe, numero);
+        UtilSql.ejecutar(cn, "UPDATE Cuentas SET Saldo = Saldo + ? WHERE Numero = ?", importe, numero);
+        return UtilSql.uno(cn, "SELECT Saldo FROM Cuentas WHERE Numero = ?", rs -> rs.getBigDecimal(1), numero);
     }
 
     public int registrarMovimiento(Connection cn, String cuenta, String tipo, BigDecimal monto) throws SQLException {
-        return UtilSql.entero(cn, "INSERT INTO [dbo].[Movimientos] ([CuentaNumero], [Tipo], [Monto], [Fecha]) "
-                + "OUTPUT inserted.[Codigo] VALUES (?, ?, ?, SYSDATETIME())", cuenta, tipo, monto);
+        return UtilSql.insertar(cn, "INSERT INTO Movimientos (CuentaNumero, Tipo, Monto, Fecha) "
+                + "VALUES (?, ?, ?, NOW(6))", cuenta, tipo, monto);
     }
 
     private static Cuenta leer(ResultSet rs) throws SQLException {

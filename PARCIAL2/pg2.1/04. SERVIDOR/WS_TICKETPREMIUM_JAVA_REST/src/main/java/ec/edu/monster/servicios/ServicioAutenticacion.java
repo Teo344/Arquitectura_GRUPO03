@@ -7,6 +7,7 @@ import ec.edu.monster.seguridad.GestorToken;
 import ec.edu.monster.seguridad.Sesion;
 import ec.edu.monster.vista.Mapeador;
 import ec.edu.monster.vista.SesionDto;
+import ec.edu.monster.vista.SolicitudClienteDto;
 import ec.edu.monster.vista.SolicitudLoginDto;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -28,6 +29,8 @@ public class ServicioAutenticacion {
 
     @Inject
     private GestorToken gestorToken;
+    @Inject
+    private ServicioCatalogo catalogo;
 
     public SesionDto iniciarSesion(SolicitudLoginDto solicitud) {
         String usuario = solicitud.usuario == null ? "" : solicitud.usuario.strip();
@@ -40,6 +43,18 @@ public class ServicioAutenticacion {
         if (cliente == null || !claveCorrecta(clave, cliente.passwordHash())) {
             throw new ExcepcionServicio(CodigoError.AUTH_001);
         }
+        if (!cliente.activo()) {
+            throw new ExcepcionServicio(CodigoError.AUTH_002);
+        }
+        return emitir(cliente);
+    }
+
+    /** Registro de un cliente nuevo desde cualquier cliente; queda con la sesión iniciada. */
+    public SesionDto registrar(SolicitudClienteDto solicitud) {
+        return emitir(catalogo.registrarCliente(solicitud));
+    }
+
+    private SesionDto emitir(Cliente cliente) {
         Sesion sesion = new Sesion(cliente.cedula(), cliente.nombreCompleto(), cliente.email(), cliente.rol());
         GestorToken.TokenEmitido emitido = gestorToken.generar(sesion);
         SesionDto dto = Mapeador.sesion(sesion);

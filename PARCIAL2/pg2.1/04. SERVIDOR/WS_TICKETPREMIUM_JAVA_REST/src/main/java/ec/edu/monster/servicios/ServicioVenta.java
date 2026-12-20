@@ -4,6 +4,7 @@ import static ec.edu.monster.servicios.ServicioValidacion.vacio;
 
 import ec.edu.monster.datos.AsientoDao;
 import ec.edu.monster.datos.ClienteDao;
+import ec.edu.monster.datos.CompraEnCursoDao;
 import ec.edu.monster.datos.FacturaDao;
 import ec.edu.monster.datos.PartidoDao;
 import ec.edu.monster.datos.ReporteDao;
@@ -12,6 +13,7 @@ import ec.edu.monster.integracion.ClienteFifaRest;
 import ec.edu.monster.integracion.DatosBanco;
 import ec.edu.monster.modelo.Cliente;
 import ec.edu.monster.modelo.CodigoError;
+import ec.edu.monster.modelo.CompraEnCurso;
 import ec.edu.monster.modelo.DetalleFactura;
 import ec.edu.monster.modelo.Factura;
 import ec.edu.monster.modelo.ItemCarrito;
@@ -23,7 +25,6 @@ import ec.edu.monster.vista.EvaluacionCreditoDto;
 import ec.edu.monster.vista.FacturaDto;
 import ec.edu.monster.vista.Mapeador;
 import ec.edu.monster.vista.OcupanteDto;
-import ec.edu.monster.vista.QrFacturaDto;
 import ec.edu.monster.vista.ReporteVentasDto;
 import ec.edu.monster.vista.SimulacionDto;
 import ec.edu.monster.vista.SolicitudCompraDto;
@@ -36,6 +37,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -53,13 +55,15 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  * Una compra toca tres bases en tres sistemas, así que sigue una saga con compensación:
  * <ol>
  * <li>Los asientos del carrito pasan a la factura (ReservadoPor = FAC-...): no vencen ni se pueden
- * comprar dos veces.</li>
+ * comprar dos veces. La compra queda anotada en ComprasEnCurso.</li>
  * <li>La Federación baja la disponibilidad de cada localidad (referencia = número de factura).</li>
  * <li>El Banco aprueba el crédito o genera el cobro QR (referencia = número de factura).</li>
  * <li>Una transacción de TicketPremium guarda la factura y vende los asientos.</li>
  * </ol>
  * Si un paso falla se deshacen los anteriores: el Banco anula, la Federación reintegra y los asientos
- * vuelven al carrito. Las llamadas son idempotentes por la referencia.
+ * vuelven al carrito. Las llamadas son idempotentes por la referencia. Si el servidor se apaga a la
+ * mitad, o un sistema no responde al deshacer, la conciliación periódica termina de deshacerla con lo
+ * anotado en ComprasEnCurso.
  *
  * @author carlo
  */
@@ -81,6 +85,7 @@ public class ServicioVenta {
         private Map<String, OcupanteDto> ocupantes;
         private Totales totales;
         private boolean bancoLlamado;
+        private int minutosQr;
         private DatosBanco.Credito credito;
         private DatosBanco.Cobro cobro;
 
@@ -101,6 +106,7 @@ public class ServicioVenta {
     private final ClienteDao clienteDao = new ClienteDao();
     private final FacturaDao facturaDao = new FacturaDao();
     private final ReporteDao reporteDao = new ReporteDao();
+    private final CompraEnCursoDao compraDao = new CompraEnCursoDao();
     private final ServicioValidacion validacion = new ServicioValidacion();
     private final ReglaOcupantes reglaOcupantes = new ReglaOcupantes();
 
@@ -184,7 +190,7 @@ public class ServicioVenta {
             pedirAlBanco(compra);
             guardarFactura(compra);
         } catch (RuntimeException e) {
-            compensar(compra);
+            compensar(compra, e);
             throw e;
         }
         return factura(compra.numero, sesion, null);
@@ -213,12 +219,19 @@ public class ServicioVenta {
             if (asientoDao.apartar(cn, codigos, compra.sesion.cedula(), compra.numero) != codigos.size()) {
                 throw new ExcepcionServicio(CodigoError.CAR_003);
             }
+            compra.items = items;
+            for (Map.Entry<String, Long> e : compra.porLocalidadFifa().entrySet()) {
+                compraDao.insertar(cn, new CompraEnCurso(compra.numero, e.getKey(), e.getValue().intValue()));
+            }
             return items;
         });
     }
 
     /** Paso 3: crédito directo o cobro QR a la cuenta de TicketPremium. */
     private void pedirAlBanco(Compra compra) {
+        if (Factura.QR.equals(compra.forma)) {
+            compra.minutosQr = vigenciaQr(compra.items);
+        }
         compra.bancoLlamado = !Factura.EFECTIVO.equals(compra.forma);
         if (Factura.CREDITO.equals(compra.forma)) {
             compra.credito = banco.crearCredito(compra.comprador.cedula(), compra.totales.total(), compra.plazo, compra.numero);
@@ -227,9 +240,20 @@ public class ServicioVenta {
         }
     }
 
+    /** qr.minutos-vigencia, o menos si el primer partido empieza antes: un QR no se paga con el partido empezado. */
+    private int vigenciaQr(List<ItemCarrito> items) {
+        LocalDateTime ahora = Transaccion.consultar(Transaccion::ahora);
+        LocalDateTime inicio = items.stream().map(i -> i.partido().fechaHora()).min(LocalDateTime::compareTo).orElseThrow();
+        int minutos = (int) Math.min(minutosQr, ChronoUnit.MINUTES.between(ahora, inicio));
+        if (minutos < 1) {
+            throw new ExcepcionServicio(CodigoError.PAR_002, List.of("El partido está por empezar: no alcanza el tiempo para pagar con QR"));
+        }
+        return minutos;
+    }
+
     private DatosBanco.Cobro crearCobro(Compra compra) {
         return banco.crearCobro(cuentaEmpresa, compra.totales.total(), "TicketPremium FIFA 2026 - factura " + compra.numero,
-                compra.numero, minutosQr);
+                compra.numero, compra.minutosQr);
     }
 
     /** Paso 4: la factura y la venta de los asientos, en una transacción. */
@@ -241,6 +265,10 @@ public class ServicioVenta {
                 cobro == null ? null : cobro.token, cobro == null ? null : LocalDateTime.parse(cobro.fechaVencimiento),
                 compra.sesion.esAdmin() ? compra.sesion.cedula() : null, List.of());
         Transaccion.ejecutar(cn -> {
+            // Si la conciliación ya la dio por interrumpida, sus asientos quedaron libres
+            if (!compraDao.eliminar(cn, compra.numero) || asientoDao.contarReservados(cn, compra.numero) != compra.items.size()) {
+                throw new ExcepcionServicio(CodigoError.CAR_003);
+            }
             reglaOcupantes.exigirBloqueando(cn, compra.items, compra.ocupantes);
             facturaDao.insertar(cn, factura);
             for (ItemCarrito item : compra.items) {
@@ -256,38 +284,42 @@ public class ServicioVenta {
     }
 
     /**
-     * Deshace los pasos de una compra que falló. Cada paso se intenta aunque otro falle; lo que no se
-     * pudo deshacer queda en el log y la conciliación periódica lo vuelve a intentar.
+     * Deshace los pasos de una compra que falló. Cada paso se intenta aunque otro falle. Si algo no se
+     * pudo deshacer, o un sistema no respondió y no se sabe qué alcanzó a hacer, la compra sigue en
+     * ComprasEnCurso y la conciliación periódica la vuelve a deshacer.
      */
-    private void compensar(Compra compra) {
+    private void compensar(Compra compra, RuntimeException causa) {
         String numero = compra.numero;
+        boolean seguro = !(causa instanceof ExcepcionServicio e && (e.es(CodigoError.INT_001) || e.es(CodigoError.INT_002)));
         if (compra.bancoLlamado && Factura.CREDITO.equals(compra.forma)) {
-            intentar("anular el crédito de " + numero, () -> {
-                if (compra.credito != null) {
-                    banco.anularCredito(compra.credito.codigo);
-                } else {
-                    banco.creditos(compra.comprador.cedula()).stream().filter(c -> numero.equals(c.referencia)).findFirst()
-                            .ifPresent(c -> banco.anularCredito(c.codigo));
-                }
-            });
+            seguro &= intentar("anular el crédito de " + numero, () -> banco.anularCreditoDe(numero));
         } else if (compra.bancoLlamado) {
             // Sin respuesta del Banco no se sabe si creó el cobro: pedirlo otra vez con la misma referencia devuelve el mismo
             intentar("anular el cobro QR de " + numero,
                     () -> banco.anularCobro((compra.cobro == null ? crearCobro(compra) : compra.cobro).token));
         }
-        compra.porLocalidadFifa().forEach((localidad, cantidad) ->
-                intentar("reintegrar " + localidad + " de " + numero, () -> fifa.reintegrar(localidad, cantidad.intValue(), numero)));
+        for (Map.Entry<String, Long> l : compra.porLocalidadFifa().entrySet()) {
+            seguro &= intentar("reintegrar " + l.getKey() + " de " + numero,
+                    () -> fifa.reintegrar(l.getKey(), l.getValue().intValue(), numero));
+        }
+        boolean terminada = seguro;
         intentar("devolver al carrito los asientos de " + numero, () -> Transaccion.ejecutar(cn -> {
             asientoDao.devolverAlCarrito(cn, numero, compra.sesion.cedula());
+            if (terminada) {
+                compraDao.eliminar(cn, numero);
+            }
             return null;
         }));
     }
 
-    private static void intentar(String que, Runnable accion) {
+    /** false si no se pudo. */
+    private static boolean intentar(String que, Runnable accion) {
         try {
             accion.run();
+            return true;
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "Compensación: no se pudo {0}: {1}", new Object[]{que, e.getMessage()});
+            return false;
         }
     }
 
@@ -388,8 +420,8 @@ public class ServicioVenta {
                 dto.aviso = avisoSinBanco(e, "El Banco no respondió: no se muestra la tabla de amortización");
             }
         }
-        if (factura.tokenQr() != null) {
-            agregarQr(dto, factura);
+        if (factura.pendiente()) {
+            agregarContenidoQr(dto, factura);
         }
         if (!vacio(moneda)) {
             dto.conversion = Mapeador.conversion(conversion.convertir(factura.totales().total(), moneda), factura.totales());
@@ -397,22 +429,11 @@ public class ServicioVenta {
         return dto;
     }
 
-    private void agregarQr(FacturaDto dto, Factura factura) {
-        dto.qr = new QrFacturaDto();
-        dto.qr.token = factura.tokenQr();
-        dto.qr.imagen = "/api/pagos-qr/" + factura.tokenQr() + "/imagen";
-        dto.qr.venceEn = Mapeador.fecha(factura.venceQr());
-        dto.qr.estado = switch (factura.estado()) {
-            case Factura.PAGADA -> "PAGADO";
-            case Factura.ANULADA -> "ANULADO";
-            default -> "PENDIENTE";
-        };
-        if (factura.pendiente()) {
-            try {
-                dto.qr.contenidoQr = banco.cobro(factura.tokenQr()).contenidoQr;
-            } catch (ExcepcionServicio e) {
-                dto.aviso = avisoSinBanco(e, "El Banco no respondió: no se puede mostrar el código QR");
-            }
+    private void agregarContenidoQr(FacturaDto dto, Factura factura) {
+        try {
+            dto.qr.contenidoQr = banco.cobro(factura.tokenQr()).contenidoQr;
+        } catch (ExcepcionServicio e) {
+            dto.aviso = avisoSinBanco(e, "El Banco no respondió: no se puede mostrar el código QR");
         }
     }
 
@@ -433,6 +454,20 @@ public class ServicioVenta {
 
     public List<DatosBanco.Credito> creditos(Sesion sesion, String cedula) {
         return banco.creditos(sesion.esAdmin() && !vacio(cedula) ? validacion.validarCedula(cedula) : sesion.cedula());
+    }
+
+    /** Un crédito con su tabla de amortización; el de otro cliente responde REC-001. */
+    public DatosBanco.Credito credito(Sesion sesion, int codigo) {
+        DatosBanco.Credito credito = banco.credito(codigo);
+        if (!sesion.esAdmin() && !credito.cedula.equals(sesion.cedula())) {
+            throw new ExcepcionServicio(CodigoError.REC_001);
+        }
+        return credito;
+    }
+
+    /** Paga la siguiente cuota de un crédito propio; el Banco valida el orden, la cuenta y el saldo. */
+    public DatosBanco.Credito pagarCuota(Sesion sesion, int codigo, int numero, String cuentaOrigen) {
+        return banco.pagarCuota(codigo, numero, sesion.cedula(), validacion.validarCodigo(cuentaOrigen, 20));
     }
 
     public List<DatosBanco.Cuenta> cuentasBancarias(Sesion sesion) {

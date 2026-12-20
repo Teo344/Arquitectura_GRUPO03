@@ -16,6 +16,8 @@ public enum CodigoError {
     CRE_004("CRE-004", "El crédito no existe", 404),
     CRE_005("CRE-005", "La referencia ya se usó en otro crédito", 409),
     CRE_006("CRE-006", "El crédito no está activo y no se puede anular", 409),
+    CRE_007("CRE-007", "La cuota no existe o ya está pagada", 409),
+    CRE_008("CRE-008", "Las cuotas se pagan en orden", 409),
     MOV_001("MOV-001", "El importe debe ser mayor que cero y tener como máximo dos decimales", 400),
     CTA_001("CTA-001", "La cuenta no existe o no pertenece al cliente", 404),
     CTA_002("CTA-002", "Saldo insuficiente en la cuenta", 409),

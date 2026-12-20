@@ -59,8 +59,14 @@ public class ClienteBancoRest extends ClienteRest {
         return get("creditos?cedula=" + cedula, CREDITOS);
     }
 
-    public void anularCredito(int codigo) {
-        ejecutar("PUT", "creditos/" + codigo + "/anular", null);
+    public DatosBanco.Credito pagarCuota(int codigo, int numero, String cedula, String cuentaOrigen) {
+        return post("creditos/" + codigo + "/cuotas/" + numero + "/pagar", Map.of("cedula", cedula, "cuentaOrigen", cuentaOrigen),
+                DatosBanco.Credito.class);
+    }
+
+    /** Anula el crédito de una factura que no se completó; si el Banco no llegó a crearlo no hace nada. */
+    public void anularCreditoDe(String referencia) {
+        ejecutar("PUT", "creditos/referencia/" + referencia + "/anular", null);
     }
 
     public DatosBanco.Cobro crearCobro(String cuentaDestino, BigDecimal importe, String concepto, String referencia, int minutosVigencia) {
@@ -79,6 +85,10 @@ public class ClienteBancoRest extends ClienteRest {
     public DatosBanco.Pago pagarCobro(String token, String cuentaOrigen, String cedula, String claveIdempotencia) {
         return post("cobros-qr/" + token + "/pagar", Map.of("cuentaOrigen", cuentaOrigen, "cedula", cedula,
                 "claveIdempotencia", claveIdempotencia), DatosBanco.Pago.class);
+    }
+
+    public DatosBanco.Pago pagoDeCobro(String token) {
+        return get("cobros-qr/" + token + "/pago", DatosBanco.Pago.class);
     }
 
     public void anularCobro(String token) {

@@ -6,7 +6,7 @@ import jakarta.servlet.annotation.WebListener;
 
 /**
  * Cierra el pool de conexiones al replegar o redesplegar la aplicación (si no, las conexiones a
- * SQL Server quedarían abiertas hasta que el servidor se reinicie).
+ * MySQL quedarían abiertas hasta que el servidor se reinicie).
  *
  * @author carlo
  */

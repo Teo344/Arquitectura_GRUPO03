@@ -40,6 +40,7 @@ public class ServicioCredito {
     private static final BigDecimal MULTIPLICADOR = BigDecimal.valueOf(6);
     private static final String ACTIVO = "ACTIVO";
     private static final String ANULADO = "ANULADO";
+    private static final String CANCELADO = "CANCELADO";
 
     private final ClienteDao clienteDao = new ClienteDao();
     private final CuentaDao cuentaDao = new CuentaDao();
@@ -134,6 +135,54 @@ public class ServicioCredito {
                 creditoDao.cambiarEstado(cn, codigo, ANULADO);
             } else if (!ANULADO.equals(credito.estado())) {
                 throw new ExcepcionServicio(CodigoError.CRE_006);
+            }
+            return cargar(cn, codigo);
+        });
+    }
+
+    /** La misma compensación con la referencia de la venta; null si no se llegó a otorgar el crédito. */
+    public Credito anularPorReferencia(String referencia) {
+        String r = validacion.validarCodigo(referencia);
+        Credito credito = Transaccion.consultar(cn -> creditoDao.buscarPorReferencia(cn, r));
+        return credito == null ? null : anular(credito.codigo());
+    }
+
+    /**
+     * Paga una cuota desde una cuenta del cliente del crédito. Las cuotas se pagan en orden y una sola
+     * vez: un reintento responde CRE-007 sin cobrar de nuevo. Con la última, el crédito queda CANCELADO
+     * y el cliente puede pedir otro.
+     */
+    public Credito pagarCuota(int codigo, int numero, String cedula, String cuentaOrigen) {
+        String c = validacion.validarCedula(cedula);
+        String cuenta = validacion.validarCodigo(cuentaOrigen);
+        return Transaccion.ejecutar(cn -> {
+            Credito credito = creditoDao.buscarBloqueando(cn, codigo);
+            if (credito == null || !credito.cedula().equals(c)) {
+                throw new ExcepcionServicio(CodigoError.CRE_004);
+            }
+            if (!ACTIVO.equals(credito.estado())) {
+                throw new ExcepcionServicio(CodigoError.CRE_007);
+            }
+            List<Cuota> pendientes = creditoDao.cuotas(cn, codigo).stream().filter(q -> !q.pagada()).toList();
+            Cuota cuota = pendientes.stream().filter(q -> q.numero() == numero).findFirst()
+                    .orElseThrow(() -> new ExcepcionServicio(CodigoError.CRE_007));
+            if (pendientes.get(0).numero() != numero) {
+                throw new ExcepcionServicio(CodigoError.CRE_008, List.of("Primero pague la cuota " + pendientes.get(0).numero()));
+            }
+            Cuenta origen = cuentaDao.buscarBloqueando(cn, cuenta);
+            if (origen == null || !origen.esDe(clienteDao.buscarPorCedula(cn, c))) {
+                throw new ExcepcionServicio(CodigoError.CTA_001);
+            }
+            if (origen.saldo().compareTo(cuota.valorCuota()) < 0) {
+                throw new ExcepcionServicio(CodigoError.CTA_002);
+            }
+            if (!creditoDao.pagarCuota(cn, codigo, numero, origen.numero())) {
+                throw new ExcepcionServicio(CodigoError.CRE_007);
+            }
+            cuentaDao.registrarMovimiento(cn, origen.numero(), "PCU", cuota.valorCuota());
+            cuentaDao.sumar(cn, origen.numero(), cuota.valorCuota().negate());
+            if (pendientes.size() == 1) {
+                creditoDao.cambiarEstado(cn, codigo, CANCELADO);
             }
             return cargar(cn, codigo);
         });

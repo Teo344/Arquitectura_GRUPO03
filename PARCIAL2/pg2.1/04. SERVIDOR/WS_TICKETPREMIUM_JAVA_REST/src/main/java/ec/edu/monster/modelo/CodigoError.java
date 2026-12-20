@@ -9,6 +9,7 @@ package ec.edu.monster.modelo;
 public enum CodigoError {
 
     AUTH_001("AUTH-001", "Usuario o contraseña incorrectos", 401),
+    AUTH_002("AUTH-002", "El usuario está inactivo; comuníquese con TicketPremium", 403),
     AUTH_003("AUTH-003", "Sesión ausente, inválida o vencida", 401),
     AUTH_005("AUTH-005", "No tiene permiso para esta operación", 403),
     DATA_001("DATA-001", "Datos incompletos o con formato inválido", 400),
@@ -33,6 +34,7 @@ public enum CodigoError {
     FAC_005("FAC-005", "El cobro QR no corresponde a una factura pendiente", 404),
     FAC_006("FAC-006", "El plazo del crédito debe estar entre 3 y 18 meses", 400),
     FAC_007("FAC-007", "Una persona no puede ocupar dos asientos a la vez", 409),
+    FAC_008("FAC-008", "La factura no está pendiente de pago con QR", 409),
     CNV_001("CNV-001", "Moneda no admitida", 400),
     EST_001("EST-001", "El estadio no tiene ubicación registrada", 404),
     INT_001("INT-001", "La Federación (FIFA) no está disponible", 503),
