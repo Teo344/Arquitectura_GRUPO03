@@ -46,6 +46,7 @@ sql_path, clave, perfil = sys.argv[1:4]
 TABLAS, COLUMNAS, RELACIONES = (PERFILES[perfil][k] for k in ('TABLAS', 'COLUMNAS', 'RELACIONES'))
 sql = '\n'.join(open(s, encoding='utf-8-sig').read() for s in sql_path.split('|'))
 sql = re.sub(r'--[^\n]*', '', sql)
+sql = re.sub(r'\[(\w+)\]', r'\1', sql)   # nombres entre corchetes de T-SQL: [PK_Clientes] -> PK_Clientes
 
 def _alterar(sql):
     """Lleva los ALTER TABLE de SQL Server (script 05 de .NET) al CREATE TABLE de su tabla: ADD columna, ADD CONSTRAINT
@@ -107,6 +108,7 @@ for m in re.finditer(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\[?(\
         columnas.append(col)
         obligatoria = '1' if re.search(r'\bNOT\s+NULL\b', resto, re.I) else '0'
         d = re.search(r"DEFAULT\s+\(?N?'?([^')\s]+)'?\)?", resto, re.I)
+        d = re.search(r'DEFAULT\s+\(?(\w+\(\))', resto, re.I) or d   # DEFAULT NEWID() o SYSDATETIME()
         ident = '1' if re.search(r'AUTO_INCREMENT|IDENTITY', resto, re.I) else '0'
         df = re.search(r'CONSTRAINT\s+(\w+)\s+DEFAULT', resto, re.I)
         desc = COLUMNAS.get(f'{tabla}.{col}', COLUMNAS.get(col))
@@ -114,6 +116,9 @@ for m in re.finditer(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:\w+\.)?\[?(\
         lineas.append(f'COL|{tabla}|{col}|{col}|{tipo}|{obligatoria}|{d.group(1) if d else ""}|{ident}|{desc}'
                       + (f'|{df.group(1)}' if df else ''))
     lineas += pend; pend = []
+# CREATE [UNIQUE] INDEX sueltos de T-SQL (los filtrados WHERE ... IS NOT NULL quedan como clave alterna o índice)
+for i in re.finditer(r'CREATE\s+(UNIQUE\s+)?(?:NONCLUSTERED\s+)?INDEX\s+(\w+)\s+ON\s+(?:\w+\.)?(\w+)\s*\((.*?)\)', sql, re.I):
+    lineas.append(f'{"UQ" if i.group(1) else "IDX"}|{i.group(3)}|{i.group(2)}|{cols(i.group(4))}')
 lineas += refs
 assert len([l for l in lineas if l.startswith('TABLA')]) == len(TABLAS), 'faltan tablas en el script'
 os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'mer'), exist_ok=True)

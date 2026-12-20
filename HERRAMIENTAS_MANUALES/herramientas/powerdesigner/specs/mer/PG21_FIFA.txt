@@ -1,0 +1,40 @@
+TABLA|PartidosFutbol|PartidosFutbol|Partido: Partido del Mundial; el estadio lo administra TicketPremium.|0|0
+COL|PartidosFutbol|Codigo|Codigo|NVARCHAR(50)|1||0|Código del partido
+COL|PartidosFutbol|EquipoLocal|EquipoLocal|NVARCHAR(100)|1||0|Equipo local
+COL|PartidosFutbol|EquipoVisitante|EquipoVisitante|NVARCHAR(100)|1||0|Equipo visitante
+COL|PartidosFutbol|FechaHora|FechaHora|DATETIME2|1||0|Fecha y hora del partido
+COL|PartidosFutbol|EstadioCodigo|EstadioCodigo|NVARCHAR(50)|1||0|Estadio (código de TicketPremium)
+PK|PartidosFutbol|PK_PartidosFutbol|Codigo
+TABLA|LocalidadesPartido|LocalidadesPartido|Localidad del partido: Zona del estadio en un partido; Capacidad es la disponibilidad que se vende.|1|0
+COL|LocalidadesPartido|Codigo|Codigo|NVARCHAR(50)|1||0|Código de la localidad
+COL|LocalidadesPartido|Descripcion|Descripcion|NVARCHAR(100)|1||0|Descripción de la localidad
+COL|LocalidadesPartido|PartidoCodigo|PartidoCodigo|NVARCHAR(50)|1||0|Partido
+COL|LocalidadesPartido|Capacidad|Capacidad|INT|1||0|Disponibilidad (asientos que quedan)
+COL|LocalidadesPartido|PrecioBase|PrecioBase|DECIMAL(18,2)|1||0|Precio base
+PK|LocalidadesPartido|PK_LocalidadesPartido|Codigo
+CHK|LocalidadesPartido|Capacidad|CK_LocalidadesPartido_Capacidad|Capacidad >= 0
+CHK|LocalidadesPartido|PrecioBase|CK_LocalidadesPartido_Precio|PrecioBase > 0
+TABLA|Asientos|Asientos|Asiento: Asiento de una localidad del partido.|2|0
+COL|Asientos|CodigoAsiento|CodigoAsiento|NVARCHAR(50)|1||0|Código del asiento
+COL|Asientos|Fila|Fila|NVARCHAR(10)|1||0|Fila
+COL|Asientos|Numero|Numero|INT|1||0|Número de asiento
+COL|Asientos|Estado|Estado|NVARCHAR(20)|1|LIBRE|0|Estado (LIBRE, RESERVADO o VENDIDO)|DF_Asientos_Estado
+COL|Asientos|TimestampReserva|TimestampReserva|DATETIME2|0||0|Fecha de la reserva
+COL|Asientos|LocalidadPartidoCodigo|LocalidadPartidoCodigo|NVARCHAR(50)|1||0|Localidad del partido
+PK|Asientos|PK_Asientos|CodigoAsiento
+LOV|Asientos|Estado|CK_Asientos_Estado|LIBRE;RESERVADO;VENDIDO
+TABLA|MovimientosDisponibilidad|MovimientosDisponibilidad|Movimiento de disponibilidad: Decremento (DEC) o reintegro (REI) por factura; no se repite.|1|1
+COL|MovimientosDisponibilidad|Id|Id|INT|1||1|Identificador del movimiento
+COL|MovimientosDisponibilidad|Referencia|Referencia|NVARCHAR(50)|1||0|Factura de TicketPremium
+COL|MovimientosDisponibilidad|LocalidadCodigo|LocalidadCodigo|NVARCHAR(50)|1||0|Localidad afectada
+COL|MovimientosDisponibilidad|Tipo|Tipo|NVARCHAR(3)|1||0|Tipo (DEC o REI)
+COL|MovimientosDisponibilidad|Cantidad|Cantidad|INT|1||0|Cantidad de asientos
+COL|MovimientosDisponibilidad|Fecha|Fecha|DATETIME2|1||0|Fecha del movimiento
+PK|MovimientosDisponibilidad|PK_MovimientosDisponibilidad|Id
+UQ|MovimientosDisponibilidad|UQ_MovimientosDisponibilidad|Referencia,LocalidadCodigo,Tipo
+LOV|MovimientosDisponibilidad|Tipo|CK_MovimientosDisponibilidad_Tipo|DEC;REI
+CHK|MovimientosDisponibilidad|Cantidad|CK_MovimientosDisponibilidad_Cantidad|Cantidad > 0
+IDX|PartidosFutbol|IX_PartidosFutbol_FechaHora|FechaHora
+REF|FK_LocalidadesPartido_PartidosFutbol_PartidoCodigo|LocalidadesPartido|PartidosFutbol|PartidoCodigo|Codigo|Tiene|0..*
+REF|FK_Asientos_LocalidadesPartido_LocalidadPartidoCodigo|Asientos|LocalidadesPartido|LocalidadPartidoCodigo|Codigo|Contiene|0..*
+REF|FK_MovimientosDisponibilidad_LocalidadesPartido|MovimientosDisponibilidad|LocalidadesPartido|LocalidadCodigo|Codigo|Registra|0..*
