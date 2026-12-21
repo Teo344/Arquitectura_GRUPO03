@@ -1,10 +1,10 @@
 -- =============================================================
 -- Core Bancario - Grupo 03 (NRC 36884)
--- Script 02: carga de datos de prueba
+-- DML 02: carga de datos de prueba
 -- Motor: MySQL 8.4 o superior (InnoDB, utf8mb4). Nube: AWS RDS grupo03-mysql
 --
 -- Las fechas de los movimientos son relativas al día de carga, así las reglas de "último mes" y
--- "últimos 3 meses" dan siempre lo mismo. Recargar 01 -> 02 -> 03 antes de presentar.
+-- "últimos 3 meses" dan siempre lo mismo. Recargar los DDL y luego los DML antes de presentar.
 --
 -- Casos del crédito ((promedio DEP - promedio RET) x 30 % x 6):
 --   1712345678 Juan Perez      sujeto de crédito, monto máximo 2250.00

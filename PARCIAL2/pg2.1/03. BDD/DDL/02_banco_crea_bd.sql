@@ -1,6 +1,6 @@
 -- =============================================================
 -- Core Bancario - Grupo 03 (NRC 36884)
--- Script 01: creación de banco_pg21 (core y módulo de crédito)
+-- DDL 02: creación de banco_pg21 (core y módulo de crédito)
 -- Motor: MySQL 8.4 o superior (InnoDB, utf8mb4). Nube: AWS RDS grupo03-mysql
 -- Borra y vuelve a crear la base.
 -- =============================================================

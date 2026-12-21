@@ -9,7 +9,7 @@
 db.url=jdbc:mysql://127.0.0.1:3307/fifa_pg21?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=-05:00&forceConnectionTimeZoneToSession=true&sessionVariables=innodb_lock_wait_timeout=10
 # MySQL local (3306), con los mismos scripts:
 #db.url=jdbc:mysql://127.0.0.1:3306/fifa_pg21?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=-05:00&forceConnectionTimeZoneToSession=true&sessionVariables=innodb_lock_wait_timeout=10
-# La clave del usuario es la de 03. BDD/00_usuarios.sql
+# La clave del usuario es la de 03. BDD/DDL/00_usuarios.sql
 db.usuario=pg21_fifa
 db.clave=cambiar_pg21_fifa
 

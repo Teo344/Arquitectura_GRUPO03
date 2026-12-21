@@ -1,6 +1,6 @@
 -- =============================================================
 -- Federación (FIFA) - Grupo 03 (NRC 36884)
--- Script 01: creación de fifa_pg21
+-- DDL 01: creación de fifa_pg21
 -- Motor: MySQL 8.4 o superior (InnoDB, utf8mb4). Nube: AWS RDS grupo03-mysql
 -- Borra y vuelve a crear la base.
 -- =============================================================

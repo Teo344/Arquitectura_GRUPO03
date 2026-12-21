@@ -1,23 +1,15 @@
 -- =============================================================
 -- TicketPremium (comercializadora de localidades) - Grupo 03 (NRC 36884)
--- Script 03: mashups
+-- DML 05: datos de los mashups
 -- Motor: MySQL 8.4 o superior (InnoDB, utf8mb4). Nube: AWS RDS grupo03-mysql
 --
---  1. Mapa y mejor ruta: ubicación de cada estadio y un punto de partida conocido (el aeropuerto).
---     La ruta la calcula el servidor con OSRM; el mapa lo dibuja cada cliente con OpenStreetMap.
---  2. Pago con QR: la factura guarda el token del cobro del banco y cuándo vence.
---  3. Conversión de moneda: no necesita tablas (API Frankfurter).
+-- Mapa y mejor ruta: coordenadas de cada estadio y su punto de partida conocido (el aeropuerto).
+-- Las columnas y la tabla PuntosPartida se crean en DDL 05.
 -- =============================================================
 
 USE ticketpremium_pg21;
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_as_ci;
 SET time_zone = '-05:00';
-
--- ---- 1. Mapa ------------------------------------------------------------------------------
-ALTER TABLE Estadios ADD COLUMN Latitud DECIMAL(9,6) NULL, ADD COLUMN Longitud DECIMAL(9,6) NULL;
-ALTER TABLE Estadios ADD CONSTRAINT CK_Estadios_Coordenadas CHECK (
-    (Latitud IS NULL AND Longitud IS NULL)
-    OR (Latitud IS NOT NULL AND Longitud IS NOT NULL AND Latitud BETWEEN -90 AND 90 AND Longitud BETWEEN -180 AND 180));
 
 UPDATE Estadios e
 JOIN (VALUES
@@ -40,16 +32,6 @@ JOIN (VALUES
 ) AS c (Codigo, Latitud, Longitud) ON c.Codigo = e.Codigo
 SET e.Latitud = c.Latitud, e.Longitud = c.Longitud;
 
-CREATE TABLE PuntosPartida (
-    Codigo            VARCHAR(10)    NOT NULL,
-    EstadioCodigo     VARCHAR(10)    NOT NULL,
-    Nombre            VARCHAR(100)   NOT NULL,
-    Latitud           DECIMAL(9,6)    NOT NULL,
-    Longitud          DECIMAL(9,6)    NOT NULL,
-    CONSTRAINT PK_PuntosPartida PRIMARY KEY (Codigo),
-    CONSTRAINT CK_PuntosPartida_Coordenadas CHECK (Latitud BETWEEN -90 AND 90 AND Longitud BETWEEN -180 AND 180),
-    CONSTRAINT FK_PuntosPartida_Estadios FOREIGN KEY (EstadioCodigo) REFERENCES Estadios (Codigo) ON DELETE CASCADE
-) ENGINE = InnoDB;
 INSERT INTO PuntosPartida (Codigo, EstadioCodigo, Nombre, Latitud, Longitud) VALUES
 ('PP-001', 'EST-001', 'Aeropuerto Newark Liberty (EWR)', 40.689500, -74.174500),
 ('PP-002', 'EST-002', 'Aeropuerto Dallas/Fort Worth (DFW)', 32.899800, -97.040300),
@@ -67,10 +49,6 @@ INSERT INTO PuntosPartida (Codigo, EstadioCodigo, Nombre, Latitud, Longitud) VAL
 ('PP-014', 'EST-014', 'Aeropuerto de Guadalajara (GDL)', 20.521800, -103.311100),
 ('PP-015', 'EST-015', 'Aeropuerto de Vancouver (YVR)', 49.196700, -123.181500),
 ('PP-016', 'EST-016', 'Aeropuerto Pearson de Toronto (YYZ)', 43.677700, -79.624800);
-
--- ---- 2. Pago con QR -----------------------------------------------------------------------
-ALTER TABLE Facturas ADD COLUMN TokenQr VARCHAR(64) NULL, ADD COLUMN VenceQr DATETIME(6) NULL;
-CREATE UNIQUE INDEX UQ_Facturas_TokenQr ON Facturas (TokenQr);
 
 -- Comprobación
 SELECT e.Codigo, e.Nombre, e.Latitud, e.Longitud, p.Nombre AS PuntoPartida
