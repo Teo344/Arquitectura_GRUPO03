@@ -194,9 +194,23 @@ public final class ComponentesTicket {
                         : asiento.isLibre() ? Estado.LIBRE : Estado.OCUPADO;
                 boolean activo = admin ? estado == Estado.VENDIDO : estado == Estado.LIBRE || estado == Estado.MIO;
                 BotonAsiento boton = new BotonAsiento(asiento, estado, asiento.getCodigo().equals(elegido));
-                boton.setToolTipText("Fila " + asiento.getFila() + ", asiento " + asiento.getNumero() + " · "
-                        + asiento.getLocalidad() + " · " + estado.texto
-                        + (oficial != null && estado == Estado.LIBRE ? " " + Formato.importe(oficial.getPrecio()) : ""));
+                StringBuilder tooltip = new StringBuilder("Fila ").append(asiento.getFila())
+                        .append(", asiento ").append(asiento.getNumero())
+                        .append(" · ").append(asiento.getLocalidad())
+                        .append(" · ").append(estado.texto);
+                if (oficial != null && estado == Estado.LIBRE) {
+                    tooltip.append(" ").append(Formato.importe(oficial.getPrecio()));
+                }
+                if (estado == Estado.VENDIDO && asiento.getNumFactura() != null && !asiento.getNumFactura().isBlank()) {
+                    tooltip.append(" · ").append(asiento.getNumFactura());
+                    if (asiento.getCliente() != null && !asiento.getCliente().isBlank()) {
+                        tooltip.append(" · ").append(asiento.getCliente());
+                    }
+                    if (asiento.getAsistente() != null && !asiento.getAsistente().isBlank()) {
+                        tooltip.append(" · ocupa ").append(asiento.getAsistente());
+                    }
+                }
+                boton.setToolTipText(tooltip.toString());
                 boton.setEnabled(activo);
                 if (activo) {
                     boton.addActionListener(e -> alTocar.accept(asiento));
@@ -206,6 +220,48 @@ public final class ComponentesTicket {
             caja.agregar(linea, 5);
         }
         return caja;
+    }
+
+    /** Lista de ocupantes de los asientos vendidos de un partido (solo administrador). */
+    public static Caja tablaOcupantes(PlanoModelo plano, Consumer<AsientoModelo> alElegir) {
+        Caja tarjeta = Componentes.tarjeta();
+        tarjeta.agregar(Componentes.sobretitulo("Solo administrador"));
+        tarjeta.agregar(Componentes.etiqueta("¿Quién está sentado en cada asiento vendido?", TITULO, TEXTO), XXS);
+        List<AsientoModelo> vendidos = plano.getAsientosVendidos();
+        if (vendidos.isEmpty()) {
+            tarjeta.agregar(new Componentes.Texto("Todavía no hay asientos vendidos en este partido.", CUERPO,
+                    TEXTO_SECUNDARIO), XS);
+            return tarjeta;
+        }
+        List<Object[]> filas = new ArrayList<>();
+        for (AsientoModelo a : vendidos) {
+            filas.add(new Object[]{
+                Componentes.valorO(a.getLocalidad()),
+                a.getEtiqueta(),
+                Componentes.valorO(a.getNumFactura()),
+                persona(a.getCliente(), a.getCedulaCliente()),
+                persona(a.getAsistente(), a.getCedulaAsistente())
+            });
+        }
+        tarjeta.agregar(tabla(new String[]{"Localidad", "Asiento", "Factura", "Cliente", "Ocupante"}, filas, null,
+                alElegir == null ? null : idx -> alElegir.accept(vendidos.get(idx))), M);
+        if (alElegir != null) {
+            tarjeta.agregar(new Componentes.Texto("Toca una fila para abrir su factura.", LEYENDA, TEXTO_SECUNDARIO),
+                    XS);
+        }
+        return tarjeta;
+    }
+
+    private static String persona(String nombre, String cedula) {
+        boolean tieneNombre = nombre != null && !nombre.isBlank();
+        boolean tieneCedula = cedula != null && !cedula.isBlank();
+        if (tieneNombre && tieneCedula) {
+            return nombre + " · " + cedula;
+        }
+        if (tieneNombre) {
+            return nombre;
+        }
+        return tieneCedula ? cedula : "-";
     }
 
     private static JPanel itemLeyenda(BotonAsiento muestra, String texto) {

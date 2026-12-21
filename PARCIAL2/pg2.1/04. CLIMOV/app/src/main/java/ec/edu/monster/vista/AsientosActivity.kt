@@ -122,6 +122,14 @@ class AsientosActivity : ActividadBase() {
                 Spacer(Modifier.height(Espacio.xs))
                 BotonSecundario("Cambiar de partido", { ir(PartidosActivity::class.java) }, icono = R.drawable.ic_volver)
             }
+            if (sesion.isAdmin) {
+                TarjetaOcupantes(actual) { numero ->
+                    abrirEncima(FacturaActivity::class.java) {
+                        putExtra(FacturaActivity.EXTRA_NUMERO, numero)
+                        putExtra(EXTRA_DESDE_ADMIN, true)
+                    }
+                }
+            }
         }
     }
 }

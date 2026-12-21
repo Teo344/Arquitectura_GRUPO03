@@ -51,4 +51,8 @@ public class AsientoControlador extends ControladorBase {
             return asiento;
         }, a -> cargar(partido));
     }
+
+    public void verFactura(String numero) {
+        llamar(vista, () -> clienteRest.consultarFactura(numero, null), vista::abrirFactura);
+    }
 }

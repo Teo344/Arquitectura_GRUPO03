@@ -244,6 +244,57 @@ private fun ItemLeyenda(fondo: Color, borde: Color, texto: String) {
     }
 }
 
+/** Lista de usuarios que ocupan cada asiento vendido de un partido (solo administrador). */
+@Composable
+fun TarjetaOcupantes(plano: PlanoModelo, alAbrirFactura: (String) -> Unit) {
+    val vendidos = plano.asientosVendidos
+    Tarjeta {
+        Sobretitulo("Solo administrador")
+        Text("¿Quién está sentado en cada asiento vendido?", color = Texto, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(Espacio.xs))
+        if (vendidos.isEmpty()) {
+            Text("Todavía no hay asientos vendidos en este partido.", color = TextoSecundario,
+                style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(Espacio.s)) {
+                vendidos.forEach { a ->
+                    val factura = a.numFactura?.takeIf { it.isNotBlank() }
+                    Surface(
+                        onClick = { factura?.let(alAbrirFactura) },
+                        enabled = factura != null,
+                        shape = RoundedCornerShape(16.dp),
+                        color = VerdeSuave.copy(alpha = 0.45f),
+                        border = BorderStroke(1.dp, Divisor)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(Espacio.s)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(Formato.valorO(a.localidad), color = Texto,
+                                    style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                                Chip(a.etiqueta, Vendido, ErrorTexto)
+                            }
+                            Spacer(Modifier.height(Espacio.xs))
+                            FilaDato("Factura", factura ?: "-", destacado = factura != null)
+                            FilaDato("Cliente", personaOcupante(a.cliente, a.cedulaCliente))
+                            FilaDato("Ocupante", personaOcupante(a.asistente, a.cedulaAsistente), destacado = true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun personaOcupante(nombre: String?, cedula: String?): String {
+    val n = nombre?.trim().orEmpty()
+    val c = cedula?.trim().orEmpty()
+    return when {
+        n.isNotEmpty() && c.isNotEmpty() -> "$n · $c"
+        n.isNotEmpty() -> n
+        c.isNotEmpty() -> c
+        else -> "-"
+    }
+}
+
 // ================================================================ Pago y facturas
 
 /** Tabla de amortización del crédito: cuota, valor, interés, capital y saldo. */

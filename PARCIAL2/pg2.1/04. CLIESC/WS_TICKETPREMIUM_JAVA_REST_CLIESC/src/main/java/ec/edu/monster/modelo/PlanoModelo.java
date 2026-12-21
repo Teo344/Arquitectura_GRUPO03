@@ -64,4 +64,9 @@ public class PlanoModelo {
     public List<AsientoModelo> getMios() {
         return asientos.stream().filter(AsientoModelo::isReservadoPorMi).collect(Collectors.toList());
     }
+
+    /** Asientos vendidos del partido, en el orden del plano (localidad, fila y número). */
+    public List<AsientoModelo> getAsientosVendidos() {
+        return asientos.stream().filter(AsientoModelo::isVendido).collect(Collectors.toList());
+    }
 }

@@ -76,6 +76,11 @@ public class PlanoAdminVista extends PantallaBase {
                 .agregar(ComponentesTicket.plano(plano, null, true, elegido == null ? null : elegido.getCodigo(),
                         this::pintar), S);
         cuerpo.agregar(columnas(izquierda, detalle(elegido), 0.7));
+        cuerpo.agregar(ComponentesTicket.tablaOcupantes(plano, a -> {
+            if (a.getNumFactura() != null && !a.getNumFactura().isBlank()) {
+                controlador.verFactura(a.getNumFactura());
+            }
+        }), L);
         refrescar(this);
     }
 

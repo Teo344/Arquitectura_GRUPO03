@@ -168,6 +168,11 @@ public final class VistaConsola {
 
     /** Representación textual de los asientos; los estados los entrega el servidor. */
     public void plano(PlanoModelo plano) {
+        plano(plano, false);
+    }
+
+    /** Representación textual de los asientos; si admin es true muestra la lista de ocupantes vendidos. */
+    public void plano(PlanoModelo plano, boolean admin) {
         titulo("ASIENTOS DEL PARTIDO");
         if (plano.getPartido() != null) {
             mensaje(plano.getPartido().getNombre() + "  Fecha: " + fecha(plano.getPartido().getFecha()));
@@ -222,6 +227,40 @@ public final class VistaConsola {
             }
             borde(anchos);
         }
+        if (admin) {
+            ocupantesVendidos(plano);
+        }
+    }
+
+    /** Lista resumida de usuarios que ocupan cada asiento vendido del partido (solo administrador). */
+    public void ocupantesVendidos(PlanoModelo plano) {
+        titulo("¿QUIÉN ESTÁ SENTADO EN CADA ASIENTO VENDIDO? [SOLO ADMINISTRADOR]");
+        List<AsientoModelo> vendidos = plano.getAsientosVendidos();
+        if (vacio(vendidos)) {
+            mensaje("Todavía no hay asientos vendidos en este partido.");
+            return;
+        }
+        int[] anchos = {16, 7, 13, 22, 22};
+        encabezado(anchos, "Localidad", "Asiento", "Factura", "Cliente", "Ocupante");
+        for (AsientoModelo a : vendidos) {
+            fila(anchos, mostrar(a.getLocalidad()), a.getEtiqueta(), mostrar(a.getNumFactura()),
+                    persona(a.getCliente(), a.getCedulaCliente()),
+                    persona(a.getAsistente(), a.getCedulaAsistente()));
+        }
+        borde(anchos);
+        mensaje("Asientos vendidos: " + vendidos.size());
+    }
+
+    private static String persona(String nombre, String cedula) {
+        boolean tieneNombre = nombre != null && !nombre.isBlank();
+        boolean tieneCedula = cedula != null && !cedula.isBlank();
+        if (tieneNombre && tieneCedula) {
+            return nombre + " · " + cedula;
+        }
+        if (tieneNombre) {
+            return nombre;
+        }
+        return tieneCedula ? cedula : "-";
     }
 
     public void carrito(List<ItemCarritoModelo> items) {

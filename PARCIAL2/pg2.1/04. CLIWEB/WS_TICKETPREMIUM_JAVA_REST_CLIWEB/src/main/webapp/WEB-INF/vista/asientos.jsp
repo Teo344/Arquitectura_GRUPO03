@@ -62,5 +62,9 @@
             </section>
         </aside>
     </div>
+
+    <c:if test="${sesion.admin}">
+        <t:tablaOcupantes plano="${plano}"/>
+    </c:if>
 </main>
 </t:pagina>

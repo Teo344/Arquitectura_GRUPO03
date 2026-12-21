@@ -60,6 +60,8 @@
                 </c:choose>
             </aside>
         </div>
+
+        <t:tablaOcupantes plano="${plano}" elegido="${elegido.codigo}"/>
     </c:if>
 </main>
 </t:pagina>

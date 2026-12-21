@@ -146,14 +146,16 @@ public final class MenuControlador {
     }
 
     private void plano() {
-        vista.plano(servicio.consultarPlano(vista.obligatorio("Código del partido")));
+        vista.plano(servicio.consultarPlano(vista.obligatorio("Código del partido")),
+                servicio.getSesion() != null && servicio.getSesion().isAdmin());
     }
 
     private void ventas() {
         String partido = vista.obligatorio("Código del partido");
         vista.reporte(servicio.resumenVentas(partido));
         if (vista.confirmar("¿Ver el plano del estadio de este partido?")) {
-            vista.plano(servicio.consultarPlano(partido));
+            vista.plano(servicio.consultarPlano(partido),
+                    servicio.getSesion() != null && servicio.getSesion().isAdmin());
         }
     }
 

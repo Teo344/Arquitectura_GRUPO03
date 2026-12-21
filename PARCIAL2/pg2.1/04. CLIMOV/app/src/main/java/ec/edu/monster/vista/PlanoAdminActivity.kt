@@ -108,6 +108,12 @@ class PlanoAdminActivity : ActividadBase() {
                 }
             }
             PlanoEstadio(actual, admin = true, elegido = asiento?.codigo) { asiento = it }
+            TarjetaOcupantes(actual) { numero ->
+                abrirEncima(FacturaActivity::class.java) {
+                    putExtra(FacturaActivity.EXTRA_NUMERO, numero)
+                    putExtra(EXTRA_DESDE_ADMIN, true)
+                }
+            }
         }
     }
 }

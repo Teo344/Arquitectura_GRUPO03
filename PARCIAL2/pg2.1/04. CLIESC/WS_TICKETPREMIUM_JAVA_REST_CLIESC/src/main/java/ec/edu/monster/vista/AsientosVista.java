@@ -4,6 +4,7 @@ import static ec.edu.monster.vista.Tema.*;
 
 import ec.edu.monster.controlador.AsientoControlador;
 import ec.edu.monster.modelo.AsientoModelo;
+import ec.edu.monster.modelo.FacturaModelo;
 import ec.edu.monster.modelo.LocalidadModelo;
 import ec.edu.monster.modelo.PartidoModelo;
 import ec.edu.monster.modelo.PlanoModelo;
@@ -28,6 +29,7 @@ public class AsientosVista extends PantallaBase {
     private final AsientoControlador controlador;
     private final Pila plano = new Pila();
     private final Pila precios = new Pila();
+    private final Pila ocupantes = new Pila();
     private final JPanel seleccion = new JPanel(new FlowLayout(FlowLayout.LEFT, XS, XS));
     private final JPanel libres = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
 
@@ -78,7 +80,8 @@ public class AsientosVista extends PantallaBase {
                 .agregar(Componentes.fila(0, cambiar), M)
                 .agregar(cabecera, XS)
                 .agregar(mensaje, M)
-                .agregar(columnas(izquierda, derecha, 0.7), M));
+                .agregar(columnas(izquierda, derecha, 0.7), M)
+                .agregar(ocupantes, L));
         controlador.cargar(partido.getCodigo());
     }
 
@@ -107,7 +110,19 @@ public class AsientosVista extends PantallaBase {
             seleccion.add(Componentes.chip(mio.getLocalidad() + " · " + mio.getEtiqueta(), DURAZNO, DURAZNO_TEXTO,
                     Iconos.Nombre.ASIENTO, DURAZNO_TEXTO));
         }
+        ocupantes.vaciar();
+        if (menu.getSesion().isAdmin()) {
+            ocupantes.agregar(ComponentesTicket.tablaOcupantes(datos, a -> {
+                if (a.getNumFactura() != null && !a.getNumFactura().isBlank()) {
+                    controlador.verFactura(a.getNumFactura());
+                }
+            }));
+        }
         refrescar(this);
+    }
+
+    public void abrirFactura(FacturaModelo factura) {
+        ir(new FacturaVista(menu, factura, "partidos"));
     }
 
     private void tocar(AsientoModelo asiento) {

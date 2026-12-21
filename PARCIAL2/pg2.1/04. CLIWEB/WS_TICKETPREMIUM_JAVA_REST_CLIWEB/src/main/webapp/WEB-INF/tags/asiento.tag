@@ -9,15 +9,16 @@
 <%@ attribute name="elegido" type="java.lang.Boolean" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="descripcion" value="Fila ${asiento.fila}, asiento ${asiento.numero} · ${asiento.localidad}"/>
+<c:set var="detalleVenta"><c:if test="${not empty asiento.numFactura}"> · ${asiento.numFactura}<c:if test="${not empty asiento.cliente}"> · ${asiento.cliente}</c:if><c:if test="${not empty asiento.asistente}"> · ocupa ${asiento.asistente}</c:if></c:if></c:set>
 <c:choose>
     <c:when test="${not empty enlaceVendido and asiento.vendido}">
-        <a class="asiento vendido ${elegido ? 'elegido' : ''}" href="${enlaceVendido}" title="${descripcion} · Vendido: ver quién se sienta">${asiento.numero}</a>
+        <a class="asiento vendido ${elegido ? 'elegido' : ''}" href="${enlaceVendido}" title="${descripcion} · Vendido${detalleVenta}">${asiento.numero}</a>
     </c:when>
     <c:when test="${not empty enlaceVendido}">
         <span class="asiento ${asiento.libre ? '' : 'ocupado'}" title="${descripcion} · ${asiento.libre ? 'Libre' : 'Reservado'}">${asiento.numero}</span>
     </c:when>
     <c:when test="${asiento.vendido}">
-        <button type="button" class="asiento vendido" disabled title="${descripcion} · Vendido">${asiento.numero}</button>
+        <button type="button" class="asiento vendido" disabled title="${descripcion} · Vendido${detalleVenta}">${asiento.numero}</button>
     </c:when>
     <c:when test="${asiento.ocupado}">
         <button type="button" class="asiento ocupado" disabled title="${descripcion} · Reservado por otra persona">${asiento.numero}</button>
